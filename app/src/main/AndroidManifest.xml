@@ -1,10 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Rem Live Wallpaper" android:allowBackup="false">
-        <service android:name=".RemWallpaperService" android:label="Рем — живые обои" android:permission="android.permission.BIND_WALLPAPER" android:exported="true">
-            <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
-            <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper" />
+    <application
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:label="Rem Live Wallpaper"
+        android:icon="@drawable/ic_rem"
+        android:allowBackup="false">
+        <activity
+            android:name=".MainActivity"
+            android:label="Рем — живые обои"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".RemWallpaperService"
+            android:label="Рем — живые обои"
+            android:permission="android.permission.BIND_WALLPAPER"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper" />
         </service>
     </application>
 </manifest>
