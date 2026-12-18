@@ -11,6 +11,7 @@ import android.view.SurfaceHolder
 import android.os.Handler
 import android.os.Looper
 import kotlin.math.sin
+import kotlin.math.min
 
 class RemWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = RemEngine()
@@ -82,19 +83,25 @@ class RemWallpaperService : WallpaperService() {
         private fun render(c: Canvas) {
             val w = c.width.toFloat()
             val h = c.height.toFloat()
-            val s = w / 420f
+            val s = min(w / 420f, h / 840f)
+            val offsetX = (w - 420f * s) / 2f
+            val offsetY = (h - 840f * s) / 2f
             c.save()
+            c.translate(offsetX, offsetY)
             c.scale(s, s)
             val t = frame++ * .045f
             val now = System.currentTimeMillis()
             val reacting = now - touchedAt < 1500
-            val sway = sin(t).toFloat() * 3.5f + if (reacting) (touchX / w - .5f) * 9f else 0f
+            val sway = sin(t).toFloat() * 3.5f + if (reacting) (((touchX - offsetX) / s) / 420f - .5f) * 9f else 0f
             val bob = sin(t * 1.4f).toFloat() * 3f
             val blink = (now % 4300L) in 0L..150L
             val cx = 210f + sway
             val top = 235f + bob
 
             c.drawColor(Color.rgb(17, 25, 45))
+            // Subtle night-sky glow
+            color(Color.rgb(34, 57, 91)); c.drawCircle(210f, 390f, 245f, paint)
+            color(Color.rgb(47, 76, 112)); c.drawCircle(210f, 385f, 180f, paint)
             color(Color.rgb(29, 48, 78)); c.drawCircle(210f, 450f, 260f, paint)
             color(Color.rgb(39, 67, 105)); c.drawCircle(210f, 420f, 195f, paint)
 
@@ -140,8 +147,8 @@ class RemWallpaperService : WallpaperService() {
             // Touch sparkle
             if (reacting) {
                 color(Color.rgb(255, 232, 170))
-                val sx = (touchX / s).coerceIn(18f, 402f)
-                val sy = (touchY / s).coerceIn(30f, 760f)
+                val sx = ((touchX - offsetX) / s).coerceIn(18f, 402f)
+                val sy = ((touchY - offsetY) / s).coerceIn(30f, 810f)
                 c.drawCircle(sx, sy, 5f + (now % 500L) / 100f, paint)
             }
             color(Color.WHITE)
