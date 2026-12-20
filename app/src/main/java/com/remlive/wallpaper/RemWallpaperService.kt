@@ -89,6 +89,57 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
+        private fun drawBackdrop(c: Canvas, now: Long, sleeping: Boolean) {
+            val rng = Random(2718)
+            rect(c,0,0,160,320,Color.rgb(13,9,29))
+            rect(c,0,0,160,184,Color.rgb(42,15,54))
+            // Ceiling panels and glowing wall seam.
+            for (x in 0..3) { rect(c,x*42,0,40,20,Color.rgb(48,17,58)); rect(c,x*42,19,40,2,Color.rgb(25,10,39)) }
+            rect(c,0,20,160,3,Color.rgb(91,29,79))
+            repeat(145) { val x=rng.nextInt(2,158); val y=rng.nextInt(27,180); rect(c,x,y,1+rng.nextInt(2),1+rng.nextInt(2),if(rng.nextBoolean()) Color.argb(75,181,62,133) else Color.argb(55,24,105,145)) }
+            // Neon window and a tiny city beyond it.
+            rect(c,5,39,43,91,Color.rgb(238,83,145)); rect(c,8,42,37,83,Color.rgb(28,24,78))
+            rect(c,9,45,35,77,Color.rgb(22,19,65)); rect(c,8,124,38,3,Color.rgb(255,104,151))
+            rect(c,11,91,8,31,Color.rgb(54,38,105)); rect(c,21,78,9,44,Color.rgb(67,43,119)); rect(c,32,96,10,26,Color.rgb(48,39,101))
+            for(x in listOf(13,16,23,26,34,38)) for(y in listOf(99,108,116)) rect(c,x,y,1,2,Color.rgb(255,139,178))
+            rect(c,15,57,2,2,Color.rgb(180,191,255)); rect(c,30,67,2,2,Color.rgb(255,192,212))
+            // Framed night sky.
+            rect(c,98,36,43,44,Color.rgb(255,95,145)); rect(c,101,39,37,38,Color.rgb(15,10,42)); rect(c,104,67,31,8,Color.rgb(54,37,107))
+            repeat(18) { val x=103+rng.nextInt(34); val y=42+rng.nextInt(25); rect(c,x,y,1,1,if((now/700L+it)%2L==0L) Color.rgb(194,187,255) else Color.rgb(94,103,180)) }
+            // Shelves, books, trailing plant.
+            rect(c,45,83,35,3,Color.rgb(117,48,83)); rect(c,45,86,35,2,Color.rgb(28,13,37))
+            val books=listOf(Triple(49,72,4),Triple(54,68,5),Triple(61,72,4),Triple(68,65,5),Triple(73,72,4),Triple(49,91,5),Triple(56,88,5),Triple(64,94,4),Triple(70,89,6))
+            for((x,y,w) in books) rect(c,x,y,w,if(y<80) 83-y else 103-y,listOf(Color.rgb(47,105,132),Color.rgb(194,83,111),Color.rgb(55,116,121),Color.rgb(94,64,130))[((x+y)%4)])
+            rect(c,79,70,2,13,Color.rgb(40,113,81)); rect(c,82,66,2,9,Color.rgb(45,132,91)); rect(c,77,62,2,8,Color.rgb(49,124,85)); rect(c,80,60,2,6,Color.rgb(53,142,91))
+            // Desk, cyan monitor, drawers and bookcase.
+            rect(c,91,119,60,4,Color.rgb(119,52,70)); rect(c,94,123,3,58,Color.rgb(66,31,51)); rect(c,145,123,4,58,Color.rgb(67,31,51))
+            rect(c,101,88,40,30,Color.rgb(12,14,33)); rect(c,103,90,36,26,Color.rgb(28,113,158)); rect(c,106,93,30,21,Color.rgb(20,57,108)); rect(c,109,96,24,14,Color.rgb(20,83,134))
+            repeat(22) { rect(c,108+rng.nextInt(26),96+rng.nextInt(14),1,1,Color.rgb(61,181,224)) }
+            rect(c,115,118,12,3,Color.rgb(36,40,63)); rect(c,108,122,29,2,Color.rgb(50,124,153)); rect(c,126,124,19,49,Color.rgb(92,43,56))
+            for(y in listOf(127,144,160)) { rect(c,128,y,15,if(y==127) 13 else if(y==144) 12 else 10,Color.rgb(119,55,66)); rect(c,134,y+6,4,1,Color.rgb(229,130,117)) }
+            rect(c,146,83,12,111,Color.rgb(75,34,56)); rect(c,148,87,8,103,Color.rgb(30,19,43))
+            for(y in listOf(112,142,171)) rect(c,147,y,11,3,Color.rgb(132,60,75))
+            rect(c,149,91,2,18,Color.rgb(49,105,126)); rect(c,152,94,3,15,Color.rgb(174,83,102)); rect(c,149,119,3,20,Color.rgb(79,64,130)); rect(c,153,120,2,19,Color.rgb(47,117,119))
+            // Bed, quilt and warm bedside lamp.
+            rect(c,0,150,68,9,Color.rgb(92,42,65)); rect(c,0,159,70,54,Color.rgb(38,30,76)); rect(c,4,156,23,13,Color.rgb(71,61,123)); rect(c,0,172,65,35,Color.rgb(57,48,111))
+            rect(c,3,177,60,3,Color.rgb(88,65,143)); rect(c,9,185,49,2,Color.rgb(96,70,153)); rect(c,13,194,44,2,Color.rgb(79,57,132))
+            rect(c,17,137,3,15,Color.rgb(115,57,64)); rect(c,13,130,11,9,Color.rgb(255,157,91)); rect(c,11,137,15,2,Color.rgb(222,93,91)); rect(c,9,151,21,3,Color.rgb(125,58,66))
+            // Perspective floorboards, reflected neon and violet rug.
+            rect(c,0,181,160,139,Color.rgb(25,15,38)); rect(c,0,183,160,2,Color.rgb(91,34,66))
+            for(y in listOf(194,210,230,254,283,311)) rect(c,0,y,160,1,Color.rgb(66,28,59))
+            for(x in listOf(18,49,83,119,148)) rect(c,x,184,1,136,Color.rgb(48,24,50))
+            rect(c,72,221,78,3,Color.rgb(122,37,91)); rect(c,16,224,130,78,Color.rgb(20,20,58)); rect(c,19,227,124,71,Color.rgb(34,30,83)); rect(c,22,230,118,65,Color.rgb(40,34,98))
+            rect(c,22,230,118,1,Color.rgb(105,56,122)); rect(c,22,294,118,1,Color.rgb(105,56,122))
+            for(x in listOf(28,40,52,64,76,88,100,112,124,136)) { rect(c,x,234,1,1,Color.rgb(104,66,142)); rect(c,x,290,1,1,Color.rgb(104,66,142)) }
+            // Tea table and armchair in the foreground.
+            rect(c,43,276,54,4,Color.rgb(112,49,67)); rect(c,46,280,3,31,Color.rgb(65,31,50)); rect(c,91,280,3,31,Color.rgb(65,31,50))
+            rect(c,57,267,9,10,Color.rgb(224,79,127)); rect(c,59,269,5,6,Color.rgb(255,143,161)); rect(c,66,270,3,5,Color.rgb(222,89,132))
+            rect(c,103,250,42,48,Color.rgb(28,25,67)); rect(c,108,239,34,32,Color.rgb(48,42,103)); rect(c,111,243,27,23,Color.rgb(57,49,120))
+            rect(c,104,270,7,34,Color.rgb(27,20,54)); rect(c,139,268,7,36,Color.rgb(27,20,54))
+            val scan=92+((now/180L)%22L).toInt(); rect(c,105,scan,32,1,Color.argb(75,92,221,255))
+            if(sleeping) rect(c,13,130,11,9,Color.rgb(190,104,98))
+        }
+
         private fun render(c: Canvas) {
             val scale = kotlin.math.min(c.width / 160f, c.height / 320f)
             c.drawColor(Color.rgb(13, 19, 34))
@@ -102,74 +153,7 @@ class RemWallpaperService : WallpaperService() {
                 nextActivityChangeAt = now + Random.nextLong(32_000L, 118_000L)
             }
             val activity = currentActivity
-            val night = activity == 4
-            val wall = if (night) Color.rgb(27,35,59) else Color.rgb(39,48,72)
-            rect(c,0,0,160,230,wall)
-            rect(c,0,230,160,90,Color.rgb(77,57,58))
-            // Wallpaper stars and window
-            rect(c,12,22,48,66,Color.rgb(12,24,44))
-            rect(c,16,26,40,58,Color.rgb(42,67,99))
-            rect(c,34,26,3,58,Color.rgb(18,34,58))
-            rect(c,16,53,40,3,Color.rgb(18,34,58))
-            val starPulse = ((now / 700L) % 2L).toInt()
-            rect(c,20,34,2,2,if (starPulse == 0) Color.rgb(240,225,177) else Color.rgb(117,151,184))
-            rect(c,48,42,2,2,if (starPulse == 1) Color.rgb(240,225,177) else Color.rgb(117,151,184))
-            rect(c,25,70,3,2,Color.rgb(255,221,160))
-            // Moon
-            rect(c,42,31,9,9,Color.rgb(245,224,172))
-            rect(c,46,29,6,9,Color.rgb(42,67,99))
-            // Shelves, books, plant
-            rect(c,102,37,43,5,Color.rgb(105,72,65))
-            rect(c,108,23,5,14,Color.rgb(111,157,184))
-            rect(c,115,27,6,10,Color.rgb(207,151,124))
-            rect(c,124,20,5,17,Color.rgb(138,177,170))
-            rect(c,139,25,4,12,Color.rgb(190,166,124))
-            rect(c,145,34,3,10,Color.rgb(63,125,91))
-            rect(c,141,31,10,4,Color.rgb(63,125,91))
-            // Rug
-            rect(c,35,258,92,42,Color.rgb(116,76,82))
-            rect(c,41,264,80,30,Color.rgb(151,101,103))
-            // Bed
-            rect(c,8,184,47,63,Color.rgb(93,111,143))
-            rect(c,5,178,53,12,Color.rgb(173,184,197))
-            rect(c,9,191,44,48,Color.rgb(76,99,133))
-            rect(c,13,194,17,12,Color.rgb(214,221,222))
-            rect(c,8,242,48,7,Color.rgb(52,47,62))
-            // Desk and Xbox / TV
-            rect(c,91,157,61,6,Color.rgb(126,82,62))
-            rect(c,96,163,4,58,Color.rgb(91,62,54))
-            rect(c,145,163,4,58,Color.rgb(91,62,54))
-            rect(c,105,117,43,34,Color.rgb(17,22,31))
-            rect(c,109,121,35,26,Color.rgb(83,137,157))
-            rect(c,111,124,31,20,Color.rgb(48,83,115))
-            val gameFrame = ((now / 520L) % 4L).toInt()
-            rect(c,115 + gameFrame,128,4,2,Color.rgb(255,221,162))
-            rect(c,122,126 + (gameFrame % 2),3,3,Color.rgb(255,221,162))
-            rect(c,131 - gameFrame,134,5,2,Color.rgb(255,221,162))
-            if (gameFrame == 2) rect(c,136,124,2,2,Color.rgb(210,232,225))
-            // Xbox console and controller
-            rect(c,101,151,18,5,Color.rgb(43,49,58))
-            rect(c,105,152,3,2,Color.rgb(91,177,142))
-            rect(c,122,169,15,5,Color.rgb(205,211,217))
-            rect(c,126,170,2,2,Color.rgb(62,95,132))
-            // Tea table, cup and kettle
-            rect(c,63,217,25,5,Color.rgb(143,91,66))
-            rect(c,66,222,3,23,Color.rgb(91,62,54))
-            rect(c,83,222,3,23,Color.rgb(91,62,54))
-            rect(c,70,209,10,8,Color.rgb(220,225,220))
-            rect(c,72,211,6,4,Color.rgb(145,91,72))
-            rect(c,80,211,4,4,Color.rgb(220,225,220))
-            // A little steam drifts above the freshly poured tea.
-            val steam = ((now / 240L) % 5L).toInt()
-            if (activity == 1 || activity == 0) {
-                rect(c,72 + steam % 3,202 - steam,1,2,Color.rgb(204,218,218))
-                rect(c,76 - steam % 2,200 - steam,1,2,Color.rgb(204,218,218))
-            }
-            rect(c,64,205,5,7,Color.rgb(178,199,207))
-            // Small warm lamp
-            rect(c,18,144,3,28,Color.rgb(117,84,66))
-            rect(c,12,137,15,9,Color.rgb(233,184,120))
-            rect(c,9,146,21,2,Color.rgb(166,112,75))
+            drawBackdrop(c, now, activity == 4)
             // Character position / activity
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = when(activity) { 0 -> 111; 1 -> 69; 2 -> 91; 3 -> 39; else -> 22 }
