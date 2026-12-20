@@ -18,6 +18,6 @@ internal object RemBackground {
             isFilterBitmap = false
             isAntiAlias = false
         }
-        canvas.drawBitmap(bitmap, null, RectF(0f, 0f, 160f, 200f), paint)
+        canvas.drawBitmap(bitmap, null, RectF(0f, 0f, 160f, 320f), paint)
     }
 }
