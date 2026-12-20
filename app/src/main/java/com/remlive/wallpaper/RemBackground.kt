@@ -3,6 +3,7 @@ package com.remlive.wallpaper
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.RectF
 import android.util.Base64
 
@@ -17,7 +18,21 @@ internal object RemBackground {
         val paint = android.graphics.Paint().apply {
             isFilterBitmap = false
             isAntiAlias = false
+            isDither = false
         }
-        canvas.drawBitmap(bitmap, null, RectF(0f, 0f, 160f, 320f), paint)
+        // Keep the room's proportions. The previous full-stretch draw distorted
+        // the furniture and wall; center-crop only the excess dimension instead.
+        val targetRatio = 160f / 320f
+        val sourceRatio = bitmap.width.toFloat() / bitmap.height.toFloat()
+        val src = if (sourceRatio > targetRatio) {
+            val cropWidth = (bitmap.height * targetRatio).toInt().coerceAtLeast(1)
+            val left = (bitmap.width - cropWidth) / 2
+            Rect(left, 0, left + cropWidth, bitmap.height)
+        } else {
+            val cropHeight = (bitmap.width / targetRatio).toInt().coerceAtLeast(1)
+            val top = (bitmap.height - cropHeight) / 2
+            Rect(0, top, bitmap.width, top + cropHeight)
+        }
+        canvas.drawBitmap(bitmap, src, Rect(0, 0, 160, 320), paint)
     }
 }
