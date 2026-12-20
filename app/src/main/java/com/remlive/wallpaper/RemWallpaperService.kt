@@ -73,8 +73,8 @@ class RemWallpaperService : WallpaperService() {
             c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
             c.scale(scale, scale)
             val now = System.currentTimeMillis()
-            val seconds = (now / 1000L) % 60L
-            val activity = when ((seconds / 12L).toInt()) {
+            val seconds = (now / 1000L) % 300L
+            val activity = when ((seconds / 60L).toInt()) {
                 0 -> 0 // gaming
                 1 -> 1 // tea
                 2 -> 2 // tidying / walking
