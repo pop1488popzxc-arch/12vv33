@@ -15,8 +15,8 @@ internal object RemBackground {
 
     fun draw(canvas: Canvas) {
         val paint = android.graphics.Paint().apply {
-            isFilterBitmap = true
-            isAntiAlias = true
+            isFilterBitmap = false
+            isAntiAlias = false
         }
         canvas.drawBitmap(bitmap, null, RectF(0f, 0f, 160f, 200f), paint)
     }
