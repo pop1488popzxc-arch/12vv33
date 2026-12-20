@@ -13,7 +13,7 @@ internal object RemBackground {
     private fun bitmap(context: Context): Bitmap {
         return cachedBitmap ?: synchronized(this) {
             cachedBitmap ?: run {
-                val encoded = context.resources.openRawResource(R.raw.rem_room_b64)
+                val encoded = context.resources.openRawResource(R.raw.rem_room_image)
                     .bufferedReader().use { it.readText() }
                 val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
