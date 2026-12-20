@@ -39,7 +39,13 @@ class RemWallpaperService : WallpaperService() {
 
         init {
             setTouchEventsEnabled(true)
-            nextActivityChangeAt = System.currentTimeMillis() + Random.nextLong(18_000L, 52_000L)
+            val initial = activityPosition(currentActivity)
+            moveFromX = initial.first
+            moveFromY = initial.second
+            moveToX = initial.first
+            moveToY = initial.second
+            moveStartedAt = System.currentTimeMillis()
+            nextActivityChangeAt = moveStartedAt + Random.nextLong(18_000L, 52_000L)
         }
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
