@@ -144,6 +144,12 @@ class RemWallpaperService : WallpaperService() {
             rect(c,70,209,10,8,Color.rgb(220,225,220))
             rect(c,72,211,6,4,Color.rgb(145,91,72))
             rect(c,80,211,4,4,Color.rgb(220,225,220))
+            // A little steam drifts above the freshly poured tea.
+            val steam = ((now / 240L) % 5L).toInt()
+            if (activity == 1 || activity == 0) {
+                rect(c,72 + steam % 3,202 - steam,1,2,Color.rgb(204,218,218))
+                rect(c,76 - steam % 2,200 - steam,1,2,Color.rgb(204,218,218))
+            }
             rect(c,64,205,5,7,Color.rgb(178,199,207))
             // Small warm lamp
             rect(c,18,144,3,28,Color.rgb(117,84,66))
@@ -172,8 +178,14 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,rx+3,ry+2+bob,3,7,Color.rgb(103,190,222))
                 rect(c,rx+13,ry+2+bob,3,7,Color.rgb(103,190,222))
                 rect(c,rx+4,ry+1+bob,10,2,Color.rgb(242,244,241))
-                rect(c,rx+6,ry+7+bob,2,2,Color.rgb(48,105,153))
-                rect(c,rx+11,ry+7+bob,2,2,Color.rgb(48,105,153))
+                val blink = (now % 5200L) < 170L
+                if (blink) {
+                    rect(c,rx+6,ry+8+bob,2,1,Color.rgb(48,105,153))
+                    rect(c,rx+11,ry+8+bob,2,1,Color.rgb(48,105,153))
+                } else {
+                    rect(c,rx+6,ry+7+bob,2,2,Color.rgb(48,105,153))
+                    rect(c,rx+11,ry+7+bob,2,2,Color.rgb(48,105,153))
+                }
                 rect(c,rx+8,ry+10+bob,2,1,Color.rgb(183,112,111))
                 rect(c,rx+3,ry+14+bob,12,10,Color.rgb(238,240,243))
                 rect(c,rx+6,ry+14+bob,6,8,Color.rgb(45,69,105))
