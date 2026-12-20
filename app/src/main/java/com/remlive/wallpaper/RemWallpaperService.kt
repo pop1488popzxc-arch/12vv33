@@ -229,15 +229,8 @@ class RemWallpaperService : WallpaperService() {
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
-            if (activity == 0) {
-                // Chair is behind Rem, not painted over her body.
-                rect(c,rx+1,ry+17,21,19,Color.rgb(43,39,86))
-                rect(c,rx+3,ry+19,17,12,Color.rgb(70,62,129))
-                rect(c,rx+10,ry+34,3,7,Color.rgb(48,48,69))
-                rect(c,rx+6,ry+40,11,2,Color.rgb(35,38,57))
-            }
             if (activity == 4) {
-                // sleeping Rem tucked under blanket
+                // Sleeping pose: hair and face peek out above the blanket.
                 rect(c,14,204,32,18,Color.rgb(104,151,181))
                 rect(c,17,199,15,10,Color.rgb(110,194,220))
                 rect(c,19,201,3,2,Color.rgb(32,61,91))
@@ -245,129 +238,44 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,19,208,23,12,Color.rgb(73,119,154))
                 rect(c,23,205,5,2,Color.rgb(255,221,170))
             } else {
-                // pixel Rem: blue bob, maid headband, face, dress, apron
-                val curled = activity == 6
-                val stretching = activity == 5
-                val yawning = activity == 7
-                val relaxedBob = if (curled) (sin(now / 650.0) * 0.7).toInt() else bob
-                rect(c,rx+3,ry+10+relaxedBob,if (curled) 14 else 12,if (curled) 13 else 15,Color.rgb(72,156,194))
-                rect(c,rx+1,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
-                rect(c,rx+13,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
-                // Rem's recognizable silhouette: layered icy-blue bob, swept fringe and twin long locks.
-                rect(c,rx+2,ry+2+bob,16,13,Color.rgb(39,105,158))
-                rect(c,rx+4,ry+3+bob,12,12,Color.rgb(255,218,197))
-                rect(c,rx+3,ry+1+bob,14,5,Color.rgb(83,177,218))
-                rect(c,rx+5,ry-2+bob,11,5,Color.rgb(145,220,239))
-                rect(c,rx+4,ry-1+bob,7,1,Color.rgb(218,244,249))
-                rect(c,rx+3,ry+3+bob,2,4,Color.rgb(153,220,239))
-                rect(c,rx+8,ry+3+bob,5,2,Color.rgb(111,194,228))
-                rect(c,rx+13,ry+2+bob,3,3,Color.rgb(49,128,184))
-                rect(c,rx+3,ry+3+bob,4,5,Color.rgb(112,201,232))
-                rect(c,rx+10,ry+1+bob,6,4,Color.rgb(68,158,207))
-                rect(c,rx+1,ry+5+bob,4,13,Color.rgb(61,139,193))
-                rect(c,rx+3,ry+11+bob,3,6,Color.rgb(119,203,229))
-                rect(c,rx+15,ry+4+bob,4,15,Color.rgb(53,127,185))
-                rect(c,rx+15,ry+11+bob,3,7,Color.rgb(120,202,229))
-                rect(c,rx+4,ry+1+bob,12,2,Color.rgb(247,248,245))
-                rect(c,rx+5,ry-1+bob,9,1,Color.rgb(255,255,255))
-                rect(c,rx+5,ry+4+bob,3,4,Color.rgb(255,255,255))
-                rect(c,rx+12,ry+4+bob,3,4,Color.rgb(255,255,255))
-                rect(c,rx+6,ry+7+bob,2,3,Color.rgb(35,137,190))
-                rect(c,rx+12,ry+7+bob,2,3,Color.rgb(35,137,190))
-                rect(c,rx+7,ry+7+bob,1,1,Color.rgb(245,255,255))
-                rect(c,rx+13,ry+7+bob,1,1,Color.rgb(245,255,255))
-                rect(c,rx+5,ry+11+bob,3,1,Color.rgb(255,151,164))
-                rect(c,rx+12,ry+11+bob,3,1,Color.rgb(255,151,164))
-                rect(c,rx+14,ry+3+bob,4,2,Color.rgb(220,72,112))
-                rect(c,rx+15,ry+5+bob,3,2,Color.rgb(255,168,184))
-                rect(c,rx+16,ry+3+bob,1,1,Color.rgb(255,230,233))
-                rect(c,rx+8,ry+13+bob,3,1,Color.rgb(192,102,112))
-                val blink = (now % 5200L) < 170L
-                if (blink) {
-                    rect(c,rx+6,ry+8+bob,2,1,Color.rgb(48,105,153))
-                    rect(c,rx+11,ry+8+bob,2,1,Color.rgb(48,105,153))
-                } else {
-                    rect(c,rx+6,ry+7+bob,2,2,Color.rgb(48,105,153))
-                    rect(c,rx+11,ry+7+bob,2,2,Color.rgb(48,105,153))
+                // Draw exactly one authored sprite. The old block-rectangle prototype
+                // is intentionally removed so it cannot ghost through the sprite sheet.
+                if (activity == 0) {
+                    // Chair sits behind the seated gaming pose.
+                    rect(c,rx+2,ry+18,28,22,Color.rgb(35,34,72))
+                    rect(c,rx+5,ry+20,22,14,Color.rgb(67,61,119))
+                    rect(c,rx+14,ry+34,4,8,Color.rgb(48,48,69))
+                    rect(c,rx+8,ry+41,17,2,Color.rgb(35,38,57))
                 }
-                rect(c,rx+8,ry+10+relaxedBob,2,if (yawning) 3 else 1,if (yawning) Color.rgb(115,55,81) else Color.rgb(183,112,111))
-                rect(c,rx+3,ry+14+relaxedBob,12,if (curled) 8 else 10,Color.rgb(238,240,243))
-                rect(c,rx+4,ry+14+relaxedBob,10,2,Color.rgb(255,255,255))
-                rect(c,rx+8,ry+15+relaxedBob,2,7,Color.rgb(205,218,229))
-                rect(c,rx+7,ry+14+relaxedBob,4,2,Color.rgb(220,82,117))
-                // Black maid bodice, crisp apron bib, lace hem and tiny blue ribbon.
-                rect(c,rx+5,ry+15+relaxedBob,8,7,Color.rgb(42,48,70))
-                rect(c,rx+6,ry+15+relaxedBob,6,6,Color.rgb(235,240,244))
-                rect(c,rx+8,ry+17+relaxedBob,2,4,Color.rgb(255,255,255))
-                rect(c,rx+4,ry+22+relaxedBob,10,2,Color.rgb(255,255,255))
-                rect(c,rx+3,ry+23+relaxedBob,2,1,Color.rgb(180,204,220))
-                rect(c,rx+14,ry+23+relaxedBob,2,1,Color.rgb(180,204,220))
-                rect(c,rx+7,ry+16+relaxedBob,4,1,Color.rgb(220,82,117))
-                rect(c,rx+8,ry+19+relaxedBob,2,1,Color.rgb(69,160,202))
-                rect(c,rx+6,ry+14+relaxedBob,6,8,Color.rgb(45,69,105))
-                rect(c,rx+7,ry+15+relaxedBob,4,5,Color.rgb(255,255,255))
-                if (curled) {
-                    // Knees tucked close and hands wrapped around them.
-                    rect(c,rx+4,ry+20+relaxedBob,13,5,Color.rgb(64,130,166))
-                    rect(c,rx+5,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
-                    rect(c,rx+13,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
-                } else if (activity != 0) {
-                    rect(c,rx+4,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
-                    rect(c,rx+11,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
+                val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
+                val spriteX = if (activity == 0) rx - 6f else rx - 6f
+                val spriteY = if (activity == 0) ry - 2f else ry - 2f + bob
+                RemSprite.draw(c, spriteX, spriteY, pose)
+                if (activity == 0) {
+                    // Controller held in front of her lap, with both hands visible.
+                    rect(c,rx+2,ry+18,5,4,Color.rgb(255,218,197))
+                    rect(c,rx+17,ry+18,5,4,Color.rgb(255,218,197))
+                    rect(c,rx+5,ry+18,14,5,Color.rgb(203,211,224))
+                    rect(c,rx+7,ry+19,2,2,Color.rgb(62,105,140))
+                    rect(c,rx+15,ry+19,2,2,Color.rgb(62,105,140))
                 }
-                if (walking && activity != 0) {
-                    // Alternating feet and a gentle arm swing while crossing the room.
-                    rect(c,rx+4,ry+26+step,4,3,Color.rgb(226,220,218))
-                    rect(c,rx+11,ry+26-step,4,3,Color.rgb(226,220,218))
-                    rect(c,rx+1,ry+13-step,3,5,Color.rgb(255,218,197))
-                    rect(c,rx+14,ry+13+step,3,5,Color.rgb(255,218,197))
+                if (activity == 1 || activity == 9) {
+                    // Mug stays attached to the hand, not floating beside her.
+                    rect(c,rx+17,ry+19+bob,6,5,Color.rgb(220,226,222))
+                    rect(c,rx+18,ry+20+bob,4,2,Color.rgb(153,93,72))
+                    rect(c,rx+23,ry+20+bob,2,3,Color.rgb(220,226,222))
                 }
-                if (stretching) {
-                    // Both sleeves lift and sway gently as she stretches.
+                if (activity == 3) {
+                    rect(c,rx+15,ry+18+bob,10,7,Color.rgb(184,123,83))
+                    rect(c,rx+19,ry+19+bob,1,5,Color.rgb(239,221,184))
+                }
+                if (activity == 5) {
                     val lift = (sin(now / 260.0) * 2.0).toInt()
-                    rect(c,rx-1,ry+1+lift,4,10,Color.rgb(66,143,184))
-                    rect(c,rx+14,ry+1-lift,4,10,Color.rgb(66,143,184))
-                    rect(c,rx-2,ry+lift,3,3,Color.rgb(255,218,197))
-                    rect(c,rx+16,ry-lift,3,3,Color.rgb(255,218,197))
-                } else if (curled) {
-                    rect(c,rx+1,ry+17+relaxedBob,5,3,Color.rgb(255,218,197))
-                    rect(c,rx+13,ry+17+relaxedBob,5,3,Color.rgb(255,218,197))
-                } else if (yawning) {
-                    rect(c,rx+2,ry+7+relaxedBob,3,3,Color.rgb(255,218,197))
+                    rect(c,rx-2,ry+1+lift,4,9,Color.rgb(255,218,197))
+                    rect(c,rx+26,ry+1-lift,4,9,Color.rgb(255,218,197))
                 }
-                rect(c,rx+14,ry+2+bob,3,2,Color.rgb(40,119,177))
-                if (activity == 0) { // seated with bent knees and controller held in both hands
-                    rect(c,rx+3,ry+25,7,5,Color.rgb(64,130,166))
-                    rect(c,rx+11,ry+25,7,5,Color.rgb(64,130,166))
-                    rect(c,rx+5,ry+29,7,4,Color.rgb(225,229,239))
-                    rect(c,rx+12,ry+29,7,4,Color.rgb(225,229,239))
-                    rect(c,rx+3,ry+32,7,3,Color.rgb(35,39,58))
-                    rect(c,rx+12,ry+32,7,3,Color.rgb(35,39,58))
-                    // Both hands wrap around the controller at chest height.
-                    rect(c,rx+1,ry+17,5,4,Color.rgb(255,218,197))
-                    rect(c,rx+14,ry+17,5,4,Color.rgb(255,218,197))
-                    rect(c,rx+3,ry+17,14,5,Color.rgb(203,211,224))
-                    rect(c,rx+5,ry+18,2,2,Color.rgb(62,105,140))
-                    rect(c,rx+13,ry+18,2,2,Color.rgb(62,105,140))
-                    rect(c,rx+9,ry+18,2,1,Color.rgb(65,190,224))
-                }
-                // Crisp authored sprite overlays the temporary primitive prototype.
-                // Gaming uses a genuinely seated frame; other activities use the standing frame.
-                if (activity != 4) {
-                    RemSprite.draw(c, (rx - 6).toFloat(), (ry - 2).toFloat(), if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0)
-                }
-                if (activity == 1) { // tea in hand
-                    rect(c,rx-2,ry+17+bob,5,4,Color.rgb(220,226,222))
-                    rect(c,rx-1,ry+18+bob,3,2,Color.rgb(153,93,72))
-                }
-                if (activity == 9) { // pauses by the window with a warm mug
-                    rect(c,rx-2,ry+17+bob,6,5,Color.rgb(220,226,222))
-                    rect(c,rx-1,ry+18+bob,4,2,Color.rgb(153,93,72))
-                    rect(c,rx,ry+14+bob,1,3,Color.rgb(255,194,151))
-                }
-                if (activity == 3) { // book
-                    rect(c,rx+14,ry+16+bob,9,7,Color.rgb(184,123,83))
-                    rect(c,rx+17,ry+17+bob,1,5,Color.rgb(239,221,184))
+                if (activity == 7) {
+                    rect(c,rx+10,ry+11+bob,3,3,Color.rgb(115,55,81))
                 }
             }
             // Touch sparkle / greeting
