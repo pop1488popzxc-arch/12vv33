@@ -221,7 +221,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val activity = currentActivity
             // Draw one coherent room image; do not paint the old primitive backdrop over it.
-            RemBackground.draw(c)
+            RemBackground.draw(c, this@RemWallpaperService)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
