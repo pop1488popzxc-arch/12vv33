@@ -338,6 +338,11 @@ class RemWallpaperService : WallpaperService() {
                     rect(c,rx+13,ry+18,2,2,Color.rgb(62,105,140))
                     rect(c,rx+9,ry+18,2,1,Color.rgb(65,190,224))
                 }
+                // Crisp authored sprite overlays the temporary primitive prototype.
+                // Gaming uses a genuinely seated frame; other activities use the standing frame.
+                if (activity != 4) {
+                    RemSprite.draw(c, (rx - 6).toFloat(), (ry - 2).toFloat(), if (activity == 0) 1 else 0)
+                }
                 if (activity == 1) { // tea in hand
                     rect(c,rx-2,ry+17+bob,5,4,Color.rgb(220,226,222))
                     rect(c,rx-1,ry+18+bob,3,2,Color.rgb(153,93,72))
