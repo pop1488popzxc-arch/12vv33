@@ -50,7 +50,7 @@ class RemWallpaperService : WallpaperService() {
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             // Positions are anchored to furniture in the portrait room artwork.
-            0 -> 83f to 140f   // seated in the gaming chair, directly in front of the monitor
+            0 -> 91f to 112f   // sprite top aligns with the chair back and monitor desk
             1 -> 64f to 190f   // standing beside the low tea table
             2 -> 70f to 185f   // moving through the open floor
             3 -> 31f to 174f   // beside the bed with a book
