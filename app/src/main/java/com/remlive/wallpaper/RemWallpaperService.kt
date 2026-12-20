@@ -3,164 +3,215 @@ package com.remlive.wallpaper
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
 import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.os.Handler
 import android.os.Looper
 import kotlin.math.sin
-import kotlin.math.min
 
 class RemWallpaperService : WallpaperService() {
-    override fun onCreateEngine(): Engine = RemEngine()
+    override fun onCreateEngine(): Engine = RoomEngine()
 
-    inner class RemEngine : Engine() {
+    inner class RoomEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
-        private var touchX = 0f
-        private var touchY = 0f
-        private var touchedAt = 0L
+        private val p = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
         private var visible = false
-        private var frame = 0L
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val drawFrame = object : Runnable {
+        private var tick = 0L
+        private var touchAt = 0L
+        private var touchX = 80f
+        private var touchY = 150f
+        private val loop = object : Runnable {
             override fun run() {
-                draw()
-                if (visible) handler.postDelayed(this, 32)
+                drawRoom()
+                if (visible) handler.postDelayed(this, 80L)
             }
         }
 
         init { setTouchEventsEnabled(true) }
 
-        override fun onVisibilityChanged(visibleNow: Boolean) {
-            visible = visibleNow
-            handler.removeCallbacks(drawFrame)
-            if (visible) handler.post(drawFrame)
+        override fun onVisibilityChanged(v: Boolean) {
+            visible = v
+            handler.removeCallbacks(loop)
+            if (v) handler.post(loop)
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
-            draw()
+            drawRoom()
         }
 
         override fun onTouchEvent(event: MotionEvent) {
             if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE) {
-                touchX = event.x
-                touchY = event.y
-                touchedAt = System.currentTimeMillis()
-                draw()
+                val s = kotlin.math.min(surfaceHolder.surfaceFrame.width() / 160f, surfaceHolder.surfaceFrame.height() / 320f)
+                touchX = (event.x - (surfaceHolder.surfaceFrame.width() - 160f*s)/2f) / s
+                touchY = (event.y - (surfaceHolder.surfaceFrame.height() - 320f*s)/2f) / s
+                touchAt = System.currentTimeMillis()
+                drawRoom()
             }
         }
 
-        private fun draw() {
-            var canvas: Canvas? = null
+        private fun rect(c: Canvas, x: Int, y: Int, w: Int, h: Int, color: Int) {
+            p.color = color
+            c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), p)
+        }
+
+        private fun drawRoom() {
+            var c: Canvas? = null
             try {
-                canvas = surfaceHolder.lockCanvas()
-                if (canvas != null) render(canvas)
+                c = surfaceHolder.lockCanvas()
+                if (c != null) render(c)
             } finally {
-                if (canvas != null) surfaceHolder.unlockCanvasAndPost(canvas)
+                if (c != null) surfaceHolder.unlockCanvasAndPost(c)
             }
-        }
-
-        private fun color(value: Int) { paint.color = value; paint.style = Paint.Style.FILL }
-        private fun oval(c: Canvas, l: Float, t: Float, r: Float, b: Float, value: Int) {
-            color(value); c.drawOval(l, t, r, b, paint)
-        }
-        private fun round(c: Canvas, l: Float, t: Float, r: Float, b: Float, radius: Float, value: Int) {
-            color(value); c.drawRoundRect(l, t, r, b, radius, radius, paint)
-        }
-        private fun path(c: Canvas, value: Int, vararg xy: Float) {
-            color(value)
-            val p = Path()
-            p.moveTo(xy[0], xy[1])
-            var i = 2
-            while (i < xy.size) { p.lineTo(xy[i], xy[i + 1]); i += 2 }
-            p.close()
-            c.drawPath(p, paint)
         }
 
         private fun render(c: Canvas) {
-            val w = c.width.toFloat()
-            val h = c.height.toFloat()
-            val s = min(w / 420f, h / 840f)
-            val offsetX = (w - 420f * s) / 2f
-            val offsetY = (h - 840f * s) / 2f
+            val scale = kotlin.math.min(c.width / 160f, c.height / 320f)
+            c.drawColor(Color.rgb(13, 19, 34))
             c.save()
-            c.translate(offsetX, offsetY)
-            c.scale(s, s)
-            val t = frame++ * .045f
+            c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
+            c.scale(scale, scale)
             val now = System.currentTimeMillis()
-            val reacting = now - touchedAt < 1500
-            val sway = sin(t).toFloat() * 3.5f + if (reacting) (((touchX - offsetX) / s) / 420f - .5f) * 9f else 0f
-            val bob = sin(t * 1.4f).toFloat() * 3f
-            val blink = (now % 4300L) in 0L..150L
-            val cx = 210f + sway
-            val top = 235f + bob
-
-            c.drawColor(Color.rgb(17, 25, 45))
-            // Subtle night-sky glow
-            color(Color.rgb(34, 57, 91)); c.drawCircle(210f, 390f, 245f, paint)
-            color(Color.rgb(47, 76, 112)); c.drawCircle(210f, 385f, 180f, paint)
-            color(Color.rgb(29, 48, 78)); c.drawCircle(210f, 450f, 260f, paint)
-            color(Color.rgb(39, 67, 105)); c.drawCircle(210f, 420f, 195f, paint)
-
-            // Hair behind shoulders
-            oval(c, cx - 105f, top + 5f, cx + 105f, top + 250f, Color.rgb(80, 177, 220))
-            // Maid dress and shoulders
-            path(c, Color.rgb(245, 246, 250), cx-82, top+185, cx+82, top+185, cx+112, top+390, cx-112, top+390)
-            path(c, Color.rgb(35, 57, 91), cx-48, top+195, cx+48, top+195, cx+74, top+390, cx-74, top+390)
-            path(c, Color.rgb(255,255,255), cx-48, top+205, cx, top+245, cx+48, top+205, cx+30, top+330, cx-30, top+330)
-            // Neck
-            round(c, cx-22, top+145, cx+22, top+205, 12f, Color.rgb(255, 218, 198))
-            // Face
-            oval(c, cx-75, top-12, cx+75, top+177, Color.rgb(255, 224, 207))
-            // Ears
-            oval(c, cx-86, top+62, cx-59, top+105, Color.rgb(255, 211, 194))
-            oval(c, cx+59, top+62, cx+86, top+105, Color.rgb(255, 211, 194))
-            // Blue bob, fringe and side locks
-            oval(c, cx-92, top-48, cx+92, top+74, Color.rgb(117, 204, 235))
-            path(c, Color.rgb(112, 199, 232), cx-88,top+8, cx-66,top-52, cx-22,top-70, cx+20,top-54, cx+82,top-31, cx+65,top+30, cx+30,top+4, cx-8,top+26, cx-46,top+10, cx-73,top+54)
-            path(c, Color.rgb(92, 178, 219), cx-82,top+28, cx-103,top+150, cx-70,top+207, cx-55,top+96)
-            path(c, Color.rgb(92, 178, 219), cx+82,top+28, cx+103,top+150, cx+70,top+207, cx+55,top+96)
-            // Eyes, lashes and expression
-            if (blink) {
-                round(c, cx-48, top+72, cx-15, top+76, 2f, Color.rgb(45, 80, 116))
-                round(c, cx+15, top+72, cx+48, top+76, 2f, Color.rgb(45, 80, 116))
+            val seconds = (now / 1000L) % 60L
+            val activity = when ((seconds / 12L).toInt()) {
+                0 -> 0 // gaming
+                1 -> 1 // tea
+                2 -> 2 // tidying / walking
+                3 -> 3 // reading
+                else -> 4 // sleeping
+            }
+            val night = activity == 4
+            val wall = if (night) Color.rgb(27,35,59) else Color.rgb(39,48,72)
+            rect(c,0,0,160,230,wall)
+            rect(c,0,230,160,90,Color.rgb(77,57,58))
+            // Wallpaper stars and window
+            rect(c,12,22,48,66,Color.rgb(12,24,44))
+            rect(c,16,26,40,58,Color.rgb(42,67,99))
+            rect(c,34,26,3,58,Color.rgb(18,34,58))
+            rect(c,16,53,40,3,Color.rgb(18,34,58))
+            rect(c,20,34,2,2,Color.rgb(240,225,177))
+            rect(c,48,42,2,2,Color.rgb(240,225,177))
+            rect(c,25,70,3,2,Color.rgb(255,221,160))
+            // Moon
+            rect(c,42,31,9,9,Color.rgb(245,224,172))
+            rect(c,46,29,6,9,Color.rgb(42,67,99))
+            // Shelves, books, plant
+            rect(c,102,37,43,5,Color.rgb(105,72,65))
+            rect(c,108,23,5,14,Color.rgb(111,157,184))
+            rect(c,115,27,6,10,Color.rgb(207,151,124))
+            rect(c,124,20,5,17,Color.rgb(138,177,170))
+            rect(c,139,25,4,12,Color.rgb(190,166,124))
+            rect(c,145,34,3,10,Color.rgb(63,125,91))
+            rect(c,141,31,10,4,Color.rgb(63,125,91))
+            // Rug
+            rect(c,35,258,92,42,Color.rgb(116,76,82))
+            rect(c,41,264,80,30,Color.rgb(151,101,103))
+            // Bed
+            rect(c,8,184,47,63,Color.rgb(93,111,143))
+            rect(c,5,178,53,12,Color.rgb(173,184,197))
+            rect(c,9,191,44,48,Color.rgb(76,99,133))
+            rect(c,13,194,17,12,Color.rgb(214,221,222))
+            rect(c,8,242,48,7,Color.rgb(52,47,62))
+            // Desk and Xbox / TV
+            rect(c,91,157,61,6,Color.rgb(126,82,62))
+            rect(c,96,163,4,58,Color.rgb(91,62,54))
+            rect(c,145,163,4,58,Color.rgb(91,62,54))
+            rect(c,105,117,43,34,Color.rgb(17,22,31))
+            rect(c,109,121,35,26,Color.rgb(83,137,157))
+            rect(c,111,124,31,20,Color.rgb(48,83,115))
+            rect(c,115,128,4,2,Color.rgb(255,221,162))
+            rect(c,122,126,3,3,Color.rgb(255,221,162))
+            rect(c,131,134,5,2,Color.rgb(255,221,162))
+            // Xbox console and controller
+            rect(c,101,151,18,5,Color.rgb(43,49,58))
+            rect(c,105,152,3,2,Color.rgb(91,177,142))
+            rect(c,122,169,15,5,Color.rgb(205,211,217))
+            rect(c,126,170,2,2,Color.rgb(62,95,132))
+            // Tea table, cup and kettle
+            rect(c,63,217,25,5,Color.rgb(143,91,66))
+            rect(c,66,222,3,23,Color.rgb(91,62,54))
+            rect(c,83,222,3,23,Color.rgb(91,62,54))
+            rect(c,70,209,10,8,Color.rgb(220,225,220))
+            rect(c,72,211,6,4,Color.rgb(145,91,72))
+            rect(c,80,211,4,4,Color.rgb(220,225,220))
+            rect(c,64,205,5,7,Color.rgb(178,199,207))
+            // Small warm lamp
+            rect(c,18,144,3,28,Color.rgb(117,84,66))
+            rect(c,12,137,15,9,Color.rgb(233,184,120))
+            rect(c,9,146,21,2,Color.rgb(166,112,75))
+            // Character position / activity
+            val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
+            val rx = when(activity) { 0 -> 111; 1 -> 69; 2 -> 91; 3 -> 39; else -> 22 }
+            val ry = when(activity) { 0 -> 174; 1 -> 185; 2 -> 190; 3 -> 184; else -> 195 }
+            if (activity == 4) {
+                // sleeping Rem tucked under blanket
+                rect(c,14,204,32,18,Color.rgb(104,151,181))
+                rect(c,17,199,15,10,Color.rgb(110,194,220))
+                rect(c,19,201,3,2,Color.rgb(32,61,91))
+                rect(c,28,201,3,2,Color.rgb(32,61,91))
+                rect(c,19,208,23,12,Color.rgb(73,119,154))
+                rect(c,23,205,5,2,Color.rgb(255,221,170))
             } else {
-                oval(c, cx-49, top+54, cx-14, top+101, Color.rgb(50, 112, 164))
-                oval(c, cx+14, top+54, cx+49, top+101, Color.rgb(50, 112, 164))
-                oval(c, cx-40, top+59, cx-22, top+92, Color.rgb(20, 42, 69))
-                oval(c, cx+22, top+59, cx+40, top+92, Color.rgb(20, 42, 69))
-                oval(c, cx-39, top+59, cx-28, top+73, Color.WHITE)
-                oval(c, cx+28, top+59, cx+39, top+73, Color.WHITE)
+                // pixel Rem: blue bob, maid headband, face, dress, apron
+                rect(c,rx+3,ry+10+bob,12,15,Color.rgb(72,156,194))
+                rect(c,rx+1,ry+8+bob,4,12,Color.rgb(66,143,184))
+                rect(c,rx+13,ry+8+bob,4,12,Color.rgb(66,143,184))
+                rect(c,rx+4,ry+3+bob,10,11,Color.rgb(255,218,197))
+                rect(c,rx+3,ry+1+bob,12,6,Color.rgb(103,190,222))
+                rect(c,rx+5,ry-1+bob,9,4,Color.rgb(117,205,231))
+                rect(c,rx+3,ry+2+bob,3,7,Color.rgb(103,190,222))
+                rect(c,rx+13,ry+2+bob,3,7,Color.rgb(103,190,222))
+                rect(c,rx+4,ry+1+bob,10,2,Color.rgb(242,244,241))
+                rect(c,rx+6,ry+7+bob,2,2,Color.rgb(48,105,153))
+                rect(c,rx+11,ry+7+bob,2,2,Color.rgb(48,105,153))
+                rect(c,rx+8,ry+10+bob,2,1,Color.rgb(183,112,111))
+                rect(c,rx+3,ry+14+bob,12,10,Color.rgb(238,240,243))
+                rect(c,rx+6,ry+14+bob,6,8,Color.rgb(45,69,105))
+                rect(c,rx+7,ry+15+bob,4,5,Color.rgb(255,255,255))
+                rect(c,rx+4,ry+24+bob,4,3,Color.rgb(225,220,218))
+                rect(c,rx+11,ry+24+bob,4,3,Color.rgb(225,220,218))
+                rect(c,rx+14,ry+2+bob,3,2,Color.rgb(40,119,177))
+                if (activity == 0) { // controller
+                    rect(c,rx+14,ry+17+bob,9,4,Color.rgb(203,211,216))
+                    rect(c,rx+16,ry+18+bob,2,1,Color.rgb(62,105,140))
+                }
+                if (activity == 1) { // tea in hand
+                    rect(c,rx-2,ry+17+bob,5,4,Color.rgb(220,226,222))
+                    rect(c,rx-1,ry+18+bob,3,2,Color.rgb(153,93,72))
+                }
+                if (activity == 3) { // book
+                    rect(c,rx+14,ry+16+bob,9,7,Color.rgb(184,123,83))
+                    rect(c,rx+17,ry+17+bob,1,5,Color.rgb(239,221,184))
+                }
             }
-            oval(c, cx-66, top+107, cx-37, top+121, Color.rgb(248, 160, 167))
-            oval(c, cx+37, top+107, cx+66, top+121, Color.rgb(248, 160, 167))
-            round(c, cx-8, top+127, cx+8, top+130, 2f, Color.rgb(171, 91, 94))
-            // Maid headband and blue flower/ribbon
-            round(c, cx-88, top-45, cx+88, top-27, 8f, Color.WHITE)
-            for (i in 0..6) oval(c, cx-76+i*25f, top-54, cx-58+i*25f, top-34, Color.rgb(255,255,255))
-            path(c, Color.rgb(35, 111, 178), cx+68,top-28, cx+105,top-58, cx+101,top-17, cx+123,top+3, cx+82,top+5)
-            oval(c, cx+72, top-35, cx+88, top-19, Color.rgb(25, 91, 158))
-
-            // Touch sparkle
-            if (reacting) {
-                color(Color.rgb(255, 232, 170))
-                val sx = ((touchX - offsetX) / s).coerceIn(18f, 402f)
-                val sy = ((touchY - offsetY) / s).coerceIn(30f, 810f)
-                c.drawCircle(sx, sy, 5f + (now % 500L) / 100f, paint)
+            // Touch sparkle / greeting
+            if (now-touchAt < 1400L) {
+                val x = touchX.toInt().coerceIn(3,157)
+                val y = touchY.toInt().coerceIn(3,317)
+                rect(c,x-2,y,5,1,Color.rgb(255,225,151))
+                rect(c,x,y-2,1,5,Color.rgb(255,225,151))
+                rect(c,x-1,y-1,3,3,Color.rgb(255,245,210))
             }
-            color(Color.WHITE)
-            paint.textAlign = Paint.Align.CENTER
-            paint.textSize = 17f
-            c.drawText(if (reacting) "Рем рада тебя видеть!" else "Рем всегда рядом.", 210f, 770f, paint)
+            // Caption plaque
+            rect(c,39,286,82,17,Color.rgb(35,42,59))
+            val caption = when(activity) {
+                0 -> "REM IS GAMING"
+                1 -> "TEA TIME"
+                2 -> "TIDYING UP"
+                3 -> "READING"
+                else -> "SWEET DREAMS"
+            }
+            p.color = Color.rgb(226,231,236)
+            p.textSize = 6f
+            p.textAlign = Paint.Align.CENTER
+            c.drawText(caption,80f,297f,p)
             c.restore()
         }
 
         override fun onDestroy() {
             visible = false
-            handler.removeCallbacks(drawFrame)
+            handler.removeCallbacks(loop)
             super.onDestroy()
         }
     }
