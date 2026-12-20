@@ -24,6 +24,12 @@ class RemWallpaperService : WallpaperService() {
         private var touchY = 150f
         private var currentActivity = Random.nextInt(0, 5)
         private var nextActivityChangeAt = 0L
+        private var moveFromX = 22f
+        private var moveFromY = 195f
+        private var moveToX = 22f
+        private var moveToY = 195f
+        private var moveStartedAt = 0L
+        private var moveDuration = 1L
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
@@ -34,6 +40,26 @@ class RemWallpaperService : WallpaperService() {
         init {
             setTouchEventsEnabled(true)
             nextActivityChangeAt = System.currentTimeMillis() + Random.nextLong(18_000L, 52_000L)
+        }
+
+        private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
+            0 -> 111f to 174f
+            1 -> 69f to 185f
+            2 -> 91f to 190f
+            3 -> 39f to 184f
+            4 -> 22f to 195f
+            5 -> 76f to 166f
+            6 -> 91f to 185f
+            7 -> 22f to 195f
+            else -> 52f to 171f
+        }
+
+        private fun movementPosition(now: Long): Pair<Float, Float> {
+            val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
+            // Smooth acceleration and braking, like a tiny character walking across the room.
+            val eased = t * t * (3f - 2f * t)
+            return (moveFromX + (moveToX - moveFromX) * eased) to
+                (moveFromY + (moveToY - moveFromY) * eased)
         }
 
         private fun chooseNextActivity(previous: Int): Int {
@@ -150,17 +176,34 @@ class RemWallpaperService : WallpaperService() {
             c.scale(scale, scale)
             val now = System.currentTimeMillis()
             if (now >= nextActivityChangeAt) {
+                val oldPos = movementPosition(now)
                 currentActivity = chooseNextActivity(currentActivity)
-                // Uneven pauses make the room feel spontaneous, not like a fixed animation loop.
-                nextActivityChangeAt = now + Random.nextLong(32_000L, 118_000L)
+                val target = activityPosition(currentActivity)
+                moveFromX = oldPos.first
+                moveFromY = oldPos.second
+                moveToX = target.first
+                moveToY = target.second
+                moveStartedAt = now
+                moveDuration = Random.nextLong(2_200L, 4_200L)
+                // Small gestures are brief; longer activities get relaxed, irregular pauses.
+                val duration = when (currentActivity) {
+                    5, 7 -> Random.nextLong(4_000L, 7_000L)
+                    6 -> Random.nextLong(8_000L, 14_000L)
+                    8 -> Random.nextLong(12_000L, 24_000L)
+                    4 -> Random.nextLong(24_000L, 48_000L)
+                    else -> Random.nextLong(38_000L, 105_000L)
+                }
+                nextActivityChangeAt = now + moveDuration + duration
             }
             val activity = currentActivity
             drawBackdrop(c, now, activity == 4)
-            // Character position / activity
+            // Smoothly walk from the previous spot to the next one instead of teleporting.
+            val pos = movementPosition(now)
+            val walking = now - moveStartedAt < moveDuration
+            val step = if (walking) (sin(now / 105.0) * 2.0).toInt() else 0
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
-            val rx = when(activity) { 0 -> 111; 1 -> 69; 2 -> 91; 3 -> 39; 5 -> 76; 6 -> 91; 7 -> 22; 8 -> 52; else -> 22 }
-            val ry = when(activity) { 0 -> 174; 1 -> 185; 2 -> 190; 3 -> 184; 5 -> 166; 6 -> 185; 7 -> 195; 8 -> 171; else -> 195 }
-            val gesture = sin(now / 310.0).toInt()
+            val rx = pos.first.toInt()
+            val ry = pos.second.toInt()
             if (activity == 4) {
                 // sleeping Rem tucked under blanket
                 rect(c,14,204,32,18,Color.rgb(104,151,181))
@@ -204,6 +247,13 @@ class RemWallpaperService : WallpaperService() {
                 } else {
                     rect(c,rx+4,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
                     rect(c,rx+11,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
+                }
+                if (walking) {
+                    // Alternating feet and a gentle arm swing while crossing the room.
+                    rect(c,rx+4,ry+26+step,4,3,Color.rgb(226,220,218))
+                    rect(c,rx+11,ry+26-step,4,3,Color.rgb(226,220,218))
+                    rect(c,rx+1,ry+13-step,3,5,Color.rgb(255,218,197))
+                    rect(c,rx+14,ry+13+step,3,5,Color.rgb(255,218,197))
                 }
                 if (stretching) {
                     // Both sleeves lift and sway gently as she stretches.
