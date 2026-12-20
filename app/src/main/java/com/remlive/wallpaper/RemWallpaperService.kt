@@ -219,8 +219,7 @@ class RemWallpaperService : WallpaperService() {
                 nextActivityChangeAt = now + moveDuration + duration
             }
             val activity = currentActivity
-            drawBackdrop(c, now, activity == 4)
-            // Replace the blocky prototype room with the illustrated pixel-art room.
+            // Draw one coherent room image; do not paint the old primitive backdrop over it.
             RemBackground.draw(c)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
