@@ -9,6 +9,7 @@ import android.view.SurfaceHolder
 import android.os.Handler
 import android.os.Looper
 import kotlin.math.sin
+import kotlin.random.Random
 
 class RemWallpaperService : WallpaperService() {
     override fun onCreateEngine(): Engine = RoomEngine()
@@ -21,6 +22,8 @@ class RemWallpaperService : WallpaperService() {
         private var touchAt = 0L
         private var touchX = 80f
         private var touchY = 150f
+        private var currentActivity = Random.nextInt(0, 5)
+        private var nextActivityChangeAt = 0L
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
@@ -34,6 +37,11 @@ class RemWallpaperService : WallpaperService() {
             visible = v
             handler.removeCallbacks(loop)
             if (v) handler.post(loop)
+        }
+
+        override fun onSurfaceDestroyed(holder: SurfaceHolder) {
+            handler.removeCallbacks(loop)
+            super.onSurfaceDestroyed(holder)
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
@@ -73,14 +81,15 @@ class RemWallpaperService : WallpaperService() {
             c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
             c.scale(scale, scale)
             val now = System.currentTimeMillis()
-            val seconds = (now / 1000L) % 300L
-            val activity = when ((seconds / 60L).toInt()) {
-                0 -> 0 // gaming
-                1 -> 1 // tea
-                2 -> 2 // tidying / walking
-                3 -> 3 // reading
-                else -> 4 // sleeping
+            if (now >= nextActivityChangeAt) {
+                val previous = currentActivity
+                currentActivity = Random.nextInt(0, 4).let { candidate ->
+                    if (candidate >= previous) candidate + 1 else candidate
+                }
+                // Activities last for irregular intervals, so the room feels alive rather than scripted.
+                nextActivityChangeAt = now + Random.nextLong(28_000L, 96_000L)
             }
+            val activity = currentActivity
             val night = activity == 4
             val wall = if (night) Color.rgb(27,35,59) else Color.rgb(39,48,72)
             rect(c,0,0,160,230,wall)
