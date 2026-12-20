@@ -38,7 +38,9 @@ class RemWallpaperService : WallpaperService() {
 
         private fun chooseNextActivity(previous: Int): Int {
             // Gaming, tea, tidying and reading are common; sleep is a rarer surprise.
-            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4)
+            // Short personal moments are mixed into the ordinary activities.
+            // Stretching, curling up and yawning appear as occasional little surprises.
+            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 8)
                 .filter { it != previous }
             return pool.random()
         }
@@ -156,8 +158,9 @@ class RemWallpaperService : WallpaperService() {
             drawBackdrop(c, now, activity == 4)
             // Character position / activity
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
-            val rx = when(activity) { 0 -> 111; 1 -> 69; 2 -> 91; 3 -> 39; else -> 22 }
-            val ry = when(activity) { 0 -> 174; 1 -> 185; 2 -> 190; 3 -> 184; else -> 195 }
+            val rx = when(activity) { 0 -> 111; 1 -> 69; 2 -> 91; 3 -> 39; 5 -> 76; 6 -> 91; 7 -> 22; 8 -> 52; else -> 22 }
+            val ry = when(activity) { 0 -> 174; 1 -> 185; 2 -> 190; 3 -> 184; 5 -> 166; 6 -> 185; 7 -> 195; 8 -> 171; else -> 195 }
+            val gesture = sin(now / 310.0).toInt()
             if (activity == 4) {
                 // sleeping Rem tucked under blanket
                 rect(c,14,204,32,18,Color.rgb(104,151,181))
@@ -168,9 +171,13 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,23,205,5,2,Color.rgb(255,221,170))
             } else {
                 // pixel Rem: blue bob, maid headband, face, dress, apron
-                rect(c,rx+3,ry+10+bob,12,15,Color.rgb(72,156,194))
-                rect(c,rx+1,ry+8+bob,4,12,Color.rgb(66,143,184))
-                rect(c,rx+13,ry+8+bob,4,12,Color.rgb(66,143,184))
+                val curled = activity == 6
+                val stretching = activity == 5
+                val yawning = activity == 7
+                val relaxedBob = if (curled) (sin(now / 650.0) * 0.7).toInt() else bob
+                rect(c,rx+3,ry+10+relaxedBob,if (curled) 14 else 12,if (curled) 13 else 15,Color.rgb(72,156,194))
+                rect(c,rx+1,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
+                rect(c,rx+13,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
                 rect(c,rx+4,ry+3+bob,10,11,Color.rgb(255,218,197))
                 rect(c,rx+3,ry+1+bob,12,6,Color.rgb(103,190,222))
                 rect(c,rx+5,ry-1+bob,9,4,Color.rgb(117,205,231))
@@ -185,12 +192,32 @@ class RemWallpaperService : WallpaperService() {
                     rect(c,rx+6,ry+7+bob,2,2,Color.rgb(48,105,153))
                     rect(c,rx+11,ry+7+bob,2,2,Color.rgb(48,105,153))
                 }
-                rect(c,rx+8,ry+10+bob,2,1,Color.rgb(183,112,111))
-                rect(c,rx+3,ry+14+bob,12,10,Color.rgb(238,240,243))
-                rect(c,rx+6,ry+14+bob,6,8,Color.rgb(45,69,105))
-                rect(c,rx+7,ry+15+bob,4,5,Color.rgb(255,255,255))
-                rect(c,rx+4,ry+24+bob,4,3,Color.rgb(225,220,218))
-                rect(c,rx+11,ry+24+bob,4,3,Color.rgb(225,220,218))
+                rect(c,rx+8,ry+10+relaxedBob,2,if (yawning) 3 else 1,if (yawning) Color.rgb(115,55,81) else Color.rgb(183,112,111))
+                rect(c,rx+3,ry+14+relaxedBob,12,if (curled) 8 else 10,Color.rgb(238,240,243))
+                rect(c,rx+6,ry+14+relaxedBob,6,8,Color.rgb(45,69,105))
+                rect(c,rx+7,ry+15+relaxedBob,4,5,Color.rgb(255,255,255))
+                if (curled) {
+                    // Knees tucked close and hands wrapped around them.
+                    rect(c,rx+4,ry+20+relaxedBob,13,5,Color.rgb(64,130,166))
+                    rect(c,rx+5,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
+                    rect(c,rx+13,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
+                } else {
+                    rect(c,rx+4,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
+                    rect(c,rx+11,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
+                }
+                if (stretching) {
+                    // Both sleeves lift and sway gently as she stretches.
+                    val lift = (sin(now / 260.0) * 2.0).toInt()
+                    rect(c,rx-1,ry+1+lift,4,10,Color.rgb(66,143,184))
+                    rect(c,rx+14,ry+1-lift,4,10,Color.rgb(66,143,184))
+                    rect(c,rx-2,ry+lift,3,3,Color.rgb(255,218,197))
+                    rect(c,rx+16,ry-lift,3,3,Color.rgb(255,218,197))
+                } else if (curled) {
+                    rect(c,rx+1,ry+17+relaxedBob,5,3,Color.rgb(255,218,197))
+                    rect(c,rx+13,ry+17+relaxedBob,5,3,Color.rgb(255,218,197))
+                } else if (yawning) {
+                    rect(c,rx+2,ry+7+relaxedBob,3,3,Color.rgb(255,218,197))
+                }
                 rect(c,rx+14,ry+2+bob,3,2,Color.rgb(40,119,177))
                 if (activity == 0) { // controller
                     rect(c,rx+14,ry+17+bob,9,4,Color.rgb(203,211,216))
@@ -220,7 +247,11 @@ class RemWallpaperService : WallpaperService() {
                 1 -> "TEA TIME"
                 2 -> "TIDYING UP"
                 3 -> "READING"
-                else -> "SWEET DREAMS"
+                4 -> "SWEET DREAMS"
+                5 -> "A LITTLE STRETCH"
+                6 -> "COZY MOMENT"
+                7 -> "YAWN... SO SLEEPY"
+                else -> "WINDOW WATCHING"
             }
             p.color = Color.rgb(226,231,236)
             p.textSize = 6f
