@@ -49,7 +49,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 111f to 137f
+            0 -> 111f to 119f
             1 -> 69f to 185f
             2 -> 91f to 190f
             3 -> 39f to 184f
@@ -312,9 +312,22 @@ class RemWallpaperService : WallpaperService() {
                     rect(c,rx+2,ry+7+relaxedBob,3,3,Color.rgb(255,218,197))
                 }
                 rect(c,rx+14,ry+2+bob,3,2,Color.rgb(40,119,177))
-                if (activity == 0) { // controller
-                    rect(c,rx+14,ry+17+bob,9,4,Color.rgb(203,211,216))
-                    rect(c,rx+16,ry+18+bob,2,1,Color.rgb(62,105,140))
+                if (activity == 0) { // seated gaming pose: lower body tucked onto the chair, controller held in both hands
+                    // Chair back and cushion are behind her silhouette.
+                    rect(c,rx+2,ry+23,20,13,Color.rgb(54,48,105))
+                    rect(c,rx+4,ry+25,16,8,Color.rgb(79,67,139))
+                    // Bent legs and shoes, clearly separated from the standing pose.
+                    rect(c,rx+5,ry+29,6,8,Color.rgb(225,229,239))
+                    rect(c,rx+12,ry+29,6,8,Color.rgb(225,229,239))
+                    rect(c,rx+3,ry+35,8,3,Color.rgb(35,39,58))
+                    rect(c,rx+12,ry+35,8,3,Color.rgb(35,39,58))
+                    // Both hands wrap around the controller at chest height.
+                    rect(c,rx+1,ry+17,5,4,Color.rgb(255,218,197))
+                    rect(c,rx+14,ry+17,5,4,Color.rgb(255,218,197))
+                    rect(c,rx+3,ry+17,14,5,Color.rgb(203,211,224))
+                    rect(c,rx+5,ry+18,2,2,Color.rgb(62,105,140))
+                    rect(c,rx+13,ry+18,2,2,Color.rgb(62,105,140))
+                    rect(c,rx+9,ry+18,2,1,Color.rgb(65,190,224))
                 }
                 if (activity == 1) { // tea in hand
                     rect(c,rx-2,ry+17+bob,5,4,Color.rgb(220,226,222))
