@@ -49,7 +49,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 111f to 119f
+            0 -> 91f to 73f
             1 -> 69f to 185f
             2 -> 91f to 190f
             3 -> 39f to 184f
@@ -57,7 +57,7 @@ class RemWallpaperService : WallpaperService() {
             5 -> 76f to 166f
             6 -> 91f to 185f
             7 -> 22f to 195f
-            9 -> 43f to 119f
+            9 -> 35f to 80f
             else -> 52f to 171f
         }
 
@@ -65,6 +65,17 @@ class RemWallpaperService : WallpaperService() {
             val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
             // Smooth acceleration and braking, like a tiny character walking across the room.
             val eased = t * t * (3f - 2f * t)
+            // Window route: go around the foot of the bed, then approach the sill.
+            if (currentActivity == 9) {
+                val points = listOf(moveFromX to moveFromY, 82f to 190f, 66f to 151f, 49f to 111f, moveToX to moveToY)
+                val scaled = eased * (points.size - 1)
+                val segment = scaled.toInt().coerceIn(0, points.size - 2)
+                val local = scaled - segment
+                val q = local * local * (3f - 2f * local)
+                val a = points[segment]
+                val b = points[segment + 1]
+                return (a.first + (b.first - a.first) * q) to (a.second + (b.second - a.second) * q)
+            }
             return (moveFromX + (moveToX - moveFromX) * eased) to
                 (moveFromY + (moveToY - moveFromY) * eased)
         }
