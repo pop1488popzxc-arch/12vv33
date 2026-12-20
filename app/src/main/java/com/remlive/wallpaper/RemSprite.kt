@@ -18,7 +18,7 @@ internal object RemSprite {
     fun draw(canvas: Canvas, x: Float, y: Float, pose: Int = 0) {
         val frame = pose.coerceIn(0, 2)
         val src = Rect(frame * 32, 0, (frame + 1) * 32, 72)
-        val dst = RectF(x, y, x + 32f, y + 68f)
+        val dst = RectF(x, y, x + 48f, y + 88f)
         val paint = android.graphics.Paint().apply {
             isFilterBitmap = false
             isAntiAlias = false
