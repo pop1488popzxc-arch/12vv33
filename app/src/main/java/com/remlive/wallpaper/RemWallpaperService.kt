@@ -31,7 +31,17 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
-        init { setTouchEventsEnabled(true) }
+        init {
+            setTouchEventsEnabled(true)
+            nextActivityChangeAt = System.currentTimeMillis() + Random.nextLong(18_000L, 52_000L)
+        }
+
+        private fun chooseNextActivity(previous: Int): Int {
+            // Gaming, tea, tidying and reading are common; sleep is a rarer surprise.
+            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4)
+                .filter { it != previous }
+            return pool.random()
+        }
 
         override fun onVisibilityChanged(v: Boolean) {
             visible = v
@@ -82,12 +92,9 @@ class RemWallpaperService : WallpaperService() {
             c.scale(scale, scale)
             val now = System.currentTimeMillis()
             if (now >= nextActivityChangeAt) {
-                val previous = currentActivity
-                currentActivity = Random.nextInt(0, 4).let { candidate ->
-                    if (candidate >= previous) candidate + 1 else candidate
-                }
-                // Activities last for irregular intervals, so the room feels alive rather than scripted.
-                nextActivityChangeAt = now + Random.nextLong(28_000L, 96_000L)
+                currentActivity = chooseNextActivity(currentActivity)
+                // Uneven pauses make the room feel spontaneous, not like a fixed animation loop.
+                nextActivityChangeAt = now + Random.nextLong(32_000L, 118_000L)
             }
             val activity = currentActivity
             val night = activity == 4
@@ -99,8 +106,9 @@ class RemWallpaperService : WallpaperService() {
             rect(c,16,26,40,58,Color.rgb(42,67,99))
             rect(c,34,26,3,58,Color.rgb(18,34,58))
             rect(c,16,53,40,3,Color.rgb(18,34,58))
-            rect(c,20,34,2,2,Color.rgb(240,225,177))
-            rect(c,48,42,2,2,Color.rgb(240,225,177))
+            val starPulse = ((now / 700L) % 2L).toInt()
+            rect(c,20,34,2,2,if (starPulse == 0) Color.rgb(240,225,177) else Color.rgb(117,151,184))
+            rect(c,48,42,2,2,if (starPulse == 1) Color.rgb(240,225,177) else Color.rgb(117,151,184))
             rect(c,25,70,3,2,Color.rgb(255,221,160))
             // Moon
             rect(c,42,31,9,9,Color.rgb(245,224,172))
@@ -129,9 +137,11 @@ class RemWallpaperService : WallpaperService() {
             rect(c,105,117,43,34,Color.rgb(17,22,31))
             rect(c,109,121,35,26,Color.rgb(83,137,157))
             rect(c,111,124,31,20,Color.rgb(48,83,115))
-            rect(c,115,128,4,2,Color.rgb(255,221,162))
-            rect(c,122,126,3,3,Color.rgb(255,221,162))
-            rect(c,131,134,5,2,Color.rgb(255,221,162))
+            val gameFrame = ((now / 520L) % 4L).toInt()
+            rect(c,115 + gameFrame,128,4,2,Color.rgb(255,221,162))
+            rect(c,122,126 + (gameFrame % 2),3,3,Color.rgb(255,221,162))
+            rect(c,131 - gameFrame,134,5,2,Color.rgb(255,221,162))
+            if (gameFrame == 2) rect(c,136,124,2,2,Color.rgb(210,232,225))
             // Xbox console and controller
             rect(c,101,151,18,5,Color.rgb(43,49,58))
             rect(c,105,152,3,2,Color.rgb(91,177,142))
