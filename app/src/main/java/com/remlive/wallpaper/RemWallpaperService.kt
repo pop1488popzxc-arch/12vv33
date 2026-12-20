@@ -50,15 +50,15 @@ class RemWallpaperService : WallpaperService() {
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             // Positions are anchored to furniture in the portrait room artwork.
-            0 -> 101f to 145f  // seated directly on the fixed gaming chair
-            1 -> 68f to 198f   // standing beside the low tea table
-            2 -> 70f to 198f   // moving through the open floor
-            3 -> 31f to 170f   // beside the bed with a book
+            0 -> 112f to 137f  // seated directly on the fixed gaming chair
+            1 -> 67f to 190f   // standing beside the low tea table
+            2 -> 74f to 190f   // moving through the open floor
+            3 -> 32f to 174f   // beside the bed with a book
             4 -> 20f to 184f   // resting on the bed
-            5 -> 70f to 195f   // stretching in the open floor
-            6 -> 58f to 198f   // curled up near the table
-            7 -> 20f to 185f   // sleepy pause on the bed
-            9 -> 17f to 80f    // approaching the window
+            5 -> 70f to 190f   // stretching in the open floor
+            6 -> 58f to 190f   // curled up near the table
+            7 -> 20f to 184f   // sleepy pause on the bed
+            9 -> 30f to 104f   // sitting on the window sill
             else -> 52f to 171f
         }
 
@@ -244,7 +244,7 @@ class RemWallpaperService : WallpaperService() {
                 // Only Rem's seated pose is animated over its fixed seat.
                 val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
                 val spriteY = ry - 2f + if (activity == 0) 0f else bob
-                RemSprite.draw(c, rx - 6f, spriteY, pose)
+                RemSprite.draw(c, rx - 24f, spriteY, pose)
                 if (activity == 1 || activity == 9) {
                     // Mug stays attached to the hand, not floating beside her.
                     rect(c,rx+17,ry+19+bob,6,5,Color.rgb(220,226,222))
@@ -262,6 +262,14 @@ class RemWallpaperService : WallpaperService() {
                 }
                 if (activity == 7) {
                     rect(c,rx+10,ry+11+bob,3,3,Color.rgb(115,55,81))
+                }
+                if (activity == 9) {
+                    // Tiny cigarette and a slow drifting smoke wisp at the window.
+                    rect(c,rx+29,ry+31,7,1,Color.rgb(235,226,210))
+                    rect(c,rx+35,ry+31,2,1,Color.rgb(255,132,105))
+                    val puff = ((now / 420L) % 4L).toInt()
+                    rect(c,rx+36+puff,ry+25-puff*2,2,1,Color.argb(210-puff*38,205,205,220))
+                    rect(c,rx+39+puff,ry+20-puff*2,1,1,Color.argb(150-puff*30,185,190,210))
                 }
             }
             // Touch sparkle / greeting
