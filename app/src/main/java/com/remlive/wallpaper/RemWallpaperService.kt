@@ -49,15 +49,16 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 91f to 73f
-            1 -> 69f to 185f
-            2 -> 91f to 190f
-            3 -> 39f to 184f
-            4 -> 22f to 195f
-            5 -> 76f to 166f
-            6 -> 91f to 185f
-            7 -> 22f to 195f
-            9 -> 28f to 105f
+            // Positions are anchored to furniture in the portrait room artwork.
+            0 -> 83f to 140f   // seated in the gaming chair, directly in front of the monitor
+            1 -> 64f to 190f   // standing beside the low tea table
+            2 -> 70f to 185f   // moving through the open floor
+            3 -> 31f to 174f   // beside the bed with a book
+            4 -> 20f to 184f   // resting on the bed
+            5 -> 70f to 190f   // stretching in the open floor
+            6 -> 58f to 194f   // curled up near the table
+            7 -> 20f to 184f   // sleepy pause on the bed
+            9 -> 17f to 86f    // approaching the window
             else -> 52f to 171f
         }
 
