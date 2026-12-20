@@ -216,6 +216,13 @@ class RemWallpaperService : WallpaperService() {
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
+            if (activity == 0) {
+                // Chair is behind Rem, not painted over her body.
+                rect(c,rx+1,ry+17,21,19,Color.rgb(43,39,86))
+                rect(c,rx+3,ry+19,17,12,Color.rgb(70,62,129))
+                rect(c,rx+10,ry+34,3,7,Color.rgb(48,48,69))
+                rect(c,rx+6,ry+40,11,2,Color.rgb(35,38,57))
+            }
             if (activity == 4) {
                 // sleeping Rem tucked under blanket
                 rect(c,14,204,32,18,Color.rgb(104,151,181))
@@ -238,6 +245,10 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,rx+4,ry+3+bob,12,12,Color.rgb(255,218,197))
                 rect(c,rx+3,ry+1+bob,14,5,Color.rgb(83,177,218))
                 rect(c,rx+5,ry-2+bob,11,5,Color.rgb(145,220,239))
+                rect(c,rx+4,ry-1+bob,7,1,Color.rgb(218,244,249))
+                rect(c,rx+3,ry+3+bob,2,4,Color.rgb(153,220,239))
+                rect(c,rx+8,ry+3+bob,5,2,Color.rgb(111,194,228))
+                rect(c,rx+13,ry+2+bob,3,3,Color.rgb(49,128,184))
                 rect(c,rx+3,ry+3+bob,4,5,Color.rgb(112,201,232))
                 rect(c,rx+10,ry+1+bob,6,4,Color.rgb(68,158,207))
                 rect(c,rx+1,ry+5+bob,4,13,Color.rgb(61,139,193))
@@ -287,11 +298,11 @@ class RemWallpaperService : WallpaperService() {
                     rect(c,rx+4,ry+20+relaxedBob,13,5,Color.rgb(64,130,166))
                     rect(c,rx+5,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
                     rect(c,rx+13,ry+18+relaxedBob,3,5,Color.rgb(255,218,197))
-                } else {
+                } else if (activity != 0) {
                     rect(c,rx+4,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
                     rect(c,rx+11,ry+24+relaxedBob,4,3,Color.rgb(225,220,218))
                 }
-                if (walking) {
+                if (walking && activity != 0) {
                     // Alternating feet and a gentle arm swing while crossing the room.
                     rect(c,rx+4,ry+26+step,4,3,Color.rgb(226,220,218))
                     rect(c,rx+11,ry+26-step,4,3,Color.rgb(226,220,218))
@@ -312,15 +323,13 @@ class RemWallpaperService : WallpaperService() {
                     rect(c,rx+2,ry+7+relaxedBob,3,3,Color.rgb(255,218,197))
                 }
                 rect(c,rx+14,ry+2+bob,3,2,Color.rgb(40,119,177))
-                if (activity == 0) { // seated gaming pose: lower body tucked onto the chair, controller held in both hands
-                    // Chair back and cushion are behind her silhouette.
-                    rect(c,rx+2,ry+23,20,13,Color.rgb(54,48,105))
-                    rect(c,rx+4,ry+25,16,8,Color.rgb(79,67,139))
-                    // Bent legs and shoes, clearly separated from the standing pose.
-                    rect(c,rx+5,ry+29,6,8,Color.rgb(225,229,239))
-                    rect(c,rx+12,ry+29,6,8,Color.rgb(225,229,239))
-                    rect(c,rx+3,ry+35,8,3,Color.rgb(35,39,58))
-                    rect(c,rx+12,ry+35,8,3,Color.rgb(35,39,58))
+                if (activity == 0) { // seated with bent knees and controller held in both hands
+                    rect(c,rx+3,ry+25,7,5,Color.rgb(64,130,166))
+                    rect(c,rx+11,ry+25,7,5,Color.rgb(64,130,166))
+                    rect(c,rx+5,ry+29,7,4,Color.rgb(225,229,239))
+                    rect(c,rx+12,ry+29,7,4,Color.rgb(225,229,239))
+                    rect(c,rx+3,ry+32,7,3,Color.rgb(35,39,58))
+                    rect(c,rx+12,ry+32,7,3,Color.rgb(35,39,58))
                     // Both hands wrap around the controller at chest height.
                     rect(c,rx+1,ry+17,5,4,Color.rgb(255,218,197))
                     rect(c,rx+14,ry+17,5,4,Color.rgb(255,218,197))
