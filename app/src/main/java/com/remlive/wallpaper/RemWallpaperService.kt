@@ -50,15 +50,15 @@ class RemWallpaperService : WallpaperService() {
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             // Positions are anchored to furniture in the portrait room artwork.
-            0 -> 91f to 112f   // sprite top aligns with the chair back and monitor desk
-            1 -> 64f to 190f   // standing beside the low tea table
-            2 -> 70f to 185f   // moving through the open floor
-            3 -> 31f to 174f   // beside the bed with a book
+            0 -> 101f to 145f  // seated directly on the fixed gaming chair
+            1 -> 68f to 198f   // standing beside the low tea table
+            2 -> 70f to 198f   // moving through the open floor
+            3 -> 31f to 170f   // beside the bed with a book
             4 -> 20f to 184f   // resting on the bed
-            5 -> 70f to 190f   // stretching in the open floor
-            6 -> 58f to 194f   // curled up near the table
-            7 -> 20f to 184f   // sleepy pause on the bed
-            9 -> 17f to 86f    // approaching the window
+            5 -> 70f to 195f   // stretching in the open floor
+            6 -> 58f to 198f   // curled up near the table
+            7 -> 20f to 185f   // sleepy pause on the bed
+            9 -> 17f to 80f    // approaching the window
             else -> 52f to 171f
         }
 
@@ -240,25 +240,11 @@ class RemWallpaperService : WallpaperService() {
             } else {
                 // Draw exactly one authored sprite. The old block-rectangle prototype
                 // is intentionally removed so it cannot ghost through the sprite sheet.
-                if (activity == 0) {
-                    // Chair sits behind the seated gaming pose.
-                    rect(c,rx+2,ry+18,28,22,Color.rgb(35,34,72))
-                    rect(c,rx+5,ry+20,22,14,Color.rgb(67,61,119))
-                    rect(c,rx+14,ry+34,4,8,Color.rgb(48,48,69))
-                    rect(c,rx+8,ry+41,17,2,Color.rgb(35,38,57))
-                }
+                // The gaming chair is part of the room background and never moves.
+                // Only Rem's seated pose is animated over its fixed seat.
                 val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
-                val spriteX = if (activity == 0) rx - 6f else rx - 6f
-                val spriteY = if (activity == 0) ry - 2f else ry - 2f + bob
-                RemSprite.draw(c, spriteX, spriteY, pose)
-                if (activity == 0) {
-                    // Controller held in front of her lap, with both hands visible.
-                    rect(c,rx+2,ry+18,5,4,Color.rgb(255,218,197))
-                    rect(c,rx+17,ry+18,5,4,Color.rgb(255,218,197))
-                    rect(c,rx+5,ry+18,14,5,Color.rgb(203,211,224))
-                    rect(c,rx+7,ry+19,2,2,Color.rgb(62,105,140))
-                    rect(c,rx+15,ry+19,2,2,Color.rgb(62,105,140))
-                }
+                val spriteY = ry - 2f + if (activity == 0) 0f else bob
+                RemSprite.draw(c, rx - 6f, spriteY, pose)
                 if (activity == 1 || activity == 9) {
                     // Mug stays attached to the hand, not floating beside her.
                     rect(c,rx+17,ry+19+bob,6,5,Color.rgb(220,226,222))
