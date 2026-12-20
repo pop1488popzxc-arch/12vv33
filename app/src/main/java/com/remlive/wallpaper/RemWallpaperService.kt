@@ -243,7 +243,7 @@ class RemWallpaperService : WallpaperService() {
                 // The gaming chair is part of the room background and never moves.
                 // Only Rem's seated pose is animated over its fixed seat.
                 val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
-                val spriteY = ry - 2f + if (activity == 0) 0f else bob
+                val spriteY = ry - 2f + if (activity == 0) 0f else bob.toFloat()
                 RemSprite.draw(c, rx - 24f, spriteY, pose)
                 if (activity == 1 || activity == 9) {
                     // Mug stays attached to the hand, not floating beside her.
