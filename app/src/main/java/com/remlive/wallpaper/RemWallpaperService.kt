@@ -57,6 +57,11 @@ class RemWallpaperService : WallpaperService() {
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
             drawRoom()
+            // A recreated surface needs its animation loop restarted if the wallpaper is visible.
+            if (visible) {
+                handler.removeCallbacks(loop)
+                handler.post(loop)
+            }
         }
 
         override fun onTouchEvent(event: MotionEvent) {
