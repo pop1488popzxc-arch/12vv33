@@ -49,7 +49,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 111f to 174f
+            0 -> 111f to 137f
             1 -> 69f to 185f
             2 -> 91f to 190f
             3 -> 39f to 184f
@@ -57,6 +57,7 @@ class RemWallpaperService : WallpaperService() {
             5 -> 76f to 166f
             6 -> 91f to 185f
             7 -> 22f to 195f
+            9 -> 22f to 85f
             else -> 52f to 171f
         }
 
@@ -72,7 +73,7 @@ class RemWallpaperService : WallpaperService() {
             // Gaming, tea, tidying and reading are common; sleep is a rarer surprise.
             // Short personal moments are mixed into the ordinary activities.
             // Stretching, curling up and yawning appear as occasional little surprises.
-            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 8)
+            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9)
                 .filter { it != previous }
             return pool.random()
         }
@@ -146,10 +147,14 @@ class RemWallpaperService : WallpaperService() {
             for((x,y,w) in books) rect(c,x,y,w,if(y<80) 83-y else 103-y,listOf(Color.rgb(47,105,132),Color.rgb(194,83,111),Color.rgb(55,116,121),Color.rgb(94,64,130))[((x+y)%4)])
             rect(c,79,70,2,13,Color.rgb(40,113,81)); rect(c,82,66,2,9,Color.rgb(45,132,91)); rect(c,77,62,2,8,Color.rgb(49,124,85)); rect(c,80,60,2,6,Color.rgb(53,142,91))
             // Desk, cyan monitor, drawers and bookcase.
-            rect(c,91,119,60,4,Color.rgb(119,52,70)); rect(c,94,123,3,58,Color.rgb(66,31,51)); rect(c,145,123,4,58,Color.rgb(67,31,51))
-            rect(c,101,88,40,30,Color.rgb(12,14,33)); rect(c,103,90,36,26,Color.rgb(28,113,158)); rect(c,106,93,30,21,Color.rgb(20,57,108)); rect(c,109,96,24,14,Color.rgb(20,83,134))
-            repeat(22) { rect(c,108+rng.nextInt(26),96+rng.nextInt(14),1,1,Color.rgb(61,181,224)) }
-            rect(c,115,118,12,3,Color.rgb(36,40,63)); rect(c,108,122,29,2,Color.rgb(50,124,153)); rect(c,126,124,19,49,Color.rgb(92,43,56))
+            // Lower gaming desk: the monitor now sits on the tabletop instead of floating high.
+            rect(c,91,143,60,4,Color.rgb(119,52,70)); rect(c,94,147,3,34,Color.rgb(66,31,51)); rect(c,145,147,4,34,Color.rgb(67,31,51))
+            rect(c,101,108,40,30,Color.rgb(12,14,33)); rect(c,103,110,36,26,Color.rgb(28,113,158)); rect(c,106,113,30,21,Color.rgb(20,57,108)); rect(c,109,116,24,14,Color.rgb(20,83,134))
+            repeat(22) { rect(c,108+rng.nextInt(26),116+rng.nextInt(14),1,1,Color.rgb(61,181,224)) }
+            rect(c,115,138,12,4,Color.rgb(36,40,63)); rect(c,108,142,29,2,Color.rgb(50,124,153)); rect(c,126,148,19,25,Color.rgb(92,43,56))
+            // Console and controller on the desk shelf.
+            rect(c,101,153,16,4,Color.rgb(29,35,57)); rect(c,103,154,12,2,Color.rgb(80,115,157)); rect(c,118,154,2,1,Color.rgb(76,208,225))
+            rect(c,118,140,10,3,Color.rgb(199,208,220)); rect(c,120,139,2,1,Color.rgb(76,208,225))
             for(y in listOf(127,144,160)) { rect(c,128,y,15,if(y==127) 13 else if(y==144) 12 else 10,Color.rgb(119,55,66)); rect(c,134,y+6,4,1,Color.rgb(229,130,117)) }
             rect(c,146,83,12,111,Color.rgb(75,34,56)); rect(c,148,87,8,103,Color.rgb(30,19,43))
             for(y in listOf(112,142,171)) rect(c,147,y,11,3,Color.rgb(132,60,75))
@@ -197,6 +202,7 @@ class RemWallpaperService : WallpaperService() {
                     6 -> Random.nextLong(8_000L, 14_000L)
                     8 -> Random.nextLong(12_000L, 24_000L)
                     4 -> Random.nextLong(24_000L, 48_000L)
+                    9 -> Random.nextLong(8_000L, 16_000L)
                     else -> Random.nextLong(38_000L, 105_000L)
                 }
                 nextActivityChangeAt = now + moveDuration + duration
@@ -227,12 +233,22 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,rx+3,ry+10+relaxedBob,if (curled) 14 else 12,if (curled) 13 else 15,Color.rgb(72,156,194))
                 rect(c,rx+1,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
                 rect(c,rx+13,ry+8+relaxedBob,4,if (stretching) 7 else 12,Color.rgb(66,143,184))
+                // Layered Rem silhouette: blue bob, long side locks and maid headband.
+                rect(c,rx+3,ry+2+bob,13,10,Color.rgb(71,151,194))
                 rect(c,rx+4,ry+3+bob,10,11,Color.rgb(255,218,197))
-                rect(c,rx+3,ry+1+bob,12,6,Color.rgb(103,190,222))
-                rect(c,rx+5,ry-1+bob,9,4,Color.rgb(117,205,231))
-                rect(c,rx+3,ry+2+bob,3,7,Color.rgb(103,190,222))
-                rect(c,rx+13,ry+2+bob,3,7,Color.rgb(103,190,222))
+                rect(c,rx+3,ry+1+bob,12,5,Color.rgb(103,190,222))
+                rect(c,rx+5,ry-2+bob,9,5,Color.rgb(117,205,231))
+                rect(c,rx+2,ry+4+bob,3,11,Color.rgb(80,169,208))
+                rect(c,rx+14,ry+3+bob,3,12,Color.rgb(80,169,208))
                 rect(c,rx+4,ry+1+bob,10,2,Color.rgb(242,244,241))
+                rect(c,rx+5,ry,2,2,Color.rgb(255,255,255))
+                rect(c,rx+13,ry,2,2,Color.rgb(255,255,255))
+                rect(c,rx+14,ry+3+bob,3,2,Color.rgb(220,82,117))
+                rect(c,rx+15,ry+5+bob,2,2,Color.rgb(255,180,190))
+                rect(c,rx+6,ry+7+bob,1,1,Color.rgb(210,242,255))
+                rect(c,rx+11,ry+7+bob,1,1,Color.rgb(210,242,255))
+                rect(c,rx+5,ry+10+bob,2,1,Color.rgb(255,160,164))
+                rect(c,rx+12,ry+10+bob,2,1,Color.rgb(255,160,164))
                 val blink = (now % 5200L) < 170L
                 if (blink) {
                     rect(c,rx+6,ry+8+bob,2,1,Color.rgb(48,105,153))
@@ -243,6 +259,9 @@ class RemWallpaperService : WallpaperService() {
                 }
                 rect(c,rx+8,ry+10+relaxedBob,2,if (yawning) 3 else 1,if (yawning) Color.rgb(115,55,81) else Color.rgb(183,112,111))
                 rect(c,rx+3,ry+14+relaxedBob,12,if (curled) 8 else 10,Color.rgb(238,240,243))
+                rect(c,rx+4,ry+14+relaxedBob,10,2,Color.rgb(255,255,255))
+                rect(c,rx+8,ry+15+relaxedBob,2,7,Color.rgb(205,218,229))
+                rect(c,rx+7,ry+14+relaxedBob,4,2,Color.rgb(220,82,117))
                 rect(c,rx+6,ry+14+relaxedBob,6,8,Color.rgb(45,69,105))
                 rect(c,rx+7,ry+15+relaxedBob,4,5,Color.rgb(255,255,255))
                 if (curled) {
@@ -282,6 +301,11 @@ class RemWallpaperService : WallpaperService() {
                 if (activity == 1) { // tea in hand
                     rect(c,rx-2,ry+17+bob,5,4,Color.rgb(220,226,222))
                     rect(c,rx-1,ry+18+bob,3,2,Color.rgb(153,93,72))
+                }
+                if (activity == 9) { // pauses by the window with a warm mug
+                    rect(c,rx-2,ry+17+bob,6,5,Color.rgb(220,226,222))
+                    rect(c,rx-1,ry+18+bob,4,2,Color.rgb(153,93,72))
+                    rect(c,rx,ry+14+bob,1,3,Color.rgb(255,194,151))
                 }
                 if (activity == 3) { // book
                     rect(c,rx+14,ry+16+bob,9,7,Color.rgb(184,123,83))
