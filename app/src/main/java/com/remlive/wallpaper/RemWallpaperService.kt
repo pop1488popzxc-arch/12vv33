@@ -57,7 +57,7 @@ class RemWallpaperService : WallpaperService() {
             5 -> 76f to 166f
             6 -> 91f to 185f
             7 -> 22f to 195f
-            9 -> 22f to 85f
+            9 -> 43f to 119f
             else -> 52f to 171f
         }
 
