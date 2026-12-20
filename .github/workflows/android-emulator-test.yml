@@ -33,13 +33,23 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -n com.remlive.wallpaper/.MainActivity
+            set -euxo pipefail
+            timeout 60s adb wait-for-device
+            for i in $(seq 1 60); do
+              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+                break
+              fi
+              sleep 2
+            done
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+            timeout 90s adb install -r app/build/outputs/apk/debug/app-debug.apk
+            timeout 45s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
             sleep 3
             adb shell dumpsys package com.remlive.wallpaper > package-dump.txt
-            adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
+            timeout 45s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
             sleep 5
             adb shell screencap -p /sdcard/wallpaper-preview.png
             adb pull /sdcard/wallpaper-preview.png wallpaper-preview.png
