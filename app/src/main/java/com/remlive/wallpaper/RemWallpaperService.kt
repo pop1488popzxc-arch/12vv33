@@ -309,6 +309,20 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 128, 194, 1, 1, Color.argb(20, 111, 160, 221))
                 rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
             }
+
+            // Distant city lights twinkle very slowly in the window. Their
+            // positions stay fixed so the skyline never looks like falling pixels.
+            val nightBeat = ((now / 1_700L) % 4L).toInt()
+            val starColor = if (nightBeat == 1) Color.argb(92, 255, 190, 211)
+                else Color.argb(48, 147, 176, 255)
+            if (nightBeat != 3) {
+                rect(c, 13, 61, 1, 1, starColor)
+                rect(c, 37, 76, 1, 1, starColor)
+            }
+            if (nightBeat == 0 || nightBeat == 2) {
+                rect(c, 27, 52, 1, 1, Color.argb(68, 210, 207, 255))
+                rect(c, 19, 84, 1, 1, Color.argb(54, 255, 174, 193))
+            }
         }
 
         private fun drawRoom() {
