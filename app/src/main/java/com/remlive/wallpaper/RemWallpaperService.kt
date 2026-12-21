@@ -69,7 +69,7 @@ class RemWallpaperService : WallpaperService() {
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
-            0 -> 2 // gaming chair
+            0 -> 4 // seated at the gaming desk; use the actual seated atlas frame
             9 -> 7 // window sill, legs dangling
             4 -> 5 // getting up from the lying-down sleep pose
             1, 3, 7, 10 -> 4 // tea stool / curled-up bed / phone-listening seat
@@ -147,7 +147,7 @@ class RemWallpaperService : WallpaperService() {
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 108f to 151f  // gaming at the desk, aligned to the chair
+            0 -> 90f to 168f   // seated in the chair, clear of the desk front edge
             1 -> 124f to 208f  // seated in the foreground armchair beside the tea table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
@@ -169,8 +169,8 @@ class RemWallpaperService : WallpaperService() {
                 // The final approach stays below the tabletop; desk foreground is
                 // repainted over Rem so she is correctly behind the furniture.
                 0 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
-                    72f to floorY, 78f to 188f, 80f to 164f,
-                    96f to 160f, moveToX to 151f)
+                    70f to floorY, 70f to 190f, 76f to 178f,
+                    84f to 170f, moveToX to moveToY)
                 9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
@@ -215,7 +215,7 @@ class RemWallpaperService : WallpaperService() {
             // the last two destinations.
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4,
-                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10, 10, 10
+                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10
             ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
@@ -426,7 +426,7 @@ class RemWallpaperService : WallpaperService() {
                 else -> -1
             }
             val pose = if (walking) -1 else when (activity) {
-                0 -> 2 // gaming chair
+                0 -> 4 // grounded seated pose at the gaming desk
                 1 -> 4 // seated tea-chair base; the integrated tea frame is drawn over it
                 2 -> 0
                 3, 7, 10 -> 4 // curled-up / tucked-leg bed pose
@@ -453,10 +453,14 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, destinationPose, progress, sittingDown = true, facingLeft = transitionFacing)
             } else if (activity == 10) {
-                // A quiet phone break: headphones stay on, phone remains between her hands,
-                // and she gently sways instead of standing motionless.
-                val sway = sin(now / 520.0).toFloat() * 1.1f
+                // Phone and headphones are drawn as one pixel-art accessory pass,
+                // only for this activity; reading never inherits these details.
+                val sway = sin(now / 520.0).toFloat() * 0.6f
                 RemSprite.drawPhoneListening(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, sway, now)
+            } else if (activity == 9) {
+                RemSprite.drawWindowSmoking(c, this@RemWallpaperService, rx - 24f, ry - 2f, now)
+            } else if (activity == 3) {
+                RemSprite.drawReading(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
             } else if (motionFrame >= 0) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
@@ -469,12 +473,12 @@ class RemWallpaperService : WallpaperService() {
             // Blink only in settled poses, never during walking or sit/stand blends.
             if (!walking && transitionKind == 0 && !sitting) {
                 if (now >= nextBlinkAt && now >= blinkUntil) {
-                    blinkUntil = now + 120L
+                    blinkUntil = now + 200L
                     nextBlinkAt = blinkUntil + Random.nextLong(2_800L, 6_200L)
                 }
                 if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f)
             }
-            // No detached cigarette overlay: restore it only with a complete hand-held pose.
+            // Smoking details are part of the window-sitting character pass, not room-space overlays.
             renderStage = "touch effects / finish"
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
