@@ -35,7 +35,7 @@ class RemWallpaperService : WallpaperService() {
         // 1 = stand up before leaving; 2 = sit down after arriving.
         private var transitionKind = 0
         private var transitionStartedAt = 0L
-        private val transitionDuration = 900L
+        private val transitionDuration = 1_100L
         private var pendingActivity = -1
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
         private var blinkUntil = 0L
@@ -61,13 +61,14 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
-            activity == 0 || activity == 1 || activity == 3 || activity == 7 || activity == 9
+            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9
 
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
             0 -> 2 // gaming chair
             9 -> 7 // window sill, legs dangling
+            4 -> 5 // getting up from the lying-down sleep pose
             1, 3, 7 -> 4 // tea stool / curled-up bed pose
             else -> 0
         }
