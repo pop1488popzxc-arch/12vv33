@@ -38,8 +38,6 @@ class RemWallpaperService : WallpaperService() {
         private val transitionDuration = 1_100L
         private var pendingActivity = -1
         private var movementWaypoints: List<Pair<Float, Float>> = emptyList()
-        private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
-        private var blinkUntil = 0L
         private var previousActivity = -1
         private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
         private var pageTurnUntil = 0L
@@ -375,10 +373,6 @@ class RemWallpaperService : WallpaperService() {
                 }
             }
             val activity = currentActivity
-            if (now >= nextBlinkAt) {
-                blinkUntil = now + Random.nextLong(100L, 155L)
-                nextBlinkAt = now + Random.nextLong(2_600L, 6_400L)
-            }
             if (activity == 3 && now >= nextPageTurnAt) {
                 pageTurnUntil = now + 520L
                 nextPageTurnAt = now + Random.nextLong(8_000L, 15_000L)
@@ -455,10 +449,6 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = false)
-            }
-            // Blink briefly over the face during ordinary pauses; never while walking or transitioning.
-            if (now < blinkUntil && !walking && transitionKind == 0) {
-                RemSprite.drawBlink(c, rx - 24f, ry - 2f)
             }
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
