@@ -19,6 +19,7 @@ internal object RemSprite {
     private const val COLUMNS = 4
 
     @Volatile private var cachedBitmap: Bitmap? = null
+    @Volatile private var cachedMotionBitmap: Bitmap? = null
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
         cachedBitmap ?: run {
@@ -53,6 +54,32 @@ internal object RemSprite {
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable.also { cachedBitmap = it }
         }
+    }
+
+    private fun motionBitmap(context: Context): Bitmap = cachedMotionBitmap ?: synchronized(this) {
+        cachedMotionBitmap ?: run {
+            val encoded = context.resources.openRawResource(R.raw.rem_motion_atlas)
+                .bufferedReader().use { it.readText() }
+            val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: error("Unable to decode Rem motion atlas")
+        }.also { cachedMotionBitmap = it }
+    }
+
+    /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
+    fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int) {
+        val index = frame.coerceIn(0, 7)
+        val column = index % COLUMNS
+        val row = index / COLUMNS
+        val src = Rect(column * FRAME_W, row * FRAME_H,
+            (column + 1) * FRAME_W, (row + 1) * FRAME_H)
+        val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
+        val paint = Paint().apply {
+            isFilterBitmap = false
+            isAntiAlias = false
+            isDither = false
+        }
+        canvas.drawBitmap(motionBitmap(context), src, dst, paint)
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false) {
