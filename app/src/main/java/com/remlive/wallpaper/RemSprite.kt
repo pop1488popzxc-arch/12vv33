@@ -339,7 +339,7 @@ internal object RemSprite {
             else -> 0f
         }.coerceIn(0f, 1f)
         val biteX = x + 27f - lift * 1.5f
-        val biteY = y + 40f - lift * 10f
+        val biteY = y + 40f - lift * 14f
         if (cycle !in 0.58f..0.70f) {
             // A short sleeve-to-hand connection keeps the biscuit visually attached
             // to Rem's arm throughout the reach; the hand and food share one path.
