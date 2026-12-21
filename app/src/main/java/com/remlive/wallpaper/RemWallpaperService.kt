@@ -410,7 +410,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> 7 // keep the cup in her hand throughout tea; never swap to the book-holding pose
+                1 -> if (teaSipActive) 7 else -1 // lift the cup for short sips, then rest naturally
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
