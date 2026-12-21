@@ -63,7 +63,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
-            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9
+            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9 || activity == 10
 
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
@@ -71,7 +71,7 @@ class RemWallpaperService : WallpaperService() {
             0 -> 2 // gaming chair
             9 -> 7 // window sill, legs dangling
             4 -> 5 // getting up from the lying-down sleep pose
-            1, 3, 7 -> 4 // tea stool / curled-up bed pose
+            1, 3, 7, 10 -> 4 // tea stool / curled-up bed / phone-listening seat
             else -> 0
         }
 
@@ -83,6 +83,7 @@ class RemWallpaperService : WallpaperService() {
             6, 8 -> Random.nextLong(4_000L, 7_000L)
             4 -> Random.nextLong(24_000L, 38_000L)
             9 -> Random.nextLong(18_000L, 30_000L)
+            10 -> Random.nextLong(26_000L, 42_000L)
             1 -> Random.nextLong(20_000L, 32_000L)
             3 -> Random.nextLong(22_000L, 38_000L)
             else -> Random.nextLong(18_000L, 34_000L)
@@ -105,7 +106,7 @@ class RemWallpaperService : WallpaperService() {
             moveToY = target.second
             // Leaving the bed is a separate route: get off the mattress, lower
             // both feet to the floor, then walk across the room to the next seat.
-            movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4) {
+            movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10) {
                 listOf(
                     // The mattress extends well past Rem's starting anchor.
                     // Walk to its right edge before descending; stopping at x=45
@@ -145,6 +146,7 @@ class RemWallpaperService : WallpaperService() {
             7 -> 24f to 164f   // same fixed seated spot; no drifting between poses
             8 -> 70f to 184f   // quiet idle
             9 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
+            10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
             else -> 58f to 180f
         }
 
@@ -180,7 +182,7 @@ class RemWallpaperService : WallpaperService() {
             // the last two destinations.
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4,
-                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9
+                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10, 10
             ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
@@ -398,7 +400,7 @@ class RemWallpaperService : WallpaperService() {
                 0 -> 2 // gaming chair
                 1 -> 4 // seated tea-chair base; the integrated tea frame is drawn over it
                 2 -> 0
-                3, 7 -> 4 // curled-up / tucked-leg bed pose
+                3, 7, 10 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
                 9 -> 7 // window sill, legs dangling
                 else -> 0
@@ -418,6 +420,11 @@ class RemWallpaperService : WallpaperService() {
                 val progress = ((now - sitStart).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, destinationPose, progress, sittingDown = true, facingLeft = facingLeft)
+            } else if (activity == 10) {
+                // A quiet phone break: headphones stay on, phone remains between her hands,
+                // and she gently sways instead of standing motionless.
+                val sway = sin(now / 520.0).toFloat() * 1.1f
+                RemSprite.drawPhoneListening(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, sway, now)
             } else if (motionFrame >= 0) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
