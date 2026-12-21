@@ -75,7 +75,7 @@ class RemWallpaperService : WallpaperService() {
             9, 11 -> 7 // window sill: smoke break or quiet rain watching
             12 -> 4 // seated snack break
             4 -> 5 // getting up from the lying-down sleep pose
-            1, 3, 7, 10 -> 4 // tea stool / curled-up bed / phone-listening seat
+            1, 3, 7, 10 -> 4 // desk-chair tea break / curled-up bed / phone-listening seat
             else -> 0
         }
 
@@ -174,7 +174,7 @@ class RemWallpaperService : WallpaperService() {
                 // Approach the gaming chair from the open left side of the desk.
                 // The final approach stays below the tabletop; desk foreground is
                 // repainted over Rem so she is correctly behind the furniture.
-                0 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                0, 1, 12 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     70f to floorY, 70f to 190f, 76f to 178f,
                     84f to 170f, moveToX to moveToY)
                 9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
