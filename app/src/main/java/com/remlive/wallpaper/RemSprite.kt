@@ -219,15 +219,78 @@ internal object RemSprite {
         }
     }
 
-    /** Phone activity currently uses the clean original seated pose.
-     * Do not paint improvised phone/headphone rectangles over the sprite:
-     * they looked detached and lower quality than the original pixel art.
-     */
+    private fun pixel(canvas: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int) {
+        val paint = Paint().apply { this.color = color; isAntiAlias = false; isDither = false }
+        canvas.drawRect(x, y, x + w, y + h, paint)
+    }
+
+    /** Phone break: the small accessories are composed in the character's own pixel grid. */
     fun drawPhoneListening(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, sway: Float, now: Long) {
         canvas.save()
         canvas.translate(0f, sway)
         drawPose(canvas, context, x, y, pose, false)
+
+        val outline = Color.rgb(28, 29, 57)
+        val navy = Color.rgb(48, 65, 112)
+        val blue = Color.rgb(76, 151, 194)
+        val glint = Color.rgb(163, 221, 239)
+        // Headband follows the crown; ear pads sit outside the hair silhouette.
+        pixel(canvas, x + 17f, y + 4f, 14f, 2f, outline)
+        pixel(canvas, x + 19f, y + 4f, 10f, 1f, blue)
+        pixel(canvas, x + 14f, y + 7f, 3f, 8f, outline)
+        pixel(canvas, x + 31f, y + 7f, 3f, 8f, outline)
+        pixel(canvas, x + 13f, y + 13f, 4f, 7f, navy)
+        pixel(canvas, x + 32f, y + 13f, 4f, 7f, navy)
+        pixel(canvas, x + 14f, y + 14f, 2f, 4f, blue)
+        pixel(canvas, x + 33f, y + 14f, 2f, 4f, blue)
+        pixel(canvas, x + 14f, y + 14f, 1f, 1f, glint)
+        pixel(canvas, x + 33f, y + 14f, 1f, 1f, glint)
+
+        // Compact phone: dark bezel, cool glass, speaker and a tiny reflected highlight.
+        pixel(canvas, x + 19f, y + 37f, 10f, 13f, outline)
+        pixel(canvas, x + 20f, y + 38f, 8f, 11f, Color.rgb(87, 107, 145))
+        pixel(canvas, x + 21f, y + 40f, 6f, 7f, Color.rgb(34, 91, 137))
+        pixel(canvas, x + 22f, y + 41f, 4f, 1f, Color.rgb(73, 169, 207))
+        pixel(canvas, x + 22f, y + 43f, 3f, 2f, Color.rgb(48, 128, 178))
+        pixel(canvas, x + 23f, y + 39f, 2f, 1f, glint)
+        pixel(canvas, x + 24f, y + 48f, 1f, 1f, Color.rgb(198, 218, 230))
+        // Fingers overlap the case edges so it reads as held, not floating.
+        pixel(canvas, x + 18f, y + 42f, 2f, 3f, Color.rgb(244, 194, 181))
+        pixel(canvas, x + 28f, y + 42f, 2f, 3f, Color.rgb(244, 194, 181))
         canvas.restore()
+    }
+
+    /** Open book is exclusive to reading; no phone or headphones are drawn in this pose. */
+    fun drawReading(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int) {
+        drawPose(canvas, context, x, y, pose, false)
+        val edge = Color.rgb(54, 42, 75)
+        val paper = Color.rgb(244, 225, 194)
+        val shade = Color.rgb(193, 157, 145)
+        pixel(canvas, x + 16f, y + 38f, 16f, 10f, edge)
+        pixel(canvas, x + 17f, y + 38f, 7f, 8f, paper)
+        pixel(canvas, x + 24f, y + 38f, 7f, 8f, Color.rgb(255, 239, 213))
+        pixel(canvas, x + 23f, y + 38f, 2f, 9f, shade)
+        pixel(canvas, x + 18f, y + 40f, 4f, 1f, shade)
+        pixel(canvas, x + 18f, y + 43f, 5f, 1f, shade)
+        pixel(canvas, x + 26f, y + 40f, 4f, 1f, shade)
+        pixel(canvas, x + 26f, y + 43f, 4f, 1f, shade)
+    }
+
+    /** Window cigarette and ember are anchored to the raised-hand area of the sill pose. */
+    fun drawWindowSmoking(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
+        drawPose(canvas, context, x, y, 7, false)
+        val inhalePhase = (now % 7_200L)
+        val ember = if (inhalePhase < 1_100L) Color.rgb(255, 179, 91) else Color.rgb(224, 103, 91)
+        pixel(canvas, x + 29f, y + 25f, 4f, 1f, Color.rgb(240, 228, 205))
+        pixel(canvas, x + 32f, y + 24f, 2f, 2f, ember)
+        if (inhalePhase < 1_100L) {
+            pixel(canvas, x + 34f, y + 21f, 1f, 2f, Color.argb(190, 220, 218, 224))
+            pixel(canvas, x + 35f, y + 18f, 1f, 2f, Color.argb(135, 205, 206, 220))
+        } else if (inhalePhase in 1_100L..2_500L) {
+            val drift = ((now / 180L) % 3L).toInt()
+            pixel(canvas, x + 33f + drift, y + 21f, 1f, 2f, Color.argb(150, 216, 213, 225))
+            pixel(canvas, x + 35f + drift, y + 17f, 1f, 2f, Color.argb(100, 198, 200, 218))
+        }
     }
 
     /** A brief closed-eye frame painted directly over the face, not a detached sprite. */
