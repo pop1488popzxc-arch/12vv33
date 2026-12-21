@@ -256,6 +256,18 @@ class RemWallpaperService : WallpaperService() {
             c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), p)
         }
 
+        private fun drawPixelShadow(c: Canvas, rx: Int, footY: Int, walking: Boolean, phase: Int) {
+            // Three stepped violet-black pixel clusters anchor Rem to the floor.
+            // Keep the shadow compact during a walk and omit it for bed/chair poses.
+            val width = if (walking && phase % 2 == 0) 7 else 9
+            val left = rx - width / 2
+            rect(c, left + 2, footY, width - 4, 1, Color.argb(42, 8, 7, 23))
+            rect(c, left + 1, footY + 1, width - 2, 1, Color.argb(29, 8, 7, 23))
+            if (!walking || phase % 2 == 0) {
+                rect(c, left + 3, footY - 1, width - 6, 1, Color.argb(18, 106, 72, 132))
+            }
+        }
+
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
@@ -469,6 +481,9 @@ class RemWallpaperService : WallpaperService() {
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
+            if (walking || (!isSeatedActivity(activity) && activity != 4 && activity != 9)) {
+                drawPixelShadow(c, rx, ry + 60, walking, walkPhase)
+            }
             if (transitionKind == 1) {
                 val progress = ((now - transitionStartedAt).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 val oldPos = activityPosition(activity)
