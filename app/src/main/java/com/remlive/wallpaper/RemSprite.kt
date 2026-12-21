@@ -67,7 +67,7 @@ internal object RemSprite {
     }
 
     /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
-    fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int) {
+    fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int, facingLeft: Boolean = false) {
         val index = frame.coerceIn(0, 7)
         val column = index % COLUMNS
         val row = index / COLUMNS
@@ -79,10 +79,17 @@ internal object RemSprite {
             isAntiAlias = false
             isDither = false
         }
-        canvas.drawBitmap(motionBitmap(context), src, dst, paint)
+        if (facingLeft) {
+            canvas.save()
+            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
+            canvas.drawBitmap(motionBitmap(context), src, dst, paint)
+            canvas.restore()
+        } else {
+            canvas.drawBitmap(motionBitmap(context), src, dst, paint)
+        }
     }
 
-    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false) {
+    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
         val frame = pose.coerceIn(0, 7)
         val column = frame % COLUMNS
         val row = frame / COLUMNS
@@ -111,6 +118,11 @@ internal object RemSprite {
             canvas.clipRect(dst.left, dst.top + 40f, dst.right, dst.bottom)
             canvas.translate(dst.left + dst.right, 0f)
             canvas.scale(-1f, 1f)
+            canvas.drawBitmap(image, src, dst, paint)
+            canvas.restore()
+        } else if (facingLeft) {
+            canvas.save()
+            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
             canvas.drawBitmap(image, src, dst, paint)
             canvas.restore()
         } else {
