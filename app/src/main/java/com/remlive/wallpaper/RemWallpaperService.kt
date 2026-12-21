@@ -79,17 +79,17 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityDuration(activity: Int): Long = when (activity) {
-            0 -> Random.nextLong(18_000L, 30_000L)
-            2 -> Random.nextLong(5_500L, 9_000L)
-            5 -> Random.nextLong(8_000L, 13_000L)
-            7 -> Random.nextLong(12_000L, 20_000L)
-            6, 8 -> Random.nextLong(5_000L, 9_000L)
-            4 -> Random.nextLong(18_000L, 28_000L)
-            9 -> Random.nextLong(15_000L, 24_000L)
-            10 -> Random.nextLong(18_000L, 30_000L)
-            1 -> Random.nextLong(16_000L, 26_000L)
-            3 -> Random.nextLong(18_000L, 28_000L)
-            else -> Random.nextLong(18_000L, 34_000L)
+            0 -> Random.nextLong(11_000L, 18_000L)
+            2 -> Random.nextLong(4_500L, 7_000L)
+            5 -> Random.nextLong(6_500L, 10_000L)
+            7 -> Random.nextLong(9_000L, 14_000L)
+            6, 8 -> Random.nextLong(4_500L, 7_500L)
+            4 -> Random.nextLong(16_000L, 24_000L)
+            9 -> Random.nextLong(9_000L, 15_000L)
+            10 -> Random.nextLong(10_000L, 17_000L)
+            1 -> Random.nextLong(9_000L, 15_000L)
+            3 -> Random.nextLong(10_000L, 17_000L)
+            else -> Random.nextLong(10_000L, 17_000L)
         }
 
         private fun startMovementToPending(now: Long) {
@@ -328,10 +328,12 @@ class RemWallpaperService : WallpaperService() {
 
             // Warm lamp spill: small stepped patches, not a blurred overlay.
             val lampPulse = ((now / 1_100L) % 3L).toInt()
-            val lampAlpha = intArrayOf(18, 27, 22)[lampPulse]
+            val lampAlpha = intArrayOf(34, 52, 42)[lampPulse]
             rect(c, 25, 137, 2, 2, Color.argb(lampAlpha, 255, 174, 112))
             rect(c, 28, 145, 2, 1, Color.argb(lampAlpha / 2, 255, 150, 103))
-            rect(c, 31, 151, 1, 2, Color.argb(lampAlpha / 2, 255, 177, 123))
+            rect(c, 31, 151, 2, 3, Color.argb(lampAlpha / 2, 255, 177, 123))
+            rect(c, 35, 148, 3, 2, Color.argb(lampAlpha / 3, 255, 157, 111))
+            rect(c, 17, 155, 4, 1, Color.argb(lampAlpha / 3, 255, 150, 103))
             rect(c, 9, 144, 1, 2, Color.argb(lampAlpha / 2, 255, 157, 111))
 
             // A few restrained reflections on the floorboards below the desk.
@@ -346,13 +348,23 @@ class RemWallpaperService : WallpaperService() {
             if (rainyEvening) {
                 c.save()
                 c.clipRect(9f, 43f, 46f, 126f)
-                val rainStep = now / 105L
-                for (i in 0 until 26) {
-                    val x = 10 + ((i * 17 + rainStep.toInt() * (1 + i % 2)) % 35)
-                    val y = 44 + ((i * 29 + rainStep.toInt() * (3 + i % 3)) % 80)
-                    val alpha = 150 + ((i * 13) % 90)
-                    rect(c, x, y, if (i % 4 == 0) 2 else 1, if (i % 3 == 0) 4 else 3,
-                        Color.argb(alpha, 190, 220, 255))
+                val rainStep = now / 95L
+                // Dense, high-contrast diagonal streaks: clearly visible at phone scale.
+                for (i in 0 until 38) {
+                    val x = 10 + ((i * 13 + rainStep.toInt() * (1 + i % 3)) % 35)
+                    val y = 44 + ((i * 23 + rainStep.toInt() * (3 + i % 2)) % 80)
+                    val alpha = 205 + ((i * 7) % 50)
+                    val height = if (i % 3 == 0) 6 else 4
+                    rect(c, x, y, if (i % 5 == 0) 2 else 1, height,
+                        Color.argb(alpha, 205, 230, 255))
+                    if (i % 2 == 0) rect(c, x + 1, y + 2, 1, 2,
+                        Color.argb(alpha - 35, 155, 201, 245))
+                }
+                // A few larger drops catch the window light as they pass.
+                for (i in 0 until 5) {
+                    val x = 12 + i * 7
+                    val y = 45 + ((i * 19 + rainStep.toInt() * 4) % 78)
+                    rect(c, x, y, 2, 2, Color.argb(230, 225, 241, 255))
                 }
                 c.restore()
             }
