@@ -272,15 +272,30 @@ class RemWallpaperService : WallpaperService() {
         // moving horizontal rows looked like two bright strips falling down
         // the desk monitor and television.
         private fun drawRoomAmbience(c: Canvas, now: Long) {
-            rect(c, 105, 112, 32, 1, Color.argb(28, 105, 224, 255))
-            if ((now / 1_300L) % 4L == 0L) {
-                rect(c, 108, 116, 2, 1, Color.argb(65, 153, 235, 255))
-                rect(c, 132, 130, 2, 1, Color.argb(48, 95, 209, 255))
+            // Pixel-sized screen shimmer stays inside the monitor glass; no moving
+            // scanline crosses the desk or furniture.
+            val screenPulse = ((now / 520L) % 4L).toInt()
+            val screenAlpha = intArrayOf(28, 42, 34, 50)[screenPulse]
+            rect(c, 108, 116, 1, 1, Color.argb(screenAlpha, 145, 224, 255))
+            rect(c, 126, 121, 1, 1, Color.argb(screenAlpha / 2, 116, 205, 255))
+            if (screenPulse == 1 || screenPulse == 3) {
+                rect(c, 116, 128, 2, 1, Color.argb(42, 112, 207, 255))
+                rect(c, 133, 114, 1, 2, Color.argb(34, 173, 235, 255))
             }
-            rect(c, 109, 244, 30, 1, Color.argb(24, 145, 128, 255))
-            if ((now / 900L) % 5L == 0L) {
-                rect(c, 113, 247, 1, 1, Color.argb(70, 255, 170, 198))
-                rect(c, 134, 260, 1, 1, Color.argb(58, 123, 225, 255))
+
+            // Warm lamp spill: small stepped patches, not a blurred overlay.
+            val lampPulse = ((now / 1_100L) % 3L).toInt()
+            val lampAlpha = intArrayOf(18, 27, 22)[lampPulse]
+            rect(c, 25, 137, 2, 2, Color.argb(lampAlpha, 255, 174, 112))
+            rect(c, 28, 145, 2, 1, Color.argb(lampAlpha / 2, 255, 150, 103))
+            rect(c, 31, 151, 1, 2, Color.argb(lampAlpha / 2, 255, 177, 123))
+            rect(c, 9, 144, 1, 2, Color.argb(lampAlpha / 2, 255, 157, 111))
+
+            // A few restrained reflections on the floorboards below the desk.
+            if (screenPulse == 2) {
+                rect(c, 111, 187, 2, 1, Color.argb(24, 86, 175, 218))
+                rect(c, 128, 194, 1, 1, Color.argb(20, 111, 160, 221))
+                rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
             }
         }
 
@@ -370,7 +385,7 @@ class RemWallpaperService : WallpaperService() {
             rect(c,57,267,9,10,Color.rgb(224,79,127)); rect(c,59,269,5,6,Color.rgb(255,143,161)); rect(c,66,270,3,5,Color.rgb(222,89,132))
             rect(c,103,250,42,48,Color.rgb(28,25,67)); rect(c,108,239,34,32,Color.rgb(48,42,103)); rect(c,111,243,27,23,Color.rgb(57,49,120))
             rect(c,104,270,7,34,Color.rgb(27,20,54)); rect(c,139,268,7,36,Color.rgb(27,20,54))
-            val scan=92+((now/180L)%22L).toInt(); rect(c,105,scan,32,1,Color.argb(75,92,221,255))
+            // No animated scanline: the live ambience is rendered in drawRoomAmbience().
             if(sleeping) rect(c,13,130,11,9,Color.rgb(190,104,98))
         }
 
