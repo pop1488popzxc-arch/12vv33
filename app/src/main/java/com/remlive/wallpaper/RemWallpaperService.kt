@@ -263,12 +263,14 @@ class RemWallpaperService : WallpaperService() {
                 else -> 3 // enjoy the tea
             }
             val px = rx + 29
-            val py = ry + 43
-            // Cup and saucer stay grounded beside her; the cup lifts only during the sip.
-            rect(c, px + 5, py + if (phase == 2) -8 else 0, 8, 1, Color.rgb(235, 206, 214))
-            rect(c, px + 6, py - 2 + if (phase == 2) -8 else 0, 6, 2, Color.rgb(244, 224, 221))
-            rect(c, px + 12, py - 2 + if (phase == 2) -8 else 0, 2, 2, Color.rgb(235, 206, 214))
-            rect(c, px + 7, py - 1 + if (phase == 2) -8 else 0, 4, 1, Color.rgb(112, 63, 91))
+            // Tabletop is at y=276 in the room art. Keep the saucer planted there;
+            // only the cup itself rises toward Rem's face during the sip.
+            val py = 276
+            val cupLift = if (phase == 2) -8 else 0
+            rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
+            rect(c, px + 6, py - 2 + cupLift, 6, 2, Color.rgb(244, 224, 221))
+            rect(c, px + 12, py - 2 + cupLift, 2, 2, Color.rgb(235, 206, 214))
+            rect(c, px + 7, py - 1 + cupLift, 4, 1, Color.rgb(112, 63, 91))
             if (phase == 1) {
                 val lift = ((elapsed - 5_000L) / 1_000L).toInt().coerceIn(0, 3)
                 val potX = px - 7
@@ -282,12 +284,6 @@ class RemWallpaperService : WallpaperService() {
                 repeat(drops) { i ->
                     rect(c, potX + 8 + (i % 2), potY + 5 + i * 2, 1, 2, Color.rgb(238, 190, 133))
                 }
-            } else if (phase >= 2) {
-                // Cup rises toward her face during the sip and returns to the saucer afterwards.
-                val lift = if (phase == 2) 8 else 0
-                rect(c, px + 15, py - 8 - lift, 5, 1, Color.rgb(235, 206, 214))
-                rect(c, px + 16, py - 10 - lift, 3, 2, Color.rgb(244, 224, 221))
-                rect(c, px + 19, py - 10 - lift, 2, 2, Color.rgb(235, 206, 214))
             }
             // Warm steam curls above the cup while the tea is hot.
             if (phase >= 1 && phase != 2) {
