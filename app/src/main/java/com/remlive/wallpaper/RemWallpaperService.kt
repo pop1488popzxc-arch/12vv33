@@ -257,17 +257,16 @@ class RemWallpaperService : WallpaperService() {
             // Tabletop is at y=276 in the room art. Keep the saucer planted there;
             // only the cup itself rises toward Rem's face during the sip.
             val py = 276
-            val cupLift = if (phase == 2) -8 else 0
-            if (phase != 2) {
-                rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
-                rect(c, px + 6, py - 2, 6, 2, Color.rgb(244, 224, 221))
-                rect(c, px + 12, py - 2, 2, 2, Color.rgb(235, 206, 214))
-                rect(c, px + 7, py - 1, 4, 1, Color.rgb(112, 63, 91))
-            }
+            // Cup and saucer remain planted on the tabletop for the entire action.
+            // Never hide/replace the cup during the sip: that caused the apparent teleport.
+            rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
+            rect(c, px + 6, py - 2, 6, 2, Color.rgb(244, 224, 221))
+            rect(c, px + 12, py - 2, 2, 2, Color.rgb(235, 206, 214))
+            rect(c, px + 7, py - 1, 4, 1, Color.rgb(112, 63, 91))
             if (phase == 1) {
-                val lift = ((elapsed - 5_000L) / 1_000L).toInt().coerceIn(0, 3)
+                // Keep the teapot grounded on the table; only the tea stream animates.
                 val potX = px - 7
-                val potY = py - 9 - lift
+                val potY = py - 9
                 rect(c, potX, potY, 7, 5, Color.rgb(177, 105, 137))
                 rect(c, potX + 2, potY - 2, 3, 2, Color.rgb(213, 174, 191))
                 rect(c, potX + 7, potY + 1, 3, 2, Color.rgb(213, 174, 191))
@@ -351,7 +350,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if ((now - activityStartedAt) in 11_000L until 18_000L) 7 else -1 // lift cup only while sipping
+                1 -> -1 // keep the cup on the table; no separate sprite that makes it jump to Rem
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -359,6 +358,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming, seated with controller
+                1 -> 4 // tea: seated at the table, mug stays on tabletop in the scene
                 2 -> 0 // pause after the short walk
                 3, 7 -> 4 // seated reading / curled-up rest
                 4 -> 5 // horizontal sleep pose
