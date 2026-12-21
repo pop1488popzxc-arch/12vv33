@@ -51,16 +51,16 @@ class RemWallpaperService : WallpaperService() {
         // Coordinates are the top-left of a 48x64 character frame.
         // Every pose is aligned to the actual room artwork; furniture is never animated.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 122f to 166f  // sprite center aligned over the existing chair seat
-            1 -> 48f to 188f   // tea pose on the open floor by the low table
+            0 -> 108f to 166f  // align Rem's seated pose with the chair already painted in the room
+            1 -> 48f to 188f   // tea pose beside the low table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 12f to 156f   // reading beside the bed
-            4 -> 8f to 180f    // sleeping sprite aligned to the bed and pillow
+            4 -> 8f to 180f    // horizontal sleeping pose on the bed
             5 -> 52f to 184f   // full-body stretch pose
             6 -> 64f to 184f   // relaxed idle pose
             7 -> 16f to 156f   // sleepy idle near the bed
             8 -> 70f to 184f   // quiet idle
-            9 -> 20f to 88f    // seated on the window sill
+            9 -> 42f to 132f   // seated on the window sill, feet above the sill
             else -> 58f to 180f
         }
 
