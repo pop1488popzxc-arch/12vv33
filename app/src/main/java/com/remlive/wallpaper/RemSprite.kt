@@ -128,16 +128,25 @@ internal object RemSprite {
         val t = progress.coerceIn(0f, 1f)
         val eased = t * t * (3f - 2f * t)
         if (sittingDown) {
-            val squash = 1f - 0.13f * eased
-            val standAlpha = (255f * (1f - (eased / 0.78f).coerceIn(0f, 1f))).toInt()
-            drawPose(canvas, context, x, y, fromPose, facingLeft, standAlpha, squash)
-            val seatAlpha = (255f * ((eased - 0.38f) / 0.62f).coerceIn(0f, 1f)).toInt()
-            if (seatAlpha > 0) drawPose(canvas, context, x, y + 2f * eased, toPose, facingLeft, seatAlpha)
+            // Keep the standing pose solid while the body lowers; only blend to
+            // the seated pose near the end. This avoids the old early "dissolve".
+            val lower = 4.5f * eased
+            val squash = 1f - 0.16f * eased
+            val standFade = ((eased - 0.56f) / 0.30f).coerceIn(0f, 1f)
+            val standAlpha = (255f * (1f - standFade)).toInt()
+            drawPose(canvas, context, x, y + lower, fromPose, facingLeft, standAlpha, squash)
+            val seatFade = ((eased - 0.58f) / 0.42f).coerceIn(0f, 1f)
+            val seatAlpha = (255f * seatFade).toInt()
+            if (seatAlpha > 0) drawPose(canvas, context, x, y + 1.5f * eased, toPose, facingLeft, seatAlpha)
         } else {
-            val seatAlpha = (255f * (1f - eased)).toInt()
-            if (seatAlpha > 0) drawPose(canvas, context, x, y, fromPose, facingLeft, seatAlpha)
-            val standAlpha = (255f * eased).toInt()
-            if (standAlpha > 0) drawPose(canvas, context, x, y - 3f * eased, toPose, facingLeft, standAlpha)
+            // On standing, the torso rises first; the seated silhouette remains
+            // visible briefly so the character does not pop upright in one frame.
+            val seatFade = (1f - (eased / 0.42f).coerceIn(0f, 1f))
+            val seatAlpha = (255f * seatFade).toInt()
+            if (seatAlpha > 0) drawPose(canvas, context, x, y + 1.5f * (1f - eased), fromPose, facingLeft, seatAlpha)
+            val rise = ((eased - 0.20f) / 0.80f).coerceIn(0f, 1f)
+            val standAlpha = (255f * rise).toInt()
+            if (standAlpha > 0) drawPose(canvas, context, x, y - 4.5f * (1f - rise), toPose, facingLeft, standAlpha)
         }
     }
 
