@@ -304,7 +304,6 @@ class RemWallpaperService : WallpaperService() {
             if (now >= nextActivityChangeAt) {
                 val oldPos = movementPosition(now)
                 currentActivity = chooseNextActivity(currentActivity)
-                activityStartedAt = now + moveDuration
                 val target = activityPosition(currentActivity)
                 moveFromX = oldPos.first
                 moveFromY = oldPos.second
@@ -312,6 +311,7 @@ class RemWallpaperService : WallpaperService() {
                 moveToY = target.second
                 moveStartedAt = now
                 moveDuration = Random.nextLong(2_400L, 3_600L)
+                activityStartedAt = now + moveDuration
                 // Small gestures are brief; longer activities get relaxed, irregular pauses.
                 val duration = when (currentActivity) {
                     0 -> Random.nextLong(55_000L, 90_000L)
@@ -335,27 +335,34 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
-            // The atlas has only one walk frame. Never mirror the whole character:
-            // that made the head and torso flip. Use a restrained vertical footfall
-            // bounce until dedicated leg-only frames are authored.
-            val stepPhase = ((now / 230L) % 2L) == 0L
-            val bob = if (activity == 4 || !walking) 0 else if (stepPhase) -1 else 0
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
-            // Every activity uses its own complete sprite: no detached limb overlays,
-            // improvised chair sprite, or rotation of the standing pose for sleep.
-            val pose = if (walking) 1 else when (activity) {
+            // Four complete walk-cycle frames alternate only the legs; head, hair and
+            // torso keep the same orientation throughout the movement.
+            val walkFrame = ((now - moveStartedAt) / 260L % 4L).toInt()
+            val motionFrame = if (walking) -1 else when (activity) {
+                1 -> 7 // tea with cup
+                3 -> 6 // reading
+                5 -> 4 // full-body stretch
+                6 -> 5 // yawn
+                else -> -1
+            }
+            val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming, seated with controller
-                1 -> 3 // tea
                 2 -> 0 // pause after the short walk
-                3, 7 -> 4 // reading / curled-up rest, seated at the same bed anchor
-                4 -> 5 // horizontal sleep on pillow
-                5 -> 6 // attached-arm stretch
+                3, 7 -> 4 // seated reading / curled-up rest
+                4 -> 5 // horizontal sleep pose
                 9 -> 7 // sitting on the window sill
                 else -> 0 // idle
             }
-            renderStage = "Rem sprite decode/draw pose=$pose"
-            RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose, walking && stepPhase)
+            renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose"
+            if (walking) {
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame)
+            } else if (motionFrame >= 0) {
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame)
+            } else {
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
+            }
             if (activity == 1 && !walking) {
                 drawTeaSequence(c, now, rx, ry)
             }
