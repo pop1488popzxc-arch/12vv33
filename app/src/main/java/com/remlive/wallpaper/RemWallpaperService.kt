@@ -61,7 +61,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
-            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9
+            activity == 0 || activity == 3 || activity == 4 || activity == 7 || activity == 9
 
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
@@ -294,48 +294,10 @@ class RemWallpaperService : WallpaperService() {
             if(sleeping) rect(c,13,130,11,9,Color.rgb(190,104,98))
         }
 
-        // Tea is a small staged action, not a static mug pose: prepare, pour, sip, then pause.
-        private fun drawTeaSequence(c: Canvas, now: Long, rx: Int, ry: Int) {
-            val elapsed = (now - activityStartedAt).coerceAtLeast(0L)
-            val phase = when {
-                elapsed < 5_000L -> 0 // settle at the table
-                elapsed < 11_000L -> 1 // lift the pot and pour
-                elapsed < 18_000L -> 2 // raise the cup for a sip
-                else -> 3 // enjoy the tea
-            }
-            val px = rx + 29
-            // Tabletop is at y=276 in the room art. Keep the saucer planted there;
-            // only the cup itself rises toward Rem's face during the sip.
-            val py = 276
-            // Cup and saucer remain planted on the tabletop for the entire action.
-            // Never hide/replace the cup during the sip: that caused the apparent teleport.
-            rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
-            rect(c, px + 6, py - 2, 6, 2, Color.rgb(244, 224, 221))
-            rect(c, px + 12, py - 2, 2, 2, Color.rgb(235, 206, 214))
-            rect(c, px + 7, py - 1, 4, 1, Color.rgb(112, 63, 91))
-            if (phase == 1) {
-                // Keep the teapot grounded on the table; only the tea stream animates.
-                val potX = px - 7
-                val potY = py - 9
-                rect(c, potX, potY, 7, 5, Color.rgb(177, 105, 137))
-                rect(c, potX + 2, potY - 2, 3, 2, Color.rgb(213, 174, 191))
-                rect(c, potX + 7, potY + 1, 3, 2, Color.rgb(213, 174, 191))
-                rect(c, potX - 2, potY + 1, 2, 2, Color.rgb(177, 105, 137))
-                // A short, animated stream makes the pour legible at pixel scale.
-                val drops = 1 + ((now / 180L) % 3L).toInt()
-                repeat(drops) { i ->
-                    rect(c, potX + 8 + (i % 2), potY + 5 + i * 2, 1, 2, Color.rgb(238, 190, 133))
-                }
-            }
-            // Warm steam curls above the cup while the tea is hot.
-            if (phase >= 1 && phase != 2) {
-                val wobble = ((now / 360L) % 3L).toInt()
-                p.color = Color.argb(150, 236, 218, 228)
-                c.drawRect((px + 8 + wobble).toFloat(), (py - 8).toFloat(), (px + 9 + wobble).toFloat(), (py - 5).toFloat(), p)
-                c.drawRect((px + 11 - wobble).toFloat(), (py - 11).toFloat(), (px + 12 - wobble).toFloat(), (py - 8).toFloat(), p)
-            }
-        }
-
+        // Tea-table visit is deliberately staged: Rem arrives standing, pauses,
+        // then sits with her book. No autonomous pour/cup overlay is drawn here;
+        // the old overlay was detached from the actual furniture artwork.
+        
         private fun render(c: Canvas) {
             val scale = kotlin.math.min(c.width / 160f, c.height / 320f)
             c.drawColor(Color.rgb(13, 19, 34))
@@ -372,9 +334,12 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = transitionKind != 1 && now - moveStartedAt < moveDuration
-            val sitting = transitionKind == 0 && !walking &&
-                isSeatedActivity(activity) && now >= moveStartedAt + moveDuration &&
-                now < moveStartedAt + moveDuration + transitionDuration
+            val teaSitStart = activityStartedAt + 5_000L
+            val sitting = transitionKind == 0 && !walking && (
+                (isSeatedActivity(activity) && now >= moveStartedAt + moveDuration &&
+                    now < moveStartedAt + moveDuration + transitionDuration) ||
+                (activity == 1 && now >= teaSitStart && now < teaSitStart + transitionDuration)
+            )
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
@@ -390,7 +355,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> -1 // keep the cup on the table; no separate sprite that makes it jump to Rem
+                1 -> if (now - activityStartedAt >= 6_100L) 6 else -1 // after her quiet pause, sit and read
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -398,7 +363,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming chair
-                1 -> 4 // tea table
+                1 -> if (now - activityStartedAt < 5_000L) 0 else 6 // stand quietly, then read seated
                 2 -> 0
                 3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
@@ -415,9 +380,11 @@ class RemWallpaperService : WallpaperService() {
             } else if (walking) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, false)
             } else if (sitting) {
-                val progress = ((now - (moveStartedAt + moveDuration)).toFloat() / transitionDuration).coerceIn(0f, 1f)
+                val sitStart = if (activity == 1) teaSitStart else moveStartedAt + moveDuration
+                val destinationPose = if (activity == 1) 6 else seatedPose(activity)
+                val progress = ((now - sitStart).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
-                    0, seatedPose(activity), progress, sittingDown = true, facingLeft = facingLeft)
+                    0, destinationPose, progress, sittingDown = true, facingLeft = facingLeft)
             } else if (motionFrame >= 0) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
@@ -426,9 +393,6 @@ class RemWallpaperService : WallpaperService() {
             // Avoid the old detached eyelid overlay; a proper blink frame must be part of the face sprite.
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
-            }
-            if (activity == 1 && !walking) {
-                drawTeaSequence(c, now, rx, ry)
             }
             // No detached cigarette overlay: restore it only with a complete hand-held pose.
             renderStage = "touch effects / finish"
