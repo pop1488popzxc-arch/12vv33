@@ -312,20 +312,33 @@ internal object RemSprite {
         // Repeating little snack gesture: reach down, lift a bite, pause at the
         // mouth, then return. The tiny hand cluster travels with the food so it
         // reads as one held object rather than a loose floating crumb.
-        val cycle = ((elapsedMs.coerceAtLeast(0L) % 5_200L).toFloat() / 5_200f)
+        val cycle = ((elapsedMs.coerceAtLeast(0L) % 6_000L).toFloat() / 6_000f)
+        // Ease the reach in and out so the bite never snaps between positions.
         val lift = when {
-            cycle < 0.30f -> cycle / 0.30f
-            cycle < 0.56f -> 1f
-            cycle < 0.82f -> 1f - (cycle - 0.56f) / 0.26f
+            cycle < 0.34f -> {
+                val t = cycle / 0.34f
+                t * t * (3f - 2f * t)
+            }
+            cycle < 0.58f -> 1f
+            cycle < 0.90f -> {
+                val t = (cycle - 0.58f) / 0.32f
+                1f - t * t * (3f - 2f * t)
+            }
             else -> 0f
         }.coerceIn(0f, 1f)
-        val biteX = x + 27f - lift * 2f
-        val biteY = y + 40f - lift * 13f
-        if (cycle !in 0.56f..0.68f) {
+        val biteX = x + 27f - lift * 1.5f
+        val biteY = y + 40f - lift * 10f
+        if (cycle !in 0.58f..0.70f) {
+            // A short sleeve-to-hand connection keeps the biscuit visually attached
+            // to Rem's arm throughout the reach; the hand and food share one path.
+            if (lift > 0.08f) {
+                pixel(canvas, biteX - 4f, biteY + 2f, 4f, 3f, Color.rgb(45, 34, 65))
+                pixel(canvas, biteX - 3f, biteY + 2f, 3f, 2f, Color.rgb(177, 198, 226))
+                pixel(canvas, biteX - 1f, biteY + 3f, 2f, 2f, Color.rgb(244, 194, 181))
+            }
             pixel(canvas, biteX - 1f, biteY + 1f, 4f, 3f, outline)
             pixel(canvas, biteX, biteY, 3f, 2f, biscuit)
             pixel(canvas, biteX + 1f, biteY, 1f, 1f, Color.rgb(255, 218, 154))
-            pixel(canvas, biteX - 1f, biteY + 3f, 3f, 2f, Color.rgb(244, 194, 181))
         }
     }
 
