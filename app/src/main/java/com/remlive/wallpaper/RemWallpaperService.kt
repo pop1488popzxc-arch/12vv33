@@ -40,6 +40,7 @@ class RemWallpaperService : WallpaperService() {
         private var movementWaypoints: List<Pair<Float, Float>> = emptyList()
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
         private var blinkUntil = 0L
+        private var previousActivity = -1
         private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
         private var pageTurnUntil = 0L
         private var renderStage = "starting"
@@ -75,15 +76,15 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityDuration(activity: Int): Long = when (activity) {
-            0 -> Random.nextLong(38_000L, 62_000L)
+            0 -> Random.nextLong(24_000L, 42_000L)
             2 -> Random.nextLong(5_500L, 9_000L)
             5 -> Random.nextLong(8_000L, 13_000L)
-            7 -> Random.nextLong(20_000L, 32_000L)
+            7 -> Random.nextLong(14_000L, 24_000L)
             6, 8 -> Random.nextLong(4_000L, 7_000L)
             4 -> Random.nextLong(24_000L, 38_000L)
-            9 -> Random.nextLong(14_000L, 24_000L)
-            1 -> Random.nextLong(24_000L, 38_000L)
-            3 -> Random.nextLong(34_000L, 52_000L)
+            9 -> Random.nextLong(18_000L, 30_000L)
+            1 -> Random.nextLong(20_000L, 32_000L)
+            3 -> Random.nextLong(22_000L, 38_000L)
             else -> Random.nextLong(18_000L, 34_000L)
         }
 
@@ -95,6 +96,7 @@ class RemWallpaperService : WallpaperService() {
             val oldActivity = currentActivity
             val targetActivity = pendingActivity
             pendingActivity = -1
+            previousActivity = oldActivity
             currentActivity = targetActivity
             val target = activityPosition(targetActivity)
             moveFromX = oldPos.first
@@ -173,13 +175,13 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun chooseNextActivity(previous: Int): Int {
-            // Gaming, tea, tidying and reading are common; sleep is a rarer surprise.
-            // Short personal moments are mixed into the ordinary activities.
-            // Stretching, curling up and yawning appear as occasional little surprises.
+            // Give the room a broader rhythm: more wandering, window pauses and
+            // small spontaneous moments; avoid immediately repeating either of
+            // the last two destinations.
             val pool = listOf(
-                0, 0, 0, 0, 0,
-                1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9
-            ).filter { it != previous }
+                0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 4,
+                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9
+            ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
 
@@ -386,7 +388,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (teaSipActive) 7 else -1 // brief integrated hand-held sip, with rests between
+                1 -> 7 // keep the cup in her hand throughout tea; never swap to the book-holding pose
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -394,7 +396,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming chair
-                1 -> 4 // stay seated at the tea table between tea-pose moments
+                1 -> 4 // seated tea-chair base; the integrated tea frame is drawn over it
                 2 -> 0
                 3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
