@@ -21,6 +21,7 @@ internal object RemSprite {
     @Volatile private var cachedBitmap: Bitmap? = null
     @Volatile private var cachedMotionBitmap: Bitmap? = null
     @Volatile private var cachedSnackCookieBitmap: Bitmap? = null
+    @Volatile private var cachedSnackBowlBitmap: Bitmap? = null
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
         cachedBitmap ?: run {
@@ -236,6 +237,17 @@ internal object RemSprite {
         }
     }
 
+    private fun snackBowlBitmap(context: Context): Bitmap = cachedSnackBowlBitmap ?: synchronized(this) {
+        cachedSnackBowlBitmap ?: run {
+            val encoded = context.resources.openRawResource(R.raw.snack_bowl)
+                .bufferedReader().use { it.readText() }
+            val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: error("Unable to decode snack bowl sprite")
+            decoded.also { cachedSnackBowlBitmap = it }
+        }
+    }
+
     /** Phone break: the small accessories are composed in the character's own pixel grid. */
     fun drawPhoneListening(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, sway: Float, now: Long) {
         canvas.save()
@@ -310,17 +322,21 @@ internal object RemSprite {
     /** Small snack break: a compact bowl and biscuit sit in Rem's lap, aligned to the seated pose. */
     fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, elapsedMs: Long) {
         drawPose(canvas, context, x, y, pose, false)
-        val outline = Color.rgb(45, 34, 65)
-        val bowl = Color.rgb(113, 81, 145)
-        val rim = Color.rgb(190, 145, 193)
-        val biscuit = Color.rgb(224, 167, 104)
-        // A clearly readable bowl stays grounded in her lap.
-        pixel(canvas, x + 15f, y + 43f, 18f, 1f, outline)
-        pixel(canvas, x + 16f, y + 44f, 16f, 4f, bowl)
-        pixel(canvas, x + 17f, y + 44f, 14f, 1f, rim)
-        pixel(canvas, x + 19f, y + 42f, 8f, 2f, biscuit)
-        pixel(canvas, x + 20f, y + 42f, 2f, 1f, Color.rgb(255, 218, 154))
-        pixel(canvas, x + 24f, y + 41f, 4f, 2f, Color.rgb(196, 128, 83))
+        // Reuse the matching CC0 bowl artwork rather than layering crude rectangles.
+        val propPaint = Paint().apply {
+            isAntiAlias = false
+            isFilterBitmap = false
+            isDither = false
+        }
+        canvas.drawBitmap(
+            snackBowlBitmap(context),
+            null,
+            RectF(x + 16f, y + 39f, x + 32f, y + 51f),
+            propPaint
+        )
+        // A few tiny crumbs remain inside the bowl while she reaches for a bite.
+        pixel(canvas, x + 21f, y + 43f, 3f, 1f, Color.rgb(224, 167, 104))
+        pixel(canvas, x + 26f, y + 42f, 2f, 1f, Color.rgb(196, 128, 83))
         // Repeating little snack gesture: reach down, lift a bite, pause at the
         // mouth, then return. The tiny hand cluster travels with the food so it
         // reads as one held object rather than a loose floating crumb.
