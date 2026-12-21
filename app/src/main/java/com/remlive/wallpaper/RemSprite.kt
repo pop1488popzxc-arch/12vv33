@@ -293,12 +293,16 @@ internal object RemSprite {
         }
     }
 
-    /** A brief closed-eye frame painted directly over the face, not a detached sprite. */
+    /** A brief wink on Rem's single visible eye. Her other eye is hidden by the fringe. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float) {
-        val eyelid = Paint().apply { color = Color.rgb(45, 43, 76); isAntiAlias = false }
-        // Two short, level eyelids aligned to Rem's face in the 48x64 character cell.
-        canvas.drawRect(x + 19f, y + 18f, x + 22f, y + 19f, eyelid)
-        canvas.drawRect(x + 27f, y + 18f, x + 30f, y + 19f, eyelid)
+        val eyelid = Paint().apply {
+            color = Color.rgb(45, 43, 76)
+            isAntiAlias = false
+            isDither = false
+        }
+        // The left eye is covered by her bangs; only the visible eye is animated.
+        // Keep the lid inside the face pixels so it never crosses onto the hair.
+        canvas.drawRect(x + 27f, y + 19f, x + 30f, y + 20f, eyelid)
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
