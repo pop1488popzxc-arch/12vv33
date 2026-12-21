@@ -1,5 +1,6 @@
 package com.remlive.wallpaper
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -16,14 +17,14 @@ internal object RemSprite {
     private const val FRAME_H = 64
     private const val COLUMNS = 4
 
-    private val bitmap: Bitmap by lazy {
-        BitmapFactory.decodeResource(
-            RemWallpaperService.resourceContext.resources,
-            R.raw.rem_sprite_atlas
-        ) ?: error("Unable to decode Rem sprite atlas")
+    @Volatile private var cachedBitmap: Bitmap? = null
+
+    private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
+        cachedBitmap ?: (BitmapFactory.decodeResource(context.resources, R.raw.rem_sprite_atlas)
+            ?: error("Unable to decode Rem sprite atlas")).also { cachedBitmap = it }
     }
 
-    fun draw(canvas: Canvas, x: Float, y: Float, pose: Int = 0) {
+    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0) {
         val frame = pose.coerceIn(0, 7)
         val column = frame % COLUMNS
         val row = frame / COLUMNS
@@ -39,6 +40,6 @@ internal object RemSprite {
             isAntiAlias = false
             isDither = false
         }
-        canvas.drawBitmap(bitmap, src, dst, paint)
+        canvas.drawBitmap(bitmap(context), src, dst, paint)
     }
 }
