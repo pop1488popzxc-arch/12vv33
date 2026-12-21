@@ -268,18 +268,19 @@ class RemWallpaperService : WallpaperService() {
 
         // Subtle pixel-level light from the monitor and television keeps the
         // room alive without changing the original background artwork.
+        // Static, restrained screen glow. Avoid animated scanlines: the old
+        // moving horizontal rows looked like two bright strips falling down
+        // the desk monitor and television.
         private fun drawRoomAmbience(c: Canvas, now: Long) {
-            val monitorY = 111 + ((now / 150L) % 23L).toInt()
-            rect(c, 104, monitorY, 34, 1, Color.argb(42, 105, 224, 255))
+            rect(c, 105, 112, 32, 1, Color.argb(28, 105, 224, 255))
             if ((now / 1_300L) % 4L == 0L) {
-                rect(c, 108, 113, 2, 1, Color.argb(90, 153, 235, 255))
-                rect(c, 132, 130, 3, 1, Color.argb(72, 95, 209, 255))
+                rect(c, 108, 116, 2, 1, Color.argb(65, 153, 235, 255))
+                rect(c, 132, 130, 2, 1, Color.argb(48, 95, 209, 255))
             }
-            val tvY = 243 + ((now / 210L) % 22L).toInt()
-            rect(c, 109, tvY, 30, 1, Color.argb(34, 145, 128, 255))
+            rect(c, 109, 244, 30, 1, Color.argb(24, 145, 128, 255))
             if ((now / 900L) % 5L == 0L) {
-                rect(c, 113, 247, 1, 1, Color.argb(95, 255, 170, 198))
-                rect(c, 134, 260, 2, 1, Color.argb(78, 123, 225, 255))
+                rect(c, 113, 247, 1, 1, Color.argb(70, 255, 170, 198))
+                rect(c, 134, 260, 1, 1, Color.argb(58, 123, 225, 255))
             }
         }
 
