@@ -101,13 +101,13 @@ internal object RemSprite {
                             b *= 0.97f
                         }
                         luma < 185f -> {
-                            r *= 0.96f
-                            g *= 0.99f
-                            b *= 1.105f
+                            r *= 0.95f
+                            g *= 0.98f
+                            b *= 1.14f
                         }
                         else -> {
-                            g *= 1.035f
-                            b *= 1.085f
+                            g *= 1.045f
+                            b *= 1.12f
                         }
                     }
                 } else if (low >= 145f && high - low <= 78f) {
@@ -119,7 +119,7 @@ internal object RemSprite {
                     g *= 1.012f
                     b *= 0.985f
                 } else {
-                    val contrast = if (luma < 130f) 0.975f else 1.025f
+                    val contrast = if (luma < 130f) 0.96f else 1.04f
                     r = (r - 128f) * contrast + 128f
                     g = (g - 128f) * contrast + 128f
                     b = (b - 128f) * contrast + 128f
