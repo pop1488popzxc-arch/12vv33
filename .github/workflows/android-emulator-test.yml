@@ -7,11 +7,11 @@ permissions:
   contents: read
 jobs:
   emulator-smoke-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      # Hosted Linux runners do not expose KVM; explicitly allow the emulator's TCG fallback.
-      ANDROID_I_WANT_MY_TCG: "yes"
+    # macOS runners provide native Hypervisor.framework acceleration. Linux TCG
+    # repeatedly timed out before Android finished booting, so it never reached
+    # the install/preview script.
+    runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -21,11 +21,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Accept Android SDK licenses
-        run: yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
       - name: Build APK
         run: gradle assembleDebug
       - name: Clean install and launch live wallpaper on emulator
@@ -36,21 +36,17 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-boot-timeout: 360
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-boot-timeout: 480
+          emulator-options: -no-window -gpu auto -noaudio -no-boot-anim -no-snapshot
           script: |
             set -euxo pipefail
-            # Keep diagnostics even if install or wallpaper preview fails.
             trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb shell screencap -p /sdcard/emulator-final.png >/dev/null 2>&1 && adb pull /sdcard/emulator-final.png emulator-final.png >/dev/null 2>&1 || true' EXIT
             timeout 60s adb wait-for-device
             for i in $(seq 1 90); do
-              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-                break
-              fi
+              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
               sleep 2
             done
             test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
-            # Start from the same clean state the user uses on the phone.
             adb uninstall com.remlive.wallpaper || true
             timeout 90s adb install app/build/outputs/apk/debug/app-debug.apk
             timeout 45s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
