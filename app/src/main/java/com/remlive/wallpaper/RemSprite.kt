@@ -295,6 +295,21 @@ internal object RemSprite {
         }
     }
 
+    /** Small snack break: a compact bowl and biscuit sit in Rem's lap, aligned to the seated pose. */
+    fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int) {
+        drawPose(canvas, context, x, y, pose, false)
+        val outline = Color.rgb(45, 34, 65)
+        val bowl = Color.rgb(113, 81, 145)
+        val rim = Color.rgb(190, 145, 193)
+        val biscuit = Color.rgb(224, 167, 104)
+        pixel(canvas, x + 17f, y + 43f, 13f, 1f, outline)
+        pixel(canvas, x + 18f, y + 44f, 11f, 3f, bowl)
+        pixel(canvas, x + 19f, y + 44f, 9f, 1f, rim)
+        pixel(canvas, x + 20f, y + 42f, 5f, 2f, biscuit)
+        pixel(canvas, x + 21f, y + 42f, 1f, 1f, Color.rgb(255, 218, 154))
+        pixel(canvas, x + 29f, y + 42f, 2f, 2f, Color.rgb(244, 194, 181))
+    }
+
     /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float) {
         val face = Paint().apply {
