@@ -30,6 +30,7 @@ class RemWallpaperService : WallpaperService() {
         private var moveToY = 195f
         private var moveStartedAt = 0L
         private var moveDuration = 1L
+        private var renderStage = "starting"
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
@@ -146,12 +147,18 @@ class RemWallpaperService : WallpaperService() {
                     render(c)
                 } catch (e: RuntimeException) {
                     android.util.Log.e("RemWallpaper", "Frame rendering failed", e)
-                    // Keep the wallpaper service alive if an asset or drawing operation fails.
-                    c.drawColor(Color.rgb(13, 9, 29))
-                    p.color = Color.rgb(91, 29, 79)
-                    c.drawRect(0f, 0f, c.width.toFloat(), 3f, p)
-                    p.color = Color.rgb(42, 15, 54)
-                    c.drawRect(0f, 3f, c.width.toFloat(), c.height.toFloat() * 0.55f, p)
+                    // Diagnostic fallback: expose the exact failing render stage on-device.
+                    c.drawColor(Color.rgb(18, 8, 24))
+                    p.color = Color.rgb(255, 120, 150)
+                    p.textSize = (c.width / 28f).coerceAtLeast(18f)
+                    p.isAntiAlias = true
+                    c.drawText("REM WALLPAPER ERROR", 18f, 42f, p)
+                    p.textSize = (c.width / 42f).coerceAtLeast(13f)
+                    p.color = Color.WHITE
+                    c.drawText(renderStage.take(34), 18f, 76f, p)
+                    c.drawText(e.javaClass.simpleName.take(42), 18f, 106f, p)
+                    c.drawText((e.message ?: "no message").take(52), 18f, 136f, p)
+                    p.isAntiAlias = false
                 }
             } catch (e: RuntimeException) {
                 android.util.Log.e("RemWallpaper", "Unable to lock wallpaper surface", e)
@@ -253,6 +260,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val activity = currentActivity
             // Draw one coherent room image; do not paint the old primitive backdrop over it.
+            renderStage = "room background decode/draw"
             RemBackground.draw(c, this@RemWallpaperService)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
@@ -272,7 +280,9 @@ class RemWallpaperService : WallpaperService() {
                 9 -> 7 // sitting on the window sill
                 else -> 0 // idle
             }
+            renderStage = "Rem sprite decode/draw pose=$pose"
             RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose)
+            renderStage = "touch effects / finish"
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
                 val x = touchX.toInt().coerceIn(3,157)
