@@ -162,6 +162,12 @@ class RemWallpaperService : WallpaperService() {
             if (movementWaypoints.isNotEmpty()) return movementWaypoints
             val floorY = 220f
             return when (currentActivity) {
+                // Approach the gaming chair from the open left side of the desk.
+                // The final approach stays below the tabletop; desk foreground is
+                // repainted over Rem so she is correctly behind the furniture.
+                0 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                    72f to floorY, 78f to 188f, 80f to 164f,
+                    96f to 160f, moveToX to 151f)
                 9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
@@ -255,6 +261,35 @@ class RemWallpaperService : WallpaperService() {
             val y = ry - 2 + 39 - lift.toInt().coerceIn(0, 4)
             rect(c, x, y, 4, 1, Color.rgb(246, 224, 202))
             rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
+        }
+
+        // Window-cigarette sequence: the cigarette stays attached to the raised
+        // hand; ember pulses during a draw and smoke leaves the mouth only on exhale.
+        private fun drawWindowSmoking(c: Canvas, x: Int, y: Int, now: Long) {
+            val phase = (now % 10_000L).toInt()
+            val drawing = phase in 1_000..2_700
+            val exhaling = phase in 3_000..5_200
+            val ember = if (drawing) Color.rgb(255, 115, 75) else Color.rgb(255, 177, 105)
+            rect(c, x + 31, y + 29, 4, 1, Color.rgb(238, 224, 207))
+            rect(c, x + 34, y + 29, 1, 1, ember)
+            if (exhaling) {
+                val rise = ((phase - 3_000) / 170).coerceIn(0, 12)
+                val alpha = (150 - rise * 8).coerceIn(35, 150)
+                val smoke = Paint().apply { color = Color.argb(alpha, 202, 205, 220); isAntiAlias = false }
+                c.drawRect((x + 23 - rise % 3).toFloat(), (y + 17 - rise).toFloat(),
+                    (x + 25 - rise % 3).toFloat(), (y + 19 - rise).toFloat(), smoke)
+                c.drawRect((x + 27 + rise % 2).toFloat(), (y + 12 - rise).toFloat(),
+                    (x + 29 + rise % 2).toFloat(), (y + 14 - rise).toFloat(), smoke)
+            }
+        }
+
+        // Repaint the desk's front edge and supports after Rem, so the sprite is
+        // visibly behind the desk instead of appearing to walk through its surface.
+        private fun drawDeskForeground(c: Canvas) {
+            rect(c, 91, 143, 60, 4, Color.rgb(119, 52, 70))
+            rect(c, 94, 147, 3, 34, Color.rgb(66, 31, 51))
+            rect(c, 145, 147, 4, 34, Color.rgb(67, 31, 51))
+            rect(c, 126, 148, 19, 25, Color.rgb(92, 43, 56))
         }
 
         private fun drawRoom() {
@@ -438,8 +473,11 @@ class RemWallpaperService : WallpaperService() {
                 val sitStart = moveStartedAt + moveDuration
                 val destinationPose = seatedPose(activity)
                 val progress = ((now - sitStart).toFloat() / transitionDuration).coerceIn(0f, 1f)
+                // Keep the sleep sprite in one fixed orientation through the blend
+                // and the final frame; the old facingLeft state caused a sudden flip.
+                val transitionFacing = if (activity == 4) false else facingLeft
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
-                    0, destinationPose, progress, sittingDown = true, facingLeft = facingLeft)
+                    0, destinationPose, progress, sittingDown = true, facingLeft = transitionFacing)
             } else if (activity == 10) {
                 // A quiet phone break: headphones stay on, phone remains between her hands,
                 // and she gently sways instead of standing motionless.
@@ -448,8 +486,13 @@ class RemWallpaperService : WallpaperService() {
             } else if (motionFrame >= 0) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
-                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = false)
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose,
+                    facingLeft = if (activity == 4) false else facingLeft)
             }
+            if (activity == 9 && !walking && transitionKind == 0) {
+                drawWindowSmoking(c, rx - 24, ry - 2, now)
+            }
+            if (activity == 0 && !walking) drawDeskForeground(c)
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
             }
