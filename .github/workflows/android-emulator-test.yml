@@ -37,17 +37,22 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048 -cores 2
           script: |
             set -euxo pipefail
             trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb shell screencap -p /sdcard/emulator-final.png >/dev/null 2>&1 && adb pull /sdcard/emulator-final.png emulator-final.png >/dev/null 2>&1 || true' EXIT
             timeout 90s adb wait-for-device
-            for i in $(seq 1 120); do
+            for i in $(seq 1 600); do
               if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
               sleep 2
             done
-            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != "1" ]; then
+              echo "Emulator did not finish booting; collecting diagnostics before failing"
+              adb shell getprop > emulator-properties.txt 2>&1 || true
+              adb shell ps -A > emulator-processes.txt 2>&1 || true
+              exit 1
+            fi
             adb uninstall com.remlive.wallpaper || true
             timeout 120s adb install app/build/outputs/apk/debug/app-debug.apk
             timeout 60s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
@@ -69,6 +74,8 @@ jobs:
             wallpaper-preview.png
             emulator-final.png
             emulator-logcat.txt
+            emulator-properties.txt
+            emulator-processes.txt
             package-dump.txt
             app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
