@@ -55,7 +55,7 @@ class RemWallpaperService : WallpaperService() {
             1 -> 48f to 188f   // tea pose on the open floor by the low table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 12f to 156f   // reading beside the bed
-            4 -> 8f to 166f    // horizontal sleeping sprite on the bed
+            4 -> 8f to 180f    // sleeping sprite aligned to the bed and pillow
             5 -> 52f to 184f   // full-body stretch pose
             6 -> 64f to 184f   // relaxed idle pose
             7 -> 16f to 156f   // sleepy idle near the bed
@@ -232,17 +232,19 @@ class RemWallpaperService : WallpaperService() {
             val ry = pos.second.toInt()
             // Use complete authored poses. No detached limbs or hand-made replacement chair.
             if (activity == 4) {
-                // Temporary legacy sleep placeholder; replace with the dedicated horizontal pose.
-                rect(c,14,204,32,18,Color.rgb(104,151,181))
-                rect(c,17,199,15,10,Color.rgb(110,194,220))
-                rect(c,19,201,3,2,Color.rgb(32,61,91))
-                rect(c,28,201,3,2,Color.rgb(32,61,91))
-                rect(c,19,208,23,12,Color.rgb(73,119,154))
-                rect(c,23,205,5,2,Color.rgb(255,221,170))
+                // Reuse the complete Rem sprite rotated onto the bed, never a blocky placeholder.
+                c.save()
+                c.rotate(270f, 27f, 193f)
+                RemSprite.draw(c, 11f, 173f, 0)
+                c.restore()
             } else {
-                val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
+                val pose = when (activity) {
+                    0 -> 1
+                    1, 9 -> 2
+                    else -> 0
+                }
                 RemSprite.draw(c, rx - 16f, ry - 2f + bob, pose)
-                // No detached limb overlays: the old stretch add-ons caused floating hands.
+                // Arms stay attached to the authored sprite; no detached hand overlays.
             }
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
