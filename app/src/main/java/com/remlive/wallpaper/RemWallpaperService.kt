@@ -32,6 +32,10 @@ class RemWallpaperService : WallpaperService() {
         private var moveStartedAt = 0L
         private var moveDuration = 1L
         private var facingLeft = false
+        private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
+        private var blinkUntil = 0L
+        private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
+        private var pageTurnUntil = 0L
         private var renderStage = "starting"
         private val loop = object : Runnable {
             override fun run() {
@@ -138,6 +142,24 @@ class RemWallpaperService : WallpaperService() {
         private fun rect(c: Canvas, x: Int, y: Int, w: Int, h: Int, color: Int) {
             p.color = color
             c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), p)
+        }
+
+        private fun drawBlink(c: Canvas, rx: Int, ry: Int) {
+            // Brief closed-eye pixels over the face; the blink is intentionally short.
+            val left = rx - 24
+            val top = ry - 2
+            rect(c, left + 20, top + 16, 3, 1, Color.rgb(38, 22, 52))
+            rect(c, left + 26, top + 16, 3, 1, Color.rgb(38, 22, 52))
+        }
+
+        private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
+            // A small page edge lifts and settles over the book during a reading pause.
+            val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
+            val lift = if (elapsed < 260L) elapsed / 65L else (520L - elapsed) / 65L
+            val x = rx - 24 + 31
+            val y = ry - 2 + 39 - lift.toInt().coerceIn(0, 4)
+            rect(c, x, y, 4, 1, Color.rgb(246, 224, 202))
+            rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
         }
 
         private fun drawRoom() {
@@ -332,6 +354,14 @@ class RemWallpaperService : WallpaperService() {
                 nextActivityChangeAt = now + moveDuration + duration
             }
             val activity = currentActivity
+            if (now >= nextBlinkAt) {
+                blinkUntil = now + Random.nextLong(100L, 155L)
+                nextBlinkAt = now + Random.nextLong(2_600L, 6_400L)
+            }
+            if (activity == 3 && now >= nextPageTurnAt) {
+                pageTurnUntil = now + 520L
+                nextPageTurnAt = now + Random.nextLong(8_000L, 15_000L)
+            }
             // Draw one coherent room image; do not paint the old primitive backdrop over it.
             renderStage = "room background decode/draw"
             RemBackground.draw(c, this@RemWallpaperService)
@@ -374,6 +404,12 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, facingLeft)
             } else {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = facingLeft)
+            }
+            if (now < blinkUntil && !walking) {
+                drawBlink(c, rx, ry)
+            }
+            if (activity == 3 && !walking && now < pageTurnUntil) {
+                drawReadingPageTurn(c, rx, ry, now)
             }
             if (activity == 1 && !walking) {
                 drawTeaSequence(c, now, rx, ry)
