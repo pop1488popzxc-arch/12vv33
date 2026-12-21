@@ -355,7 +355,7 @@ class RemWallpaperService : WallpaperService() {
                 else -> 0 // idle
             }
             renderStage = "Rem sprite decode/draw pose=$pose"
-            RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose)
+            RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose, walking && stepPhase)
             if (activity == 1 && !walking) {
                 drawTeaSequence(c, now, rx, ry)
             }
