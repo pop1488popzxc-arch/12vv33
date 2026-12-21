@@ -40,7 +40,7 @@ jobs:
           emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048 -cores 2
           script: |
-            set -euxo pipefail
+            set -eux
             trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb shell screencap -p /sdcard/emulator-final.png >/dev/null 2>&1 && adb pull /sdcard/emulator-final.png emulator-final.png >/dev/null 2>&1 || true' EXIT
             timeout 90s adb wait-for-device
             for i in $(seq 1 600); do
