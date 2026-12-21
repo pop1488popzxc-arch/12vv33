@@ -245,7 +245,7 @@ class RemWallpaperService : WallpaperService() {
                 0 -> 2 // gaming, seated with controller
                 1 -> 3 // tea
                 2 -> 0 // pause after the short walk
-                3 -> 4 // reading, seated
+                3, 7 -> 4 // reading / curled-up rest, seated at the same bed anchor
                 4 -> 5 // horizontal sleep on pillow
                 5 -> 6 // attached-arm stretch
                 9 -> 7 // sitting on the window sill
