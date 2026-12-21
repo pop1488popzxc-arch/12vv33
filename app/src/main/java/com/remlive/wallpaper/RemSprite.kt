@@ -295,16 +295,16 @@ internal object RemSprite {
         }
     }
 
-    /** A brief wink on Rem's single visible eye. Her other eye is hidden by the fringe. */
+    /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float) {
-        val eyelid = Paint().apply {
-            color = Color.rgb(45, 43, 76)
+        val face = Paint().apply {
+            color = Color.rgb(244, 194, 181)
             isAntiAlias = false
             isDither = false
         }
-        // Only the eye visible beneath the fringe is closed. The lid sits lower
-        // in the face than the old overlay, which crossed the blue hair pixels.
-        canvas.drawRect(x + 27f, y + 22f, x + 30f, y + 23f, eyelid)
+        // The fringe hides the other eye. Cover only the tiny visible-eye cluster,
+        // so the eye simply disappears for the blink instead of adding a lid line.
+        canvas.drawRect(x + 27f, y + 22f, x + 29f, y + 23f, face)
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
