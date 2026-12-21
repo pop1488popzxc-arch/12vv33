@@ -252,30 +252,6 @@ class RemWallpaperService : WallpaperService() {
             if(sleeping) rect(c,13,130,11,9,Color.rgb(190,104,98))
         }
 
-        // A quiet window-side smoking moment: tiny cigarette ember and drifting pixel smoke.
-        // Kept purely atmospheric; it only appears while Rem is settled on the sill.
-        private fun drawWindowCigarette(c: Canvas, now: Long, rx: Int, ry: Int) {
-            val cycle = now % 6_400L
-            val puff = cycle in 900L..3_700L
-            // Cigarette held close to the face, with a warm ember that gently pulses.
-            rect(c, rx + 29, ry + 19, 5, 1, Color.rgb(224, 207, 177))
-            rect(c, rx + 34, ry + 19, 1, 1,
-                if ((now / 420L) % 2L == 0L) Color.rgb(255, 139, 91) else Color.rgb(255, 205, 119))
-            if (puff) {
-                val drift = ((cycle - 900L) / 180L).toInt()
-                val alpha = (150 - drift * 13).coerceIn(25, 150)
-                p.color = Color.argb(alpha, 210, 205, 220)
-                c.drawCircle(rx + 36f + sin(now / 510.0).toFloat() * 1.4f,
-                    ry + 15f - drift * 1.35f, 0.8f, p)
-                p.color = Color.argb((alpha * 0.72f).toInt(), 195, 190, 211)
-                c.drawCircle(rx + 39f + sin(now / 680.0 + 1.0).toFloat() * 1.8f,
-                    ry + 11f - drift * 1.55f, 1.0f, p)
-                p.color = Color.argb((alpha * 0.48f).toInt(), 180, 177, 202)
-                c.drawCircle(rx + 37f + sin(now / 740.0 + 2.0).toFloat() * 2.0f,
-                    ry + 7f - drift * 1.65f, 1.1f, p)
-            }
-        }
-
         // Tea is a small staged action, not a static mug pose: prepare, pour, sip, then pause.
         private fun drawTeaSequence(c: Canvas, now: Long, rx: Int, ry: Int) {
             val elapsed = (now - activityStartedAt).coerceAtLeast(0L)
@@ -414,9 +390,7 @@ class RemWallpaperService : WallpaperService() {
             if (activity == 1 && !walking) {
                 drawTeaSequence(c, now, rx, ry)
             }
-            if (activity == 9 && !walking) {
-                drawWindowCigarette(c, now, rx, ry)
-            }
+            // No detached cigarette overlay: restore it only with a complete hand-held pose.
             renderStage = "touch effects / finish"
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
