@@ -22,7 +22,7 @@ class RemWallpaperService : WallpaperService() {
         private var touchAt = 0L
         private var touchX = 80f
         private var touchY = 150f
-        private var currentActivity = Random.nextInt(0, 5)
+        private var currentActivity = Random.nextInt(0, 4)
         private var nextActivityChangeAt = 0L
         private var moveFromX = 22f
         private var moveFromY = 195f
@@ -45,7 +45,7 @@ class RemWallpaperService : WallpaperService() {
             moveToX = initial.first
             moveToY = initial.second
             moveStartedAt = System.currentTimeMillis()
-            nextActivityChangeAt = moveStartedAt + Random.nextLong(18_000L, 52_000L)
+            nextActivityChangeAt = moveStartedAt + Random.nextLong(12_000L, 24_000L)
         }
 
         // Coordinates are the top-left anchor of the 48x64 authored sprite cell.
@@ -87,8 +87,10 @@ class RemWallpaperService : WallpaperService() {
             // Gaming, tea, tidying and reading are common; sleep is a rarer surprise.
             // Short personal moments are mixed into the ordinary activities.
             // Stretching, curling up and yawning appear as occasional little surprises.
-            val pool = listOf(0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9)
-                .filter { it != previous }
+            val pool = listOf(
+                0, 0, 0, 0, 0,
+                1, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9
+            ).filter { it != previous }
             return pool.random()
         }
 
@@ -209,15 +211,17 @@ class RemWallpaperService : WallpaperService() {
                 moveToX = target.first
                 moveToY = target.second
                 moveStartedAt = now
-                moveDuration = Random.nextLong(2_200L, 4_200L)
+                moveDuration = Random.nextLong(3_200L, 5_200L)
                 // Small gestures are brief; longer activities get relaxed, irregular pauses.
                 val duration = when (currentActivity) {
-                    5, 7 -> Random.nextLong(4_000L, 7_000L)
-                    6 -> Random.nextLong(8_000L, 14_000L)
-                    8 -> Random.nextLong(12_000L, 24_000L)
-                    4 -> Random.nextLong(24_000L, 48_000L)
-                    9 -> Random.nextLong(8_000L, 16_000L)
-                    else -> Random.nextLong(38_000L, 105_000L)
+                    0 -> Random.nextLong(55_000L, 90_000L)
+                    2 -> Random.nextLong(7_000L, 13_000L)
+                    5, 7 -> Random.nextLong(4_500L, 8_000L)
+                    6 -> Random.nextLong(10_000L, 18_000L)
+                    8 -> Random.nextLong(14_000L, 26_000L)
+                    4 -> Random.nextLong(28_000L, 52_000L)
+                    9 -> Random.nextLong(12_000L, 22_000L)
+                    else -> Random.nextLong(22_000L, 48_000L)
                 }
                 nextActivityChangeAt = now + moveDuration + duration
             }
@@ -227,15 +231,15 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
-            val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
+            val bob = if (activity == 4 || !walking) 0 else (sin(now/145.0)*1.8).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Every activity uses its own complete sprite: no detached limb overlays,
             // improvised chair sprite, or rotation of the standing pose for sleep.
-            val pose = when (activity) {
+            val pose = if (walking) 1 else when (activity) {
                 0 -> 2 // gaming, seated with controller
                 1 -> 3 // tea
-                2 -> if (walking) 1 else 0 // walk / stand
+                2 -> 0 // pause after the short walk
                 3 -> 4 // reading, seated
                 4 -> 5 // horizontal sleep on pillow
                 5 -> 6 // attached-arm stretch
