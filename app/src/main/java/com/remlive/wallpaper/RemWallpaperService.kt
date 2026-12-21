@@ -134,7 +134,7 @@ class RemWallpaperService : WallpaperService() {
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             0 -> 108f to 151f  // gaming at the desk, aligned to the chair
-            1 -> 70f to 216f   // seated directly at the foreground tea table
+            1 -> 124f to 208f  // seated in the foreground armchair beside the tea table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
             4 -> 24f to 160f   // horizontal sleep pose on the bed
