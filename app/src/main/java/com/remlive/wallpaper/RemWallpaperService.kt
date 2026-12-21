@@ -55,7 +55,7 @@ class RemWallpaperService : WallpaperService() {
             1 -> 48f to 188f   // tea beside the low table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 20f to 156f   // reading beside the bed
-            4 -> 24f to 181f   // horizontal sleep pose on the bed
+            4 -> 24f to 160f   // horizontal sleep pose on the bed
             5 -> 52f to 184f   // full-body stretch
             6 -> 64f to 184f   // relaxed idle
             7 -> 16f to 156f   // sleepy idle near the bed
