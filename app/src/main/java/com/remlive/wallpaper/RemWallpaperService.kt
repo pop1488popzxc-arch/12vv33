@@ -152,28 +152,42 @@ class RemWallpaperService : WallpaperService() {
 
         private fun movementPosition(now: Long): Pair<Float, Float> {
             val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
-            // Smooth acceleration and braking, like a tiny character walking across the room.
-            val eased = t * t * (3f - 2f * t)
-            // Use grounded waypoints for furniture approaches: Rem walks around the
-            // bed on the floor, then settles into one exact seated anchor.
-            val points = if (movementWaypoints.isNotEmpty()) movementWaypoints else when (currentActivity) {
-                9 -> listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
-                3, 7 -> listOf(moveFromX to moveFromY, 88f to 220f, 72f to 220f, 48f to 208f, 30f to 188f, moveToX to moveToY)
-                else -> emptyList()
+            // Travel by distance along a polyline at a steady pace. Do not interpolate
+            // diagonally between furniture anchors: that made Rem appear to hover.
+            val points = if (movementWaypoints.isNotEmpty()) movementWaypoints else {
+                val floorY = 220f
+                when (currentActivity) {
+                    9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                        72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
+                    3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                        72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
+                    else -> listOf(moveFromX to moveFromY,
+                        moveFromX to floorY, moveToX to floorY, moveToX to moveToY)
+                }
             }
-            if (points.isNotEmpty()) {
-                val scaled = eased * (points.size - 1)
-                val segment = scaled.toInt().coerceIn(0, points.size - 2)
-                val local = scaled - segment
-                // Keep a constant pace through each waypoint; easing every segment made Rem
-                // visibly brake and restart several times on one short walk.
-                val q = local
-                val a = points[segment]
-                val b = points[segment + 1]
-                return (a.first + (b.first - a.first) * q) to (a.second + (b.second - a.second) * q)
+            if (points.size < 2) return moveToX to moveToY
+            var total = 0f
+            val lengths = FloatArray(points.size - 1)
+            for (i in 0 until points.size - 1) {
+                val dx = points[i + 1].first - points[i].first
+                val dy = points[i + 1].second - points[i].second
+                lengths[i] = kotlin.math.hypot(dx, dy)
+                total += lengths[i]
             }
-            return (moveFromX + (moveToX - moveFromX) * eased) to
-                (moveFromY + (moveToY - moveFromY) * eased)
+            if (total <= 0.001f) return moveToX to moveToY
+            var remaining = total * t
+            for (i in lengths.indices) {
+                val segmentLength = lengths[i]
+                if (remaining <= segmentLength || i == lengths.lastIndex) {
+                    val q = if (segmentLength <= 0.001f) 1f else (remaining / segmentLength).coerceIn(0f, 1f)
+                    val from = points[i]
+                    val to = points[i + 1]
+                    return (from.first + (to.first - from.first) * q) to
+                        (from.second + (to.second - from.second) * q)
+                }
+                remaining -= segmentLength
+            }
+            return moveToX to moveToY
         }
 
         private fun chooseNextActivity(previous: Int): Int {
@@ -385,7 +399,7 @@ class RemWallpaperService : WallpaperService() {
             // character's head, hair, torso or arms.
             val lookAhead = movementPosition(now + 120L)
             val movingLeft = lookAhead.first < pos.first
-            val walkFrame = if (movingLeft) (4 - walkPhase) % 4 else walkPhase
+            val walkFrame = walkPhase
             if (walking && kotlin.math.abs(lookAhead.first - pos.first) > 0.2f) {
                 facingLeft = movingLeft
             }
