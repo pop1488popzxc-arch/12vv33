@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import java.util.ArrayDeque
 
 /**
  * Eight complete character poses, authored as a 4x2 transparent pixel-art atlas.
@@ -26,14 +25,12 @@ internal object RemSprite {
                 .bufferedReader().use { it.readText() }
             val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                ?.also { cleanDetachedPixels(it) }
+                
                 ?: error("Unable to decode Rem sprite atlas")
         }).also { cachedBitmap = it }
     }
 
 
-    // Remove tiny isolated alpha islands (stray limb/outline pixels) in each pose.
-    private fun cleanDetachedPixels(bitmap: Bitmap) {
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         for (frame in 0 until 8) {
