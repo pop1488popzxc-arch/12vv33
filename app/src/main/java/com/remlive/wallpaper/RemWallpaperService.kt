@@ -489,7 +489,7 @@ class RemWallpaperService : WallpaperService() {
                 drawReadingPageTurn(c, rx, ry, now)
             }
             // Blink only in settled poses, never during walking or sit/stand blends.
-            if (!walking && transitionKind == 0 && !sitting) {
+            if (!walking && transitionKind == 0) {
                 if (now >= nextBlinkAt && now >= blinkUntil) {
                     blinkUntil = now + 200L
                     nextBlinkAt = blinkUntil + Random.nextLong(2_800L, 6_200L)
