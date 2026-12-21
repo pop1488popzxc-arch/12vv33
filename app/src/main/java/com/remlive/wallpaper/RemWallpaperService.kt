@@ -45,6 +45,9 @@ class RemWallpaperService : WallpaperService() {
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_800L, 5_800L)
         private var blinkUntil = 0L
         private var renderStage = "starting"
+        // Weather is a quiet room-level variation: some evenings are rainy,
+        // others stay clear. It never changes the character or furniture art.
+        private val rainyEvening = Random.nextInt(5) == 0
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
@@ -337,6 +340,21 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 111, 187, 2, 1, Color.argb(24, 86, 175, 218))
                 rect(c, 128, 194, 1, 1, Color.argb(20, 111, 160, 221))
                 rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
+            }
+
+            // Rain is confined to the actual window glass. Tiny pixel streaks
+            // drift diagonally and wrap inside the frame; nothing falls over Rem or furniture.
+            if (rainyEvening) {
+                c.save()
+                c.clipRect(9f, 43f, 46f, 126f)
+                val rainStep = now / 150L
+                for (i in 0 until 11) {
+                    val x = 10 + ((i * 13 + rainStep.toInt() * 2) % 35)
+                    val y = 44 + ((i * 23 + rainStep.toInt() * 3) % 80)
+                    val alpha = 52 + ((i * 17) % 38)
+                    rect(c, x, y, 1, 2, Color.argb(alpha, 164, 205, 235))
+                }
+                c.restore()
             }
 
             // Distant city lights twinkle very slowly in the window. Their
