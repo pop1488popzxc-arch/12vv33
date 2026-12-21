@@ -22,7 +22,7 @@ class RemWallpaperService : WallpaperService() {
         private var touchAt = 0L
         private var touchX = 80f
         private var touchY = 150f
-        private var currentActivity = Random.nextInt(0, 4)
+        private var currentActivity = 0 // Start at the gaming desk so the seated pose is immediately visible
         private var nextActivityChangeAt = 0L
         private var moveFromX = 22f
         private var moveFromY = 195f
@@ -45,7 +45,7 @@ class RemWallpaperService : WallpaperService() {
             moveToX = initial.first
             moveToY = initial.second
             moveStartedAt = System.currentTimeMillis()
-            nextActivityChangeAt = moveStartedAt + Random.nextLong(12_000L, 24_000L)
+            nextActivityChangeAt = moveStartedAt + Random.nextLong(45_000L, 70_000L)
         }
 
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
@@ -221,7 +221,7 @@ class RemWallpaperService : WallpaperService() {
                 moveDuration = Random.nextLong(3_200L, 5_200L)
                 // Small gestures are brief; longer activities get relaxed, irregular pauses.
                 val duration = when (currentActivity) {
-                    0 -> Random.nextLong(55_000L, 90_000L)
+                    0 -> Random.nextLong(80_000L, 120_000L)
                     2 -> Random.nextLong(7_000L, 13_000L)
                     5, 7 -> Random.nextLong(4_500L, 8_000L)
                     6 -> Random.nextLong(10_000L, 18_000L)
