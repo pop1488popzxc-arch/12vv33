@@ -88,19 +88,25 @@ internal object RemSprite {
             var b = Color.blue(color)
             val darkest = minOf(r, g, b)
             val brightest = maxOf(r, g, b)
-            // Keep near-black outlines exactly as authored.
+            // Preserve the original shapes and outlines, but give blue hair/cloth
+            // clearer separation between midtones and highlights.
             if (brightest >= 72) {
                 val blueHairOrCloth = b >= r + 12 && b >= g + 5
                 if (blueHairOrCloth) {
-                    r = (r * 0.99f).toInt()
-                    g = (g * 1.015f).toInt().coerceAtMost(255)
-                    b = (b * 1.035f).toInt().coerceAtMost(255)
+                    if (brightest < 185) {
+                        r = (r - 2).coerceAtLeast(0)
+                        g = (g - 1).coerceAtLeast(0)
+                        b = (b * 1.055f).toInt().coerceAtMost(255)
+                    } else {
+                        g = (g * 1.025f).toInt().coerceAtMost(255)
+                        b = (b * 1.075f).toInt().coerceAtMost(255)
+                    }
                 }
-                // Lift pale fabric and hair highlights without washing out their edges.
+                // Clean up pale lace/apron and hair highlights without whitening outlines.
                 if (darkest >= 150 && brightest - darkest <= 70) {
-                    r = (r + 2).coerceAtMost(255)
-                    g = (g + 2).coerceAtMost(255)
-                    b = (b + 2).coerceAtMost(255)
+                    r = (r + 3).coerceAtMost(255)
+                    g = (g + 3).coerceAtMost(255)
+                    b = (b + 4).coerceAtMost(255)
                 }
             }
             pixels[i] = Color.argb(Color.alpha(color), r, g, b)
