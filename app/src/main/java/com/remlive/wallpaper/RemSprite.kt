@@ -51,6 +51,7 @@ internal object RemSprite {
                     if (neighbors == 0) pixels[index] = Color.TRANSPARENT
                 }
             }
+            polishPalette(pixels)
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable.also { cachedBitmap = it }
         }
@@ -61,9 +62,49 @@ internal object RemSprite {
             val encoded = context.resources.openRawResource(R.raw.rem_motion_atlas)
                 .bufferedReader().use { it.readText() }
             val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 ?: error("Unable to decode Rem motion atlas")
+            val mutable = decoded.copy(Bitmap.Config.ARGB_8888, true)
+                ?: error("Unable to copy Rem motion atlas")
+            val pixels = IntArray(mutable.width * mutable.height)
+            mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
+            polishPalette(pixels)
+            mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
+            mutable
         }.also { cachedMotionBitmap = it }
+    }
+
+    /**
+     * A restrained palette pass: preserve the original pixel shapes and dark outlines,
+     * while giving Rem's blue hair a little more depth and bright fabric pixels cleaner
+     * highlights. The source atlases remain untouched, so this is fully reversible.
+     */
+    private fun polishPalette(pixels: IntArray) {
+        for (i in pixels.indices) {
+            val color = pixels[i]
+            if (Color.alpha(color) == 0) continue
+            var r = Color.red(color)
+            var g = Color.green(color)
+            var b = Color.blue(color)
+            val darkest = minOf(r, g, b)
+            val brightest = maxOf(r, g, b)
+            // Keep near-black outlines exactly as authored.
+            if (brightest >= 72) {
+                val blueHairOrCloth = b >= r + 12 && b >= g + 5
+                if (blueHairOrCloth) {
+                    r = (r * 0.99f).toInt()
+                    g = (g * 1.015f).toInt().coerceAtMost(255)
+                    b = (b * 1.035f).toInt().coerceAtMost(255)
+                }
+                // Lift pale fabric and hair highlights without washing out their edges.
+                if (darkest >= 150 && brightest - darkest <= 70) {
+                    r = (r + 2).coerceAtMost(255)
+                    g = (g + 2).coerceAtMost(255)
+                    b = (b + 2).coerceAtMost(255)
+                }
+            }
+            pixels[i] = Color.argb(Color.alpha(color), r, g, b)
+        }
     }
 
     /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
