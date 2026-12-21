@@ -75,15 +75,15 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityDuration(activity: Int): Long = when (activity) {
-            0 -> Random.nextLong(55_000L, 90_000L)
+            0 -> Random.nextLong(38_000L, 62_000L)
             2 -> Random.nextLong(5_500L, 9_000L)
             5 -> Random.nextLong(8_000L, 13_000L)
             7 -> Random.nextLong(20_000L, 32_000L)
-            6, 8 -> Random.nextLong(3_500L, 6_500L)
+            6, 8 -> Random.nextLong(4_000L, 7_000L)
             4 -> Random.nextLong(24_000L, 38_000L)
             9 -> Random.nextLong(14_000L, 24_000L)
             1 -> Random.nextLong(24_000L, 38_000L)
-            3 -> Random.nextLong(55_000L, 82_000L)
+            3 -> Random.nextLong(34_000L, 52_000L)
             else -> Random.nextLong(18_000L, 34_000L)
         }
 
@@ -366,7 +366,11 @@ class RemWallpaperService : WallpaperService() {
                 isSeatedActivity(activity) &&
                 now >= moveStartedAt + moveDuration &&
                 now < moveStartedAt + moveDuration + transitionDuration
-            val teaPoseReadyAt = moveStartedAt + moveDuration + transitionDuration + 5_000L
+            // The hand-held cup sprite is a brief sip, not a permanent costume:
+            // Rem settles, raises the cup for a moment, then rests and repeats later.
+            val teaElapsed = now - activityStartedAt
+            val teaSipActive = teaElapsed >= 4_500L &&
+                ((teaElapsed - 4_500L) % 14_000L) < 3_200L
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
@@ -382,7 +386,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (now >= teaPoseReadyAt) 7 else -1 // integrated hand-held tea pose after she is seated
+                1 -> if (teaSipActive) 7 else -1 // brief integrated hand-held sip, with rests between
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
