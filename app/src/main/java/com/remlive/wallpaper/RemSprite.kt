@@ -13,8 +13,8 @@ import android.graphics.RectF
  * Each cell is 48x64 logical pixels and is drawn without smoothing.
  */
 internal object RemSprite {
-    private const val FRAME_W = 48
-    private const val FRAME_H = 64
+    private const val FRAME_W = 24
+    private const val FRAME_H = 32
     private const val COLUMNS = 4
 
     @Volatile private var cachedBitmap: Bitmap? = null
