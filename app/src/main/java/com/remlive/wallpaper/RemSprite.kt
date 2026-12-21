@@ -281,15 +281,17 @@ internal object RemSprite {
         drawPose(canvas, context, x, y, 7, false)
         val inhalePhase = (now % 7_200L)
         val ember = if (inhalePhase < 1_100L) Color.rgb(255, 179, 91) else Color.rgb(224, 103, 91)
-        pixel(canvas, x + 29f, y + 25f, 4f, 1f, Color.rgb(240, 228, 205))
-        pixel(canvas, x + 32f, y + 24f, 2f, 2f, ember)
+        // Keep the cigarette tucked into the raised-hand area instead of
+        // projecting it out beside the face like a floating prop.
+        pixel(canvas, x + 27f, y + 27f, 3f, 1f, Color.rgb(240, 228, 205))
+        pixel(canvas, x + 29f, y + 26f, 1f, 2f, ember)
         if (inhalePhase < 1_100L) {
-            pixel(canvas, x + 34f, y + 21f, 1f, 2f, Color.argb(190, 220, 218, 224))
-            pixel(canvas, x + 35f, y + 18f, 1f, 2f, Color.argb(135, 205, 206, 220))
+            pixel(canvas, x + 30f, y + 23f, 1f, 2f, Color.argb(190, 220, 218, 224))
+            pixel(canvas, x + 31f, y + 20f, 1f, 2f, Color.argb(135, 205, 206, 220))
         } else if (inhalePhase in 1_100L..2_500L) {
             val drift = ((now / 180L) % 3L).toInt()
-            pixel(canvas, x + 33f + drift, y + 21f, 1f, 2f, Color.argb(150, 216, 213, 225))
-            pixel(canvas, x + 35f + drift, y + 17f, 1f, 2f, Color.argb(100, 198, 200, 218))
+            pixel(canvas, x + 29f + drift, y + 23f, 1f, 2f, Color.argb(150, 216, 213, 225))
+            pixel(canvas, x + 31f + drift, y + 19f, 1f, 2f, Color.argb(100, 198, 200, 218))
         }
     }
 
