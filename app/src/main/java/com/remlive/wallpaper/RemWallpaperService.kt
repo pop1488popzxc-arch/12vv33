@@ -128,7 +128,17 @@ class RemWallpaperService : WallpaperService() {
                 emptyList()
             }
             moveStartedAt = now
-            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(5_600L, 6_400L) else Random.nextLong(2_400L, 3_600L)
+            // Duration follows actual route length so long trips never become sprints.
+            val route = movementRoute()
+            var routeLength = 0f
+            for (i in 0 until route.size - 1) {
+                routeLength += kotlin.math.hypot(
+                    route[i + 1].first - route[i].first,
+                    route[i + 1].second - route[i].second
+                )
+            }
+            val walkingSpeed = Random.nextFloat() * 1.5f + 10.5f // 10.5–12 px/sec
+            moveDuration = ((routeLength / walkingSpeed) * 1_000f).toLong().coerceIn(3_800L, 13_000L)
             activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
@@ -150,21 +160,23 @@ class RemWallpaperService : WallpaperService() {
             else -> 58f to 180f
         }
 
-        private fun movementPosition(now: Long): Pair<Float, Float> {
-            val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
-            // Travel by distance along a polyline at a steady pace. Do not interpolate
-            // diagonally between furniture anchors: that made Rem appear to hover.
-            val points = if (movementWaypoints.isNotEmpty()) movementWaypoints else {
-                val floorY = 220f
-                when (currentActivity) {
-                    9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
-                        72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
-                    3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
-                        72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
-                    else -> listOf(moveFromX to moveFromY,
-                        moveFromX to floorY, moveToX to floorY, moveToX to moveToY)
-                }
+        private fun movementRoute(): List<Pair<Float, Float>> {
+            if (movementWaypoints.isNotEmpty()) return movementWaypoints
+            val floorY = 220f
+            return when (currentActivity) {
+                9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                    72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
+                3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                    72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
+                else -> listOf(moveFromX to moveFromY,
+                    moveFromX to floorY, moveToX to floorY, moveToX to moveToY)
             }
+        }
+
+        private fun movementPosition(now: Long): Pair<Float, Float> {
+            // Linear distance progress gives a steady pace from first step to last.
+            val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
+            val points = movementRoute()
             if (points.size < 2) return moveToX to moveToY
             var total = 0f
             val lengths = FloatArray(points.size - 1)
