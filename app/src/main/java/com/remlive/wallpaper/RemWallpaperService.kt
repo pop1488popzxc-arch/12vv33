@@ -419,9 +419,9 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, seatedPose(activity), progress, sittingDown = true, facingLeft = facingLeft)
             } else if (motionFrame >= 0) {
-                RemSprite.drawMotion(c, this@RemLiveWallpaper, rx - 24f, ry - 2f, motionFrame, false)
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
-                RemSprite.draw(c, this@RemLiveWallpaper, rx - 24f, ry - 2f, pose, facingLeft = false)
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = false)
             }
             // Avoid the old detached eyelid overlay; a proper blink frame must be part of the face sprite.
             if (activity == 3 && !walking && now < pageTurnUntil) {
