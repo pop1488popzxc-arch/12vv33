@@ -105,15 +105,17 @@ class RemWallpaperService : WallpaperService() {
             // both feet to the floor, then walk across the room to the next seat.
             movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4) {
                 listOf(
-                    // First move across the mattress to its edge.
+                    // The mattress extends well past Rem's starting anchor.
+                    // Walk to its right edge before descending; stopping at x=45
+                    // made her leave the bed from its middle and appear to float.
                     oldPos.first to oldPos.second,
-                    36f to oldPos.second,
-                    45f to oldPos.second,
-                    // Then lower to the floor at the edge instead of walking
-                    // diagonally through the air.
-                    47f to 178f,
-                    49f to 198f,
-                    52f to 220f,
+                    42f to oldPos.second,
+                    56f to oldPos.second,
+                    64f to oldPos.second,
+                    // Lower beside the bed in short, grounded stages.
+                    65f to 180f,
+                    66f to 200f,
+                    66f to 220f,
                     // Only now cross the floor to the next piece of furniture.
                     72f to 220f,
                     target.first to 220f,
@@ -123,7 +125,7 @@ class RemWallpaperService : WallpaperService() {
                 emptyList()
             }
             moveStartedAt = now
-            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(4_800L, 5_600L) else Random.nextLong(2_400L, 3_600L)
+            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(5_600L, 6_400L) else Random.nextLong(2_400L, 3_600L)
             activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
