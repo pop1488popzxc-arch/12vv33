@@ -89,7 +89,7 @@ class RemWallpaperService : WallpaperService() {
             9 -> Random.nextLong(9_000L, 15_000L)
             10 -> Random.nextLong(10_000L, 17_000L)
             11 -> Random.nextLong(8_000L, 14_000L)
-            12 -> Random.nextLong(8_000L, 13_000L)
+            12 -> Random.nextLong(16_000L, 22_000L)
             1 -> Random.nextLong(9_000L, 15_000L)
             3 -> Random.nextLong(10_000L, 17_000L)
             else -> Random.nextLong(10_000L, 17_000L)
@@ -222,7 +222,7 @@ class RemWallpaperService : WallpaperService() {
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
                 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10,
-                11, 11, 12, 12, 12
+                11, 11, 12, 12, 12, 12, 12, 12, 12
             ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
