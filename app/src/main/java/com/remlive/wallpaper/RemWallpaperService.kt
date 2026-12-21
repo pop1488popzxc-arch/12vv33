@@ -66,13 +66,14 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
-            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9 || activity == 10
+            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9 || activity == 10 || activity == 11 || activity == 12
 
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
             0 -> 4 // seated at the gaming desk; use the actual seated atlas frame
-            9 -> 7 // window sill, legs dangling
+            9, 11 -> 7 // window sill: smoke break or quiet rain watching
+            12 -> 4 // seated snack break
             4 -> 5 // getting up from the lying-down sleep pose
             1, 3, 7, 10 -> 4 // tea stool / curled-up bed / phone-listening seat
             else -> 0
@@ -87,6 +88,8 @@ class RemWallpaperService : WallpaperService() {
             4 -> Random.nextLong(16_000L, 24_000L)
             9 -> Random.nextLong(9_000L, 15_000L)
             10 -> Random.nextLong(10_000L, 17_000L)
+            11 -> Random.nextLong(8_000L, 14_000L)
+            12 -> Random.nextLong(8_000L, 13_000L)
             1 -> Random.nextLong(9_000L, 15_000L)
             3 -> Random.nextLong(10_000L, 17_000L)
             else -> Random.nextLong(10_000L, 17_000L)
@@ -158,8 +161,9 @@ class RemWallpaperService : WallpaperService() {
             6 -> 64f to 184f   // relaxed idle
             7 -> 24f to 164f   // same fixed seated spot; no drifting between poses
             8 -> 70f to 184f   // quiet idle
-            9 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
+            9, 11 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
+            12 -> 124f to 208f // seated snack break in the armchair
             else -> 58f to 180f
         }
 
@@ -173,7 +177,7 @@ class RemWallpaperService : WallpaperService() {
                 0 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     70f to floorY, 70f to 190f, 76f to 178f,
                     84f to 170f, moveToX to moveToY)
-                9 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
@@ -217,7 +221,8 @@ class RemWallpaperService : WallpaperService() {
             // the last two destinations.
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
-                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10
+                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10,
+                11, 11, 12, 12, 12
             ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
@@ -550,7 +555,8 @@ class RemWallpaperService : WallpaperService() {
                 2 -> 0
                 3, 7, 10 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
-                9 -> 7 // window sill, legs dangling
+                9, 11 -> 7 // window sill, legs dangling
+                12 -> 4 // snack break in the armchair
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
@@ -581,6 +587,8 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawPhoneListening(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, sway, now)
             } else if (activity == 9) {
                 RemSprite.drawWindowSmoking(c, this@RemWallpaperService, rx - 24f, ry - 2f, now)
+            } else if (activity == 12) {
+                RemSprite.drawSnackBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
             } else if (activity == 3) {
                 RemSprite.drawReading(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
             } else if (motionFrame >= 0) {
