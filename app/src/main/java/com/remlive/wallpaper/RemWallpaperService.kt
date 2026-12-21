@@ -380,7 +380,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (now - activityStartedAt >= 5_000L) 7 else -1 // lift the integrated cup-to-mouth tea pose after sitting
+                1 -> if (now >= teaSitStart + transitionDuration) 7 else -1 // only raise the cup after the sit-down transition
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -388,7 +388,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming chair
-                1 -> 4 // seated at the tea table; the cup appears only in the integrated hand-held motion frame
+                1 -> if (now >= teaSitStart + transitionDuration) 4 else 0 // remain standing until the tea-table sit-down completes
                 2 -> 0
                 3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
