@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Create the directory before the cache action checks the path.
+      - name: Prepare Android signing directory
+        run: mkdir -p ~/.android
       # Keep the debug signing identity stable across CI runs so users can
       # install new APKs over the previous version without uninstalling.
       - name: Restore persistent Android debug signing key
