@@ -61,7 +61,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
-            activity == 0 || activity == 3 || activity == 4 || activity == 7 || activity == 9
+            activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9
 
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
@@ -355,7 +355,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (now - activityStartedAt >= 6_100L) 6 else -1 // after her quiet pause, sit and read
+                1 -> if (now - activityStartedAt >= 5_000L) 7 else -1 // lift the integrated cup-to-mouth tea pose after sitting
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -363,7 +363,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming chair
-                1 -> if (now - activityStartedAt < 5_000L) 0 else 6 // stand quietly, then read seated
+                1 -> 4 // seated at the tea table; the cup appears only in the integrated hand-held motion frame
                 2 -> 0
                 3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
@@ -381,7 +381,7 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, false)
             } else if (sitting) {
                 val sitStart = if (activity == 1) teaSitStart else moveStartedAt + moveDuration
-                val destinationPose = if (activity == 1) 6 else seatedPose(activity)
+                val destinationPose = seatedPose(activity)
                 val progress = ((now - sitStart).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, destinationPose, progress, sittingDown = true, facingLeft = facingLeft)
