@@ -46,7 +46,7 @@ class RemWallpaperService : WallpaperService() {
             moveToX = initial.first
             moveToY = initial.second
             moveStartedAt = System.currentTimeMillis()
-            nextActivityChangeAt = moveStartedAt + Random.nextLong(45_000L, 70_000L)
+            nextActivityChangeAt = moveStartedAt + Random.nextLong(32_000L, 48_000L)
         }
 
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
@@ -247,14 +247,15 @@ class RemWallpaperService : WallpaperService() {
                 moveDuration = Random.nextLong(3_200L, 5_200L)
                 // Small gestures are brief; longer activities get relaxed, irregular pauses.
                 val duration = when (currentActivity) {
-                    0 -> Random.nextLong(80_000L, 120_000L)
-                    2 -> Random.nextLong(7_000L, 13_000L)
-                    5, 7 -> Random.nextLong(4_500L, 8_000L)
-                    6 -> Random.nextLong(10_000L, 18_000L)
-                    8 -> Random.nextLong(14_000L, 26_000L)
-                    4 -> Random.nextLong(28_000L, 52_000L)
-                    9 -> Random.nextLong(12_000L, 22_000L)
-                    else -> Random.nextLong(22_000L, 48_000L)
+                    0 -> Random.nextLong(48_000L, 78_000L)
+                    2 -> Random.nextLong(5_500L, 9_000L)
+                    5, 7 -> Random.nextLong(4_000L, 7_000L)
+                    6 -> Random.nextLong(7_000L, 13_000L)
+                    8 -> Random.nextLong(9_000L, 16_000L)
+                    4 -> Random.nextLong(24_000L, 38_000L)
+                    9 -> Random.nextLong(14_000L, 24_000L)
+                    1 -> Random.nextLong(16_000L, 28_000L)
+                    else -> Random.nextLong(14_000L, 28_000L)
                 }
                 nextActivityChangeAt = now + moveDuration + duration
             }
@@ -265,7 +266,10 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
-            val bob = if (activity == 4 || !walking) 0 else (sin(now/145.0)*1.8).toInt()
+            // Alternate the same complete walking pose left/right so the feet visibly
+            // trade places instead of holding one split-leg frame while sliding.
+            val stepPhase = ((now - moveStartedAt) / 230L) % 2L == 1L
+            val bob = if (activity == 4 || !walking) 0 else if (stepPhase) -1 else 1
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Every activity uses its own complete sprite: no detached limb overlays,
@@ -281,7 +285,16 @@ class RemWallpaperService : WallpaperService() {
                 else -> 0 // idle
             }
             renderStage = "Rem sprite decode/draw pose=$pose"
-            RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose)
+            if (walking && stepPhase) {
+                // Flip around Rem's center anchor: this swaps the leading foot every
+                // half-step while preserving the sprite's position on the floor.
+                c.save()
+                c.scale(-1f, 1f, rx.toFloat(), ry.toFloat())
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose)
+                c.restore()
+            } else {
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f + bob, pose)
+            }
             renderStage = "touch effects / finish"
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
