@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
+import java.util.ArrayDeque
 
 /**
  * Eight complete character poses, authored as a 4x2 transparent pixel-art atlas.
@@ -25,8 +26,55 @@ internal object RemSprite {
                 .bufferedReader().use { it.readText() }
             val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?.also { cleanDetachedPixels(it) }
                 ?: error("Unable to decode Rem sprite atlas")
         }).also { cachedBitmap = it }
+    }
+
+
+    // Remove tiny isolated alpha islands (stray limb/outline pixels) in each pose.
+    private fun cleanDetachedPixels(bitmap: Bitmap) {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        for (frame in 0 until 8) {
+            val left = (frame % COLUMNS) * FRAME_W
+            val top = (frame / COLUMNS) * FRAME_H
+            val visited = BooleanArray(FRAME_W * FRAME_H)
+            for (sy in 0 until FRAME_H) for (sx in 0 until FRAME_W) {
+                val start = sy * FRAME_W + sx
+                if (visited[start]) continue
+                val color = pixels[(top + sy) * bitmap.width + left + sx]
+                if ((color ushr 24) == 0) { visited[start] = true; continue }
+                val queue = ArrayDeque<Int>()
+                val component = ArrayList<Int>()
+                queue.add(start)
+                visited[start] = true
+                while (queue.isNotEmpty()) {
+                    val at = queue.removeFirst()
+                    component.add(at)
+                    val px = at % FRAME_W
+                    val py = at / FRAME_W
+                    for (dy in -1..1) for (dx in -1..1) {
+                        if (dx == 0 && dy == 0) continue
+                        val nx = px + dx
+                        val ny = py + dy
+                        if (nx !in 0 until FRAME_W || ny !in 0 until FRAME_H) continue
+                        val ni = ny * FRAME_W + nx
+                        if (visited[ni]) continue
+                        visited[ni] = true
+                        if ((pixels[(top + ny) * bitmap.width + left + nx] ushr 24) != 0) queue.add(ni)
+                    }
+                }
+                if (component.size <= 2) {
+                    for (at in component) {
+                        val px = at % FRAME_W
+                        val py = at / FRAME_W
+                        pixels[(top + py) * bitmap.width + left + px] = 0
+                    }
+                }
+            }
+        }
+        bitmap.setPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0) {
