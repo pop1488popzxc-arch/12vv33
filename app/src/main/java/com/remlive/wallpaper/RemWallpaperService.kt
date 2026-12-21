@@ -54,11 +54,11 @@ class RemWallpaperService : WallpaperService() {
             0 -> 108f to 151f  // gaming at the desk, aligned to the chair
             1 -> 48f to 188f   // tea beside the low table
             2 -> 72f to 188f   // walking path across the floor
-            3 -> 20f to 156f   // reading beside the bed
+            3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
             4 -> 24f to 160f   // horizontal sleep pose on the bed
             5 -> 52f to 184f   // full-body stretch
             6 -> 64f to 184f   // relaxed idle
-            7 -> 16f to 156f   // sleepy idle near the bed
+            7 -> 24f to 164f   // same fixed seated spot; no drifting between poses
             8 -> 70f to 184f   // quiet idle
             9 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             else -> 58f to 180f
@@ -68,9 +68,14 @@ class RemWallpaperService : WallpaperService() {
             val t = ((now - moveStartedAt).toFloat() / moveDuration.toFloat()).coerceIn(0f, 1f)
             // Smooth acceleration and braking, like a tiny character walking across the room.
             val eased = t * t * (3f - 2f * t)
-            // Window route: go around the foot of the bed, then approach the sill.
-            if (currentActivity == 9) {
-                val points = listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
+            // Use grounded waypoints for furniture approaches: Rem walks around the
+            // bed on the floor, then settles into one exact seated anchor.
+            val points = when (currentActivity) {
+                9 -> listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
+                3, 7 -> listOf(moveFromX to moveFromY, 88f to 188f, 66f to 184f, 44f to 174f, moveToX to moveToY)
+                else -> emptyList()
+            }
+            if (points.isNotEmpty()) {
                 val scaled = eased * (points.size - 1)
                 val segment = scaled.toInt().coerceIn(0, points.size - 2)
                 val local = scaled - segment
