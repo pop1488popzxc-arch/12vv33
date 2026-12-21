@@ -152,8 +152,8 @@ class RemWallpaperService : WallpaperService() {
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 90f to 168f   // seated in the chair, clear of the desk front edge
-            1 -> 124f to 208f  // seated in the foreground armchair beside the tea table
+            0 -> 100f to 143f  // centered on the actual desk-chair seat in the room artwork
+            1 -> 100f to 143f  // tea break uses the same visible desk chair; no foreground armchair exists
             2 -> 72f to 188f   // walking path across the floor
             3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
             4 -> 24f to 160f   // horizontal sleep pose on the bed
@@ -163,7 +163,7 @@ class RemWallpaperService : WallpaperService() {
             8 -> 70f to 184f   // quiet idle
             9, 11 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
-            12 -> 124f to 208f // seated snack break in the armchair
+            12 -> 100f to 143f // seated snack break in the visible desk chair
             else -> 58f to 180f
         }
 
@@ -252,10 +252,11 @@ class RemWallpaperService : WallpaperService() {
             // Furniture hotspots use the same room coordinates as the rendered scene.
             // A tap on a place asks Rem to visit it; it never teleports her there.
             val target = when {
+                x in 82f..126f && y in 140f..222f -> 0  // actual desk chair
                 x in 88f..155f && y in 92f..184f -> 0  // gaming desk
                 x in 2f..49f && y in 38f..126f -> 9  // window
                 x in 0f..70f && y in 150f..218f -> 10 // bed: phone and headphones
-                x in 42f..150f && y in 236f..310f -> 1 // tea table / armchair
+                x in 42f..150f && y in 236f..310f -> 1 // tea table requests a visit to the visible chair
                 else -> -1
             }
             if (target < 0 || target == currentActivity || pendingActivity >= 0) return
