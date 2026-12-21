@@ -32,6 +32,11 @@ class RemWallpaperService : WallpaperService() {
         private var moveStartedAt = 0L
         private var moveDuration = 1L
         private var facingLeft = false
+        // 1 = stand up before leaving; 2 = sit down after arriving.
+        private var transitionKind = 0
+        private var transitionStartedAt = 0L
+        private val transitionDuration = 900L
+        private var pendingActivity = -1
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
         private var blinkUntil = 0L
         private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
@@ -53,6 +58,50 @@ class RemWallpaperService : WallpaperService() {
             moveToY = initial.second
             moveStartedAt = System.currentTimeMillis()
             nextActivityChangeAt = moveStartedAt + Random.nextLong(32_000L, 48_000L)
+        }
+
+        private fun isSeatedActivity(activity: Int): Boolean =
+            activity == 0 || activity == 1 || activity == 3 || activity == 7 || activity == 9
+
+        // Each destination has its own final silhouette: gaming chair, curled-up bed,
+        // and dangling-leg window-sill poses are deliberately not interchangeable.
+        private fun seatedPose(activity: Int): Int = when (activity) {
+            0 -> 2 // gaming chair
+            9 -> 7 // window sill, legs dangling
+            1, 3, 7 -> 4 // tea stool / curled-up bed pose
+            else -> 0
+        }
+
+        private fun activityDuration(activity: Int): Long = when (activity) {
+            0 -> Random.nextLong(55_000L, 90_000L)
+            2 -> Random.nextLong(5_500L, 9_000L)
+            5 -> Random.nextLong(8_000L, 13_000L)
+            7 -> Random.nextLong(20_000L, 32_000L)
+            6, 8 -> Random.nextLong(3_500L, 6_500L)
+            4 -> Random.nextLong(24_000L, 38_000L)
+            9 -> Random.nextLong(14_000L, 24_000L)
+            1 -> Random.nextLong(24_000L, 38_000L)
+            3 -> Random.nextLong(55_000L, 82_000L)
+            else -> Random.nextLong(18_000L, 34_000L)
+        }
+
+        private fun startMovementToPending(now: Long) {
+            if (pendingActivity < 0) return
+            // Capture the exact old position before changing activity, so she leaves
+            // the seat she was actually using rather than snapping to a default anchor.
+            val oldPos = movementPosition(now)
+            val targetActivity = pendingActivity
+            pendingActivity = -1
+            currentActivity = targetActivity
+            val target = activityPosition(targetActivity)
+            moveFromX = oldPos.first
+            moveFromY = oldPos.second
+            moveToX = target.first
+            moveToY = target.second
+            moveStartedAt = now
+            moveDuration = Random.nextLong(2_400L, 3_600L)
+            activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
+            nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
 
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
@@ -293,32 +342,19 @@ class RemWallpaperService : WallpaperService() {
             c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
             c.scale(scale, scale)
             val now = System.currentTimeMillis()
-            if (now >= nextActivityChangeAt) {
-                val oldPos = movementPosition(now)
-                currentActivity = chooseNextActivity(currentActivity)
-                val target = activityPosition(currentActivity)
-                moveFromX = oldPos.first
-                moveFromY = oldPos.second
-                moveToX = target.first
-                moveToY = target.second
-                moveStartedAt = now
-                moveDuration = Random.nextLong(2_400L, 3_600L)
-                activityStartedAt = now + moveDuration
-                // Small gestures are brief; longer activities get relaxed, irregular pauses.
-                val duration = when (currentActivity) {
-                    0 -> Random.nextLong(55_000L, 90_000L)
-                    2 -> Random.nextLong(5_500L, 9_000L)
-                    5 -> Random.nextLong(8_000L, 13_000L)
-                    7 -> Random.nextLong(20_000L, 32_000L)
-                    6 -> Random.nextLong(3_500L, 6_500L)
-                    8 -> Random.nextLong(3_500L, 6_500L)
-                    4 -> Random.nextLong(24_000L, 38_000L)
-                    9 -> Random.nextLong(14_000L, 24_000L)
-                    1 -> Random.nextLong(24_000L, 38_000L)
-                    3 -> Random.nextLong(55_000L, 82_000L)
-                    else -> Random.nextLong(18_000L, 34_000L)
+            if (transitionKind == 1 && now - transitionStartedAt >= transitionDuration) {
+                transitionKind = 0
+                startMovementToPending(now)
+            }
+            if (transitionKind == 0 && pendingActivity < 0 && now >= nextActivityChangeAt) {
+                pendingActivity = chooseNextActivity(currentActivity)
+                if (isSeatedActivity(currentActivity)) {
+                    // Get upright at the current seat first; only then begin walking.
+                    transitionKind = 1
+                    transitionStartedAt = now
+                } else {
+                    startMovementToPending(now)
                 }
-                nextActivityChangeAt = now + moveDuration + duration
             }
             val activity = currentActivity
             if (now >= nextBlinkAt) {
@@ -334,7 +370,10 @@ class RemWallpaperService : WallpaperService() {
             RemBackground.draw(c, this@RemWallpaperService)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
-            val walking = now - moveStartedAt < moveDuration
+            val walking = transitionKind != 1 && now - moveStartedAt < moveDuration
+            val sitting = transitionKind == 0 && !walking &&
+                isSeatedActivity(activity) && now >= moveStartedAt + moveDuration &&
+                now < moveStartedAt + moveDuration + transitionDuration
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
@@ -357,21 +396,31 @@ class RemWallpaperService : WallpaperService() {
                 else -> -1
             }
             val pose = if (walking) -1 else when (activity) {
-                0 -> 2 // gaming, seated with controller
-                1 -> 4 // tea: seated at the table, mug stays on tabletop in the scene
-                2 -> 0 // pause after the short walk
-                3, 7 -> 4 // seated reading / curled-up rest
+                0 -> 2 // gaming chair
+                1 -> 4 // tea table
+                2 -> 0
+                3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
-                9 -> 7 // sitting on the window sill
-                else -> 0 // idle
+                9 -> 7 // window sill, legs dangling
+                else -> 0
             }
-            renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose"
-            if (walking) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, facingLeft)
+            renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
+            if (transitionKind == 1) {
+                val progress = ((now - transitionStartedAt).toFloat() / transitionDuration).coerceIn(0f, 1f)
+                val oldPos = activityPosition(activity)
+                RemSprite.drawTransition(c, this@RemWallpaperService,
+                    oldPos.first - 24f, oldPos.second - 2f,
+                    seatedPose(activity), 0, progress, sittingDown = false, facingLeft = facingLeft)
+            } else if (walking) {
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, false)
+            } else if (sitting) {
+                val progress = ((now - (moveStartedAt + moveDuration)).toFloat() / transitionDuration).coerceIn(0f, 1f)
+                RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
+                    0, seatedPose(activity), progress, sittingDown = true, facingLeft = facingLeft)
             } else if (motionFrame >= 0) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, facingLeft)
+                RemSprite.drawMotion(c, this@RemLiveWallpaper, rx - 24f, ry - 2f, motionFrame, false)
             } else {
-                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = facingLeft)
+                RemSprite.draw(c, this@RemLiveWallpaper, rx - 24f, ry - 2f, pose, facingLeft = false)
             }
             // Avoid the old detached eyelid overlay; a proper blink frame must be part of the face sprite.
             if (activity == 3 && !walking && now < pageTurnUntil) {
