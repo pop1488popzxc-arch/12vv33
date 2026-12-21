@@ -267,10 +267,12 @@ class RemWallpaperService : WallpaperService() {
             // only the cup itself rises toward Rem's face during the sip.
             val py = 276
             val cupLift = if (phase == 2) -8 else 0
-            rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
-            rect(c, px + 6, py - 2 + cupLift, 6, 2, Color.rgb(244, 224, 221))
-            rect(c, px + 12, py - 2 + cupLift, 2, 2, Color.rgb(235, 206, 214))
-            rect(c, px + 7, py - 1 + cupLift, 4, 1, Color.rgb(112, 63, 91))
+            if (phase != 2) {
+                rect(c, px + 5, py, 8, 1, Color.rgb(235, 206, 214))
+                rect(c, px + 6, py - 2, 6, 2, Color.rgb(244, 224, 221))
+                rect(c, px + 12, py - 2, 2, 2, Color.rgb(235, 206, 214))
+                rect(c, px + 7, py - 1, 4, 1, Color.rgb(112, 63, 91))
+            }
             if (phase == 1) {
                 val lift = ((elapsed - 5_000L) / 1_000L).toInt().coerceIn(0, 3)
                 val potX = px - 7
@@ -341,7 +343,7 @@ class RemWallpaperService : WallpaperService() {
             // torso keep the same orientation throughout the movement.
             val walkFrame = ((now - moveStartedAt) / 260L % 4L).toInt()
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> 7 // tea with cup
+                1 -> if ((now - activityStartedAt) in 11_000L until 18_000L) 7 else -1 // lift cup only while sipping
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
