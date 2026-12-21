@@ -242,7 +242,7 @@ class RemWallpaperService : WallpaperService() {
                 9 -> 7 // sitting on the window sill
                 else -> 0 // idle
             }
-            RemSprite.draw(c, rx - 16f, ry - 2f + bob, pose)
+            RemSprite.draw(c, this@RemWallpaperService, rx - 16f, ry - 2f + bob, pose)
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
                 val x = touchX.toInt().coerceIn(3,157)
