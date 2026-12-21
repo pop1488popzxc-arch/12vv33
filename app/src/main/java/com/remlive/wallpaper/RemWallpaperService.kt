@@ -241,12 +241,38 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
+        private fun requestActivityFromTouch(x: Float, y: Float) {
+            // Furniture hotspots use the same room coordinates as the rendered scene.
+            // A tap on a place asks Rem to visit it; it never teleports her there.
+            val target = when {
+                x in 88f..155f && y in 92f..184f -> 0  // gaming desk
+                x in 2f..49f && y in 38f..126f -> 9  // window
+                x in 0f..70f && y in 150f..218f -> 10 // bed: phone and headphones
+                x in 42f..150f && y in 236f..310f -> 1 // tea table / armchair
+                else -> -1
+            }
+            if (target < 0 || target == currentActivity || pendingActivity >= 0) return
+            val now = System.currentTimeMillis()
+            pendingActivity = target
+            nextActivityChangeAt = Long.MAX_VALUE
+            if (transitionKind == 0 && ! (now - moveStartedAt < moveDuration)) {
+                if (isSeatedActivity(currentActivity)) {
+                    transitionKind = 1
+                    transitionStartedAt = now
+                } else {
+                    startMovementToPending(now)
+                }
+            }
+        }
+
         override fun onTouchEvent(event: MotionEvent) {
-            if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE) {
+            if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE ||
+                event.action == MotionEvent.ACTION_UP) {
                 val s = kotlin.math.min(surfaceHolder.surfaceFrame.width() / 160f, surfaceHolder.surfaceFrame.height() / 320f)
                 touchX = (event.x - (surfaceHolder.surfaceFrame.width() - 160f*s)/2f) / s
                 touchY = (event.y - (surfaceHolder.surfaceFrame.height() - 320f*s)/2f) / s
-                touchAt = System.currentTimeMillis()
+                if (event.action == MotionEvent.ACTION_DOWN) touchAt = System.currentTimeMillis()
+                if (event.action == MotionEvent.ACTION_UP) requestActivityFromTouch(touchX, touchY)
                 drawRoom()
             }
         }
