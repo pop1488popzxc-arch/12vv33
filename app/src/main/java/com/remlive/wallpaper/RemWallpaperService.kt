@@ -349,33 +349,45 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
             }
 
-            // Clearly visible pixel rain, clipped to the window glass only.
-            // Longer, brighter streaks move at staggered speeds for a continuous shower.
+            // Rain falls from beyond the top of the window, then crosses the
+            // opening behind the glass. The clip keeps every streak outside the room.
             if (rainyEvening) {
                 c.save()
                 c.clipRect(9f, 43f, 46f, 126f)
-                val rainStep = now / 95L
-                // Dense, high-contrast diagonal streaks: clearly visible at phone scale.
-                for (i in 0 until 38) {
-                    val x = 10 + ((i * 13 + rainStep.toInt() * (1 + i % 3)) % 35)
-                    val y = 44 + ((i * 23 + rainStep.toInt() * (3 + i % 2)) % 80)
-                    val alpha = 205 + ((i * 7) % 50)
-                    val height = if (i % 3 == 0) 6 else 4
-                    rect(c, x, y, if (i % 5 == 0) 2 else 1, height,
-                        Color.argb(alpha, 205, 230, 255))
-                    if (i % 2 == 0) rect(c, x + 1, y + 2, 1, 2,
-                        Color.argb(alpha - 35, 155, 201, 245))
+                val rainStep = now / 105L
+                // Far rain: finer, dimmer and slightly slower, with varied diagonal drift.
+                for (i in 0 until 27) {
+                    val speed = 1 + (i % 3)
+                    val phase = (i * 31 + (rainStep * speed / 2L).toInt()) % 112
+                    val y = 19 + phase
+                    val drift = ((rainStep / (3L + i % 3) + i * 7L) % 7L).toInt()
+                    val x = 10 + ((i * 11 + drift) % 35)
+                    val alpha = 105 + (i * 9 % 65)
+                    val length = if (i % 4 == 0) 5 else 3
+                    rect(c, x, y, 1, length, Color.argb(alpha, 168, 205, 244))
+                    if (i % 3 == 0) {
+                        rect(c, x + 1, y + 2, 1, 2, Color.argb(alpha / 2, 133, 181, 232))
+                    }
                 }
-                // A few larger drops catch the window light as they pass.
-                for (i in 0 until 5) {
-                    val x = 12 + i * 7
-                    val y = 45 + ((i * 19 + rainStep.toInt() * 4) % 78)
-                    rect(c, x, y, 2, 2, Color.argb(230, 225, 241, 255))
+                // A smaller set of brighter near-window streaks gives the shower depth.
+                for (i in 0 until 9) {
+                    val phase = (i * 19 + (rainStep * (2 + i % 2)).toInt()) % 105
+                    val y = 24 + phase
+                    val x = 11 + ((i * 17 + (rainStep / 2L).toInt()) % 34)
+                    rect(c, x, y, 1, if (i % 2 == 0) 7 else 5,
+                        Color.argb(175, 207, 231, 255))
+                }
+                // Occasional beads and short trails cling to the pane, moving slowly.
+                for (i in 0 until 4) {
+                    val x = 14 + i * 9
+                    val y = 44 + ((i * 23 + now / 310L).toInt() % 76)
+                    rect(c, x, y, 1, 2, Color.argb(185, 218, 237, 255))
+                    rect(c, x, y + 2, 1, 3, Color.argb(75, 181, 211, 246))
                 }
                 c.restore()
             }
 
-            // Distant city lights twinkle very slowly in the window. Their
+                        // Distant city lights twinkle very slowly in the window. Their
             // positions stay fixed so the skyline never looks like falling pixels.
             val nightBeat = ((now / 1_700L) % 4L).toInt()
             val starColor = if (nightBeat == 1) Color.argb(92, 255, 190, 211)
