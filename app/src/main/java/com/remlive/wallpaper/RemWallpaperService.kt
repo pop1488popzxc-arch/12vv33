@@ -45,9 +45,8 @@ class RemWallpaperService : WallpaperService() {
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_800L, 5_800L)
         private var blinkUntil = 0L
         private var renderStage = "starting"
-        // Weather is a quiet room-level variation: some evenings are rainy,
-        // others stay clear. It never changes the character or furniture art.
-        private val rainyEvening = Random.nextInt(5) == 0
+        // Keep rain visible in every session so the window ambience is actually noticed.
+        private val rainyEvening = true
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
@@ -63,7 +62,7 @@ class RemWallpaperService : WallpaperService() {
             moveToX = initial.first
             moveToY = initial.second
             moveStartedAt = System.currentTimeMillis()
-            nextActivityChangeAt = moveStartedAt + Random.nextLong(32_000L, 48_000L)
+            nextActivityChangeAt = moveStartedAt + Random.nextLong(16_000L, 25_000L)
         }
 
         private fun isSeatedActivity(activity: Int): Boolean =
@@ -80,16 +79,16 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityDuration(activity: Int): Long = when (activity) {
-            0 -> Random.nextLong(24_000L, 42_000L)
+            0 -> Random.nextLong(18_000L, 30_000L)
             2 -> Random.nextLong(5_500L, 9_000L)
             5 -> Random.nextLong(8_000L, 13_000L)
-            7 -> Random.nextLong(14_000L, 24_000L)
-            6, 8 -> Random.nextLong(4_000L, 7_000L)
-            4 -> Random.nextLong(24_000L, 38_000L)
-            9 -> Random.nextLong(18_000L, 30_000L)
-            10 -> Random.nextLong(26_000L, 42_000L)
-            1 -> Random.nextLong(20_000L, 32_000L)
-            3 -> Random.nextLong(22_000L, 38_000L)
+            7 -> Random.nextLong(12_000L, 20_000L)
+            6, 8 -> Random.nextLong(5_000L, 9_000L)
+            4 -> Random.nextLong(18_000L, 28_000L)
+            9 -> Random.nextLong(15_000L, 24_000L)
+            10 -> Random.nextLong(18_000L, 30_000L)
+            1 -> Random.nextLong(16_000L, 26_000L)
+            3 -> Random.nextLong(18_000L, 28_000L)
             else -> Random.nextLong(18_000L, 34_000L)
         }
 
@@ -342,17 +341,18 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
             }
 
-            // Rain is confined to the actual window glass. Tiny pixel streaks
-            // drift diagonally and wrap inside the frame; nothing falls over Rem or furniture.
+            // Clearly visible pixel rain, clipped to the window glass only.
+            // Longer, brighter streaks move at staggered speeds for a continuous shower.
             if (rainyEvening) {
                 c.save()
                 c.clipRect(9f, 43f, 46f, 126f)
-                val rainStep = now / 150L
-                for (i in 0 until 11) {
-                    val x = 10 + ((i * 13 + rainStep.toInt() * 2) % 35)
-                    val y = 44 + ((i * 23 + rainStep.toInt() * 3) % 80)
-                    val alpha = 52 + ((i * 17) % 38)
-                    rect(c, x, y, 1, 2, Color.argb(alpha, 164, 205, 235))
+                val rainStep = now / 105L
+                for (i in 0 until 26) {
+                    val x = 10 + ((i * 17 + rainStep.toInt() * (1 + i % 2)) % 35)
+                    val y = 44 + ((i * 29 + rainStep.toInt() * (3 + i % 3)) % 80)
+                    val alpha = 150 + ((i * 13) % 90)
+                    rect(c, x, y, if (i % 4 == 0) 2 else 1, if (i % 3 == 0) 4 else 3,
+                        Color.argb(alpha, 190, 220, 255))
                 }
                 c.restore()
             }
