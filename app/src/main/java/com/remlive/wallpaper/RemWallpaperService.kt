@@ -37,6 +37,7 @@ class RemWallpaperService : WallpaperService() {
         private var transitionStartedAt = 0L
         private val transitionDuration = 1_100L
         private var pendingActivity = -1
+        private var movementWaypoints: List<Pair<Float, Float>> = emptyList()
         private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_200L, 5_800L)
         private var blinkUntil = 0L
         private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
@@ -91,6 +92,7 @@ class RemWallpaperService : WallpaperService() {
             // Capture the exact old position before changing activity, so she leaves
             // the seat she was actually using rather than snapping to a default anchor.
             val oldPos = movementPosition(now)
+            val oldActivity = currentActivity
             val targetActivity = pendingActivity
             pendingActivity = -1
             currentActivity = targetActivity
@@ -99,8 +101,23 @@ class RemWallpaperService : WallpaperService() {
             moveFromY = oldPos.second
             moveToX = target.first
             moveToY = target.second
+            // Leaving the bed is a separate route: get off the mattress, lower
+            // both feet to the floor, then walk across the room to the next seat.
+            movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4) {
+                listOf(
+                    oldPos.first to oldPos.second,
+                    (oldPos.first + 3f) to 180f,
+                    (oldPos.first + 9f) to 202f,
+                    (oldPos.first + 18f) to 220f,
+                    54f to 220f,
+                    78f to 220f,
+                    target.first to target.second
+                )
+            } else {
+                emptyList()
+            }
             moveStartedAt = now
-            moveDuration = Random.nextLong(2_400L, 3_600L)
+            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(3_600L, 4_400L) else Random.nextLong(2_400L, 3_600L)
             activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
@@ -127,7 +144,7 @@ class RemWallpaperService : WallpaperService() {
             val eased = t * t * (3f - 2f * t)
             // Use grounded waypoints for furniture approaches: Rem walks around the
             // bed on the floor, then settles into one exact seated anchor.
-            val points = when (currentActivity) {
+            val points = if (movementWaypoints.isNotEmpty()) movementWaypoints else when (currentActivity) {
                 9 -> listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
                 3, 7 -> listOf(moveFromX to moveFromY, 88f to 220f, 72f to 220f, 48f to 208f, 30f to 188f, moveToX to moveToY)
                 else -> emptyList()
