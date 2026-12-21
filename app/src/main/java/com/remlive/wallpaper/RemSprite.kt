@@ -75,41 +75,63 @@ internal object RemSprite {
     }
 
     /**
-     * A restrained palette pass: preserve the original pixel shapes and dark outlines,
-     * while giving Rem's blue hair a little more depth and bright fabric pixels cleaner
-     * highlights. The source atlases remain untouched, so this is fully reversible.
+     * Pixel-preserving finish pass for both atlases. It does not redraw, reshape,
+     * resize, or move any part of Rem: it gives existing clusters clearer tonal
+     * separation, richer blue midtones, cleaner pale fabric, and warmer skin.
+     * Deep outline pixels are deliberately left alone.
      */
     private fun polishPalette(pixels: IntArray) {
         for (i in pixels.indices) {
             val color = pixels[i]
             if (Color.alpha(color) == 0) continue
-            var r = Color.red(color)
-            var g = Color.green(color)
-            var b = Color.blue(color)
-            val darkest = minOf(r, g, b)
-            val brightest = maxOf(r, g, b)
-            // Preserve the original shapes and outlines, but give blue hair/cloth
-            // clearer separation between midtones and highlights.
-            if (brightest >= 72) {
-                val blueHairOrCloth = b >= r + 12 && b >= g + 5
+            var r = Color.red(color).toFloat()
+            var g = Color.green(color).toFloat()
+            var b = Color.blue(color).toFloat()
+            val low = minOf(r, g, b)
+            val high = maxOf(r, g, b)
+            val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+
+            if (high >= 72f) {
+                val blueHairOrCloth = b >= r + 12f && b >= g + 5f
                 if (blueHairOrCloth) {
-                    if (brightest < 185) {
-                        r = (r - 2).coerceAtLeast(0)
-                        g = (g - 1).coerceAtLeast(0)
-                        b = (b * 1.055f).toInt().coerceAtMost(255)
-                    } else {
-                        g = (g * 1.025f).toInt().coerceAtMost(255)
-                        b = (b * 1.075f).toInt().coerceAtMost(255)
+                    when {
+                        luma < 105f -> {
+                            r *= 0.97f
+                            g *= 0.98f
+                            b *= 0.97f
+                        }
+                        luma < 185f -> {
+                            r *= 0.96f
+                            g *= 0.99f
+                            b *= 1.105f
+                        }
+                        else -> {
+                            g *= 1.035f
+                            b *= 1.085f
+                        }
                     }
-                }
-                // Clean up pale lace/apron and hair highlights without whitening outlines.
-                if (darkest >= 150 && brightest - darkest <= 70) {
-                    r = (r + 3).coerceAtMost(255)
-                    g = (g + 3).coerceAtMost(255)
-                    b = (b + 4).coerceAtMost(255)
+                } else if (low >= 145f && high - low <= 78f) {
+                    r = r * 1.035f + 2f
+                    g = g * 1.035f + 2f
+                    b = b * 1.025f + 1f
+                } else if (r > g + 10f && g > b + 3f && luma in 65f..205f) {
+                    r = r * 1.035f + 1f
+                    g *= 1.012f
+                    b *= 0.985f
+                } else {
+                    val contrast = if (luma < 130f) 0.975f else 1.025f
+                    r = (r - 128f) * contrast + 128f
+                    g = (g - 128f) * contrast + 128f
+                    b = (b - 128f) * contrast + 128f
                 }
             }
-            pixels[i] = Color.argb(Color.alpha(color), r, g, b)
+
+            pixels[i] = Color.argb(
+                Color.alpha(color),
+                r.toInt().coerceIn(0, 255),
+                g.toInt().coerceIn(0, 255),
+                b.toInt().coerceIn(0, 255)
+            )
         }
     }
 
