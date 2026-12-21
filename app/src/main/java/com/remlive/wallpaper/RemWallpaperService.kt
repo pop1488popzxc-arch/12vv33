@@ -423,7 +423,10 @@ class RemWallpaperService : WallpaperService() {
             } else {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = false)
             }
-            // Avoid the old detached eyelid overlay; a proper blink frame must be part of the face sprite.
+            // Blink briefly over the face during ordinary pauses; never while walking or transitioning.
+            if (now < blinkUntil && !walking && transitionKind == 0) {
+                RemSprite.drawBlink(c, rx - 24f, ry - 2f)
+            }
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
             }
