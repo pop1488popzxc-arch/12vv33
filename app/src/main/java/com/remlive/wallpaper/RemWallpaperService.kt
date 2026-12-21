@@ -144,14 +144,6 @@ class RemWallpaperService : WallpaperService() {
             c.drawRect(x.toFloat(), y.toFloat(), (x+w).toFloat(), (y+h).toFloat(), p)
         }
 
-        private fun drawBlink(c: Canvas, rx: Int, ry: Int) {
-            // Brief closed-eye pixels over the face; the blink is intentionally short.
-            val left = rx - 24
-            val top = ry - 2
-            rect(c, left + 20, top + 16, 3, 1, Color.rgb(38, 22, 52))
-            rect(c, left + 26, top + 16, 3, 1, Color.rgb(38, 22, 52))
-        }
-
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
@@ -381,9 +373,7 @@ class RemWallpaperService : WallpaperService() {
             } else {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = facingLeft)
             }
-            if (now < blinkUntil && !walking) {
-                drawBlink(c, rx, ry)
-            }
+            // Avoid the old detached eyelid overlay; a proper blink frame must be part of the face sprite.
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
             }
