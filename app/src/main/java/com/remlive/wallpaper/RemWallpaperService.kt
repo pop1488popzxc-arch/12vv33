@@ -60,7 +60,7 @@ class RemWallpaperService : WallpaperService() {
             6 -> 64f to 184f   // relaxed idle
             7 -> 16f to 156f   // sleepy idle near the bed
             8 -> 70f to 184f   // quiet idle
-            9 -> 42f to 132f   // sitting on the window sill
+            9 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             else -> 58f to 180f
         }
 
@@ -70,7 +70,7 @@ class RemWallpaperService : WallpaperService() {
             val eased = t * t * (3f - 2f * t)
             // Window route: go around the foot of the bed, then approach the sill.
             if (currentActivity == 9) {
-                val points = listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, moveToX to moveToY)
+                val points = listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
                 val scaled = eased * (points.size - 1)
                 val segment = scaled.toInt().coerceIn(0, points.size - 2)
                 val local = scaled - segment
