@@ -319,65 +319,83 @@ internal object RemSprite {
         }
     }
 
-    /** Small snack break: a compact bowl and biscuit sit in Rem's lap, aligned to the seated pose. */
+    /** Small snack break: the hand reaches into the bowl, lifts a bite, pauses, then returns. */
     fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, elapsedMs: Long) {
         drawPose(canvas, context, x, y, pose, false)
-        // Reuse the matching CC0 bowl artwork rather than layering crude rectangles.
         val propPaint = Paint().apply {
             isAntiAlias = false
             isFilterBitmap = false
             isDither = false
         }
         canvas.drawBitmap(
-            snackBowlBitmap(context),
-            null,
-            RectF(x + 16f, y + 39f, x + 32f, y + 51f),
-            propPaint
+            snackBowlBitmap(context), null,
+            RectF(x + 16f, y + 39f, x + 32f, y + 51f), propPaint
         )
-        // A few tiny crumbs remain inside the bowl while she reaches for a bite.
-        pixel(canvas, x + 21f, y + 43f, 3f, 1f, Color.rgb(224, 167, 104))
-        pixel(canvas, x + 26f, y + 42f, 2f, 1f, Color.rgb(196, 128, 83))
-        // Repeating little snack gesture: reach down, lift a bite, pause at the
-        // mouth, then return. The tiny hand cluster travels with the food so it
-        // reads as one held object rather than a loose floating crumb.
-        val cycle = ((elapsedMs.coerceAtLeast(0L) % 6_000L).toFloat() / 6_000f)
-        // Ease the reach in and out so the bite never snaps between positions.
-        val lift = when {
-            cycle < 0.34f -> {
-                val t = cycle / 0.34f
-                t * t * (3f - 2f * t)
-            }
-            cycle < 0.58f -> 1f
-            cycle < 0.90f -> {
-                val t = (cycle - 0.58f) / 0.32f
-                1f - t * t * (3f - 2f * t)
-            }
-            else -> 0f
-        }.coerceIn(0f, 1f)
-        val biteX = x + 27f - lift * 1.5f
-        val biteY = y + 40f - lift * 14f
-        if (cycle !in 0.58f..0.70f) {
-            // A short sleeve-to-hand connection keeps the biscuit visually attached
-            // to Rem's arm throughout the reach; the hand and food share one path.
-            if (lift > 0.08f) {
-                pixel(canvas, biteX - 4f, biteY + 2f, 4f, 3f, Color.rgb(45, 34, 65))
-                pixel(canvas, biteX - 3f, biteY + 2f, 3f, 2f, Color.rgb(177, 198, 226))
-                pixel(canvas, biteX - 1f, biteY + 3f, 2f, 2f, Color.rgb(244, 194, 181))
-            }
-            // CC0 32x32 cookie artwork, drawn with nearest-neighbour scaling so
-            // its pixels stay crisp beside Rem's original sprite atlas.
-            val cookiePaint = Paint().apply {
-                isAntiAlias = false
-                isFilterBitmap = false
-                isDither = false
-            }
-            canvas.drawBitmap(
-                snackCookieBitmap(context),
-                null,
-                RectF(biteX - 1f, biteY - 1f, biteX + 7f, biteY + 7f),
-                cookiePaint
-            )
+
+        val cookiePaint = Paint().apply {
+            isAntiAlias = false
+            isFilterBitmap = false
+            isDither = false
         }
+        val cycle = ((elapsedMs.coerceAtLeast(0L) % 7_200L).toFloat() / 7_200f)
+        // Reach to the bowl, lift to the mouth, pause for a bite, then lower the hand.
+        val reach = when {
+            cycle < 0.20f -> smoothSnack(cycle / 0.20f)
+            cycle < 0.42f -> 1f
+            cycle < 0.52f -> 1f
+            cycle < 0.82f -> 1f - smoothSnack((cycle - 0.52f) / 0.30f)
+            else -> 0f
+        }
+        val eating = cycle in 0.42f..0.52f
+        val handX = x + 27f - reach * 1.2f
+        val handY = y + 42f - reach * 17f
+
+        // The sleeve is drawn as a connected, stepped path from shoulder to elbow
+        // and wrist. It moves with the hand instead of appearing as a detached blob.
+        if (reach > 0.04f) {
+            val sleeve = Color.rgb(177, 198, 226)
+            val sleeveShade = Color.rgb(93, 119, 164)
+            val skin = Color.rgb(244, 194, 181)
+            val shoulderX = x + 28f
+            val shoulderY = y + 33f
+            val elbowX = x + 31f - reach * 2f
+            val elbowY = y + 37f - reach * 5f
+            for (step in 0..5) {
+                val t = step / 5f
+                val px = shoulderX + (elbowX - shoulderX) * t
+                val py = shoulderY + (elbowY - shoulderY) * t
+                pixel(canvas, px, py, 2f, 2f, if (step < 2) sleeveShade else sleeve)
+            }
+            for (step in 0..5) {
+                val t = step / 5f
+                val px = elbowX + (handX - elbowX) * t
+                val py = elbowY + (handY - elbowY) * t
+                pixel(canvas, px, py, 2f, 2f, sleeve)
+            }
+            // Small warm hand sits directly against the biscuit.
+            pixel(canvas, handX + 1f, handY + 1f, 3f, 3f, skin)
+            pixel(canvas, handX + 2f, handY, 2f, 2f, Color.rgb(255, 211, 192))
+        }
+
+        // Cookie is visible in the bowl at rest, held in front of her mouth while
+        // lifting, and briefly hidden during the bite. No free-floating crumb.
+        if (!eating) {
+            val cookieX = if (reach < 0.04f) x + 21f else handX + 1f
+            val cookieY = if (reach < 0.04f) y + 40f else handY - 1f
+            canvas.drawBitmap(
+                snackCookieBitmap(context), null,
+                RectF(cookieX, cookieY, cookieX + 7f, cookieY + 7f), cookiePaint
+            )
+        } else {
+            // Tiny two-frame chew cue, kept close to the mouth and within the face silhouette.
+            val chew = ((elapsedMs / 120L) % 2L).toInt()
+            pixel(canvas, x + 26f, y + 26f + chew, 1f, 1f, Color.rgb(244, 194, 181))
+        }
+    }
+
+    private fun smoothSnack(value: Float): Float {
+        val t = value.coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
     }
 
     /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
