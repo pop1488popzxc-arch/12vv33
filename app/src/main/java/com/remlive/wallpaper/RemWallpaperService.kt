@@ -31,6 +31,7 @@ class RemWallpaperService : WallpaperService() {
         private var moveToY = 195f
         private var moveStartedAt = 0L
         private var moveDuration = 1L
+        private var facingLeft = false
         private var renderStage = "starting"
         private val loop = object : Runnable {
             override fun run() {
@@ -348,6 +349,9 @@ class RemWallpaperService : WallpaperService() {
             val lookAhead = movementPosition(now + 120L)
             val movingLeft = lookAhead.first < pos.first
             val walkFrame = if (movingLeft) (4 - walkPhase) % 4 else walkPhase
+            if (walking && kotlin.math.abs(lookAhead.first - pos.first) > 0.2f) {
+                facingLeft = movingLeft
+            }
             val motionFrame = if (walking) -1 else when (activity) {
                 1 -> if ((now - activityStartedAt) in 11_000L until 18_000L) 7 else -1 // lift cup only while sipping
                 3 -> 6 // reading
@@ -365,11 +369,11 @@ class RemWallpaperService : WallpaperService() {
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose"
             if (walking) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame)
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, facingLeft)
             } else if (motionFrame >= 0) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame)
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, facingLeft)
             } else {
-                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = facingLeft)
             }
             if (activity == 1 && !walking) {
                 drawTeaSequence(c, now, rx, ry)
