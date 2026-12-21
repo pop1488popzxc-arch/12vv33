@@ -20,6 +20,7 @@ internal object RemSprite {
 
     @Volatile private var cachedBitmap: Bitmap? = null
     @Volatile private var cachedMotionBitmap: Bitmap? = null
+    @Volatile private var cachedSnackCookieBitmap: Bitmap? = null
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
         cachedBitmap ?: run {
@@ -224,6 +225,17 @@ internal object RemSprite {
         canvas.drawRect(x, y, x + w, y + h, paint)
     }
 
+    private fun snackCookieBitmap(context: Context): Bitmap = cachedSnackCookieBitmap ?: synchronized(this) {
+        cachedSnackCookieBitmap ?: run {
+            val encoded = context.resources.openRawResource(R.raw.snack_cookies)
+                .bufferedReader().use { it.readText() }
+            val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?: error("Unable to decode snack cookie sprite")
+            decoded.also { cachedSnackCookieBitmap = it }
+        }
+    }
+
     /** Phone break: the small accessories are composed in the character's own pixel grid. */
     fun drawPhoneListening(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, sway: Float, now: Long) {
         canvas.save()
@@ -336,9 +348,19 @@ internal object RemSprite {
                 pixel(canvas, biteX - 3f, biteY + 2f, 3f, 2f, Color.rgb(177, 198, 226))
                 pixel(canvas, biteX - 1f, biteY + 3f, 2f, 2f, Color.rgb(244, 194, 181))
             }
-            pixel(canvas, biteX - 1f, biteY + 1f, 4f, 3f, outline)
-            pixel(canvas, biteX, biteY, 3f, 2f, biscuit)
-            pixel(canvas, biteX + 1f, biteY, 1f, 1f, Color.rgb(255, 218, 154))
+            // CC0 32x32 cookie artwork, drawn with nearest-neighbour scaling so
+            // its pixels stay crisp beside Rem's original sprite atlas.
+            val cookiePaint = Paint().apply {
+                isAntiAlias = false
+                isFilterBitmap = false
+                isDither = false
+            }
+            canvas.drawBitmap(
+                snackCookieBitmap(context),
+                null,
+                RectF(biteX - 1f, biteY - 1f, biteX + 7f, biteY + 7f),
+                cookiePaint
+            )
         }
     }
 
