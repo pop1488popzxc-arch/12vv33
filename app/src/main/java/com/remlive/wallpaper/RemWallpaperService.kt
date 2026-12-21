@@ -359,12 +359,14 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = transitionKind != 1 && now - moveStartedAt < moveDuration
-            val teaSitStart = activityStartedAt + 5_000L
-            val sitting = transitionKind == 0 && !walking && (
-                (isSeatedActivity(activity) && now >= moveStartedAt + moveDuration &&
-                    now < moveStartedAt + moveDuration + transitionDuration) ||
-                (activity == 1 && now >= teaSitStart && now < teaSitStart + transitionDuration)
-            )
+            // Every seated activity, including tea, uses the same arrival -> sit
+            // transition. Tea must not trigger a second delayed sit after she is
+            // already seated; that briefly made her pop back to a standing pose.
+            val sitting = transitionKind == 0 && !walking &&
+                isSeatedActivity(activity) &&
+                now >= moveStartedAt + moveDuration &&
+                now < moveStartedAt + moveDuration + transitionDuration
+            val teaPoseReadyAt = moveStartedAt + moveDuration + transitionDuration + 5_000L
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
@@ -380,7 +382,7 @@ class RemWallpaperService : WallpaperService() {
                 facingLeft = movingLeft
             }
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (now >= teaSitStart + transitionDuration) 7 else -1 // only raise the cup after the sit-down transition
+                1 -> if (now >= teaPoseReadyAt) 7 else -1 // integrated hand-held tea pose after she is seated
                 3 -> 6 // reading
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -388,7 +390,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 2 // gaming chair
-                1 -> if (now >= teaSitStart + transitionDuration) 4 else 0 // remain standing until the tea-table sit-down completes
+                1 -> 4 // stay seated at the tea table between tea-pose moments
                 2 -> 0
                 3, 7 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
@@ -405,7 +407,7 @@ class RemWallpaperService : WallpaperService() {
             } else if (walking) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, false)
             } else if (sitting) {
-                val sitStart = if (activity == 1) teaSitStart else moveStartedAt + moveDuration
+                val sitStart = moveStartedAt + moveDuration
                 val destinationPose = seatedPose(activity)
                 val progress = ((now - sitStart).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
