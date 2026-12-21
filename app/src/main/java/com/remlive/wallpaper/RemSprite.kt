@@ -300,9 +300,9 @@ internal object RemSprite {
             isAntiAlias = false
             isDither = false
         }
-        // The left eye is covered by her bangs; only the visible eye is animated.
-        // Keep the lid inside the face pixels so it never crosses onto the hair.
-        canvas.drawRect(x + 27f, y + 19f, x + 30f, y + 20f, eyelid)
+        // Only the eye visible beneath the fringe is closed. The lid sits lower
+        // in the face than the old overlay, which crossed the blue hair pixels.
+        canvas.drawRect(x + 27f, y + 22f, x + 30f, y + 23f, eyelid)
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
