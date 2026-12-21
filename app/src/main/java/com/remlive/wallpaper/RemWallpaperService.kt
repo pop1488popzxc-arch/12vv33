@@ -41,6 +41,9 @@ class RemWallpaperService : WallpaperService() {
         private var previousActivity = -1
         private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
         private var pageTurnUntil = 0L
+        // Natural, irregular blink timing; the eyelid is visible for only a few frames.
+        private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_800L, 5_800L)
+        private var blinkUntil = 0L
         private var renderStage = "starting"
         private val loop = object : Runnable {
             override fun run() {
@@ -495,6 +498,14 @@ class RemWallpaperService : WallpaperService() {
             if (activity == 0 && !walking) drawDeskForeground(c)
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
+            }
+            // Blink only in settled poses, never during walking or sit/stand blends.
+            if (!walking && transitionKind == 0 && !sitting) {
+                if (now >= nextBlinkAt && now >= blinkUntil) {
+                    blinkUntil = now + 120L
+                    nextBlinkAt = blinkUntil + Random.nextLong(2_800L, 6_200L)
+                }
+                if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f)
             }
             // No detached cigarette overlay: restore it only with a complete hand-held pose.
             renderStage = "touch effects / finish"
