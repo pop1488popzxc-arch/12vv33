@@ -253,6 +253,9 @@ class RemWallpaperService : WallpaperService() {
             }
             if (target < 0 || target == currentActivity || pendingActivity >= 0) return
             val now = System.currentTimeMillis()
+            // Do not queue a destination halfway through a walk or sit/stand blend.
+            // This keeps touch requests deterministic and prevents a stale pending trip.
+            if (transitionKind != 0 || now - moveStartedAt < moveDuration) return
             pendingActivity = target
             nextActivityChangeAt = Long.MAX_VALUE
             if (transitionKind == 0 && ! (now - moveStartedAt < moveDuration)) {
