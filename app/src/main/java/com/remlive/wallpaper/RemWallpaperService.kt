@@ -271,16 +271,16 @@ class RemWallpaperService : WallpaperService() {
                 moveDuration = Random.nextLong(2_400L, 3_600L)
                 // Small gestures are brief; longer activities get relaxed, irregular pauses.
                 val duration = when (currentActivity) {
-                    0 -> Random.nextLong(48_000L, 78_000L)
+                    0 -> Random.nextLong(55_000L, 90_000L)
                     2 -> Random.nextLong(5_500L, 9_000L)
                     5 -> Random.nextLong(8_000L, 13_000L)
                     7 -> Random.nextLong(20_000L, 32_000L)
-                    6 -> Random.nextLong(7_000L, 13_000L)
-                    8 -> Random.nextLong(9_000L, 16_000L)
+                    6 -> Random.nextLong(3_500L, 6_500L)
+                    8 -> Random.nextLong(3_500L, 6_500L)
                     4 -> Random.nextLong(24_000L, 38_000L)
                     9 -> Random.nextLong(14_000L, 24_000L)
-                    1 -> Random.nextLong(16_000L, 28_000L)
-                    3 -> Random.nextLong(42_000L, 65_000L)
+                    1 -> Random.nextLong(24_000L, 38_000L)
+                    3 -> Random.nextLong(55_000L, 82_000L)
                     else -> Random.nextLong(18_000L, 34_000L)
                 }
                 nextActivityChangeAt = now + moveDuration + duration
@@ -292,9 +292,11 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
-            // Keep the torso and head facing consistently; only a tiny vertical
-            // bounce suggests footfalls until dedicated leg-only frames are added.
-                        val bob = if (activity == 4 || !walking) 0 else if (stepPhase) -1 else 1
+            // The atlas has only one walk frame. Never mirror the whole character:
+            // that made the head and torso flip. Use a restrained vertical footfall
+            // bounce until dedicated leg-only frames are authored.
+            val stepPhase = ((now / 230L) % 2L) == 0L
+            val bob = if (activity == 4 || !walking) 0 else if (stepPhase) -1 else 0
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Every activity uses its own complete sprite: no detached limb overlays,
