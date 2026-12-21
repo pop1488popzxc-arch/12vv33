@@ -105,19 +105,25 @@ class RemWallpaperService : WallpaperService() {
             // both feet to the floor, then walk across the room to the next seat.
             movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4) {
                 listOf(
+                    // First move across the mattress to its edge.
                     oldPos.first to oldPos.second,
-                    (oldPos.first + 3f) to 180f,
-                    (oldPos.first + 9f) to 202f,
-                    (oldPos.first + 18f) to 220f,
-                    54f to 220f,
-                    78f to 220f,
+                    36f to oldPos.second,
+                    45f to oldPos.second,
+                    // Then lower to the floor at the edge instead of walking
+                    // diagonally through the air.
+                    47f to 178f,
+                    49f to 198f,
+                    52f to 220f,
+                    // Only now cross the floor to the next piece of furniture.
+                    72f to 220f,
+                    target.first to 220f,
                     target.first to target.second
                 )
             } else {
                 emptyList()
             }
             moveStartedAt = now
-            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(3_600L, 4_400L) else Random.nextLong(2_400L, 3_600L)
+            moveDuration = if (movementWaypoints.isNotEmpty()) Random.nextLong(4_800L, 5_600L) else Random.nextLong(2_400L, 3_600L)
             activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
