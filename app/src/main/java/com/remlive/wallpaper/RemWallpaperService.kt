@@ -48,18 +48,20 @@ class RemWallpaperService : WallpaperService() {
             nextActivityChangeAt = moveStartedAt + Random.nextLong(18_000L, 52_000L)
         }
 
+        // Coordinates are the top-left of a 48x64 character frame.
+        // Every pose is aligned to the actual room artwork; furniture is never animated.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            // Positions are anchored to furniture in the portrait room artwork.
-            0 -> 112f to 137f  // seated directly on the fixed gaming chair
-            1 -> 67f to 190f   // standing beside the low tea table
-            2 -> 74f to 190f   // moving through the open floor
-            3 -> 32f to 174f   // beside the bed with a book
-            4 -> 20f to 184f   // resting on the bed
-            5 -> 70f to 190f   // stretching in the open floor
-            6 -> 58f to 190f   // curled up near the table
-            7 -> 20f to 184f   // sleepy pause on the bed
-            9 -> 30f to 104f   // sitting on the window sill
-            else -> 52f to 171f
+            0 -> 96f to 166f   // seated sprite aligned to the chair already in the background
+            1 -> 48f to 188f   // tea pose on the open floor by the low table
+            2 -> 72f to 188f   // walking path across the floor
+            3 -> 12f to 156f   // reading beside the bed
+            4 -> 8f to 166f    // horizontal sleeping sprite on the bed
+            5 -> 52f to 184f   // full-body stretch pose
+            6 -> 64f to 184f   // relaxed idle pose
+            7 -> 16f to 156f   // sleepy idle near the bed
+            8 -> 70f to 184f   // quiet idle
+            9 -> 20f to 88f    // seated on the window sill
+            else -> 58f to 180f
         }
 
         private fun movementPosition(now: Long): Pair<Float, Float> {
@@ -229,49 +231,23 @@ class RemWallpaperService : WallpaperService() {
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
-            if (activity == 4) {
-                // Sleeping pose: hair and face peek out above the blanket.
-                rect(c,14,204,32,18,Color.rgb(104,151,181))
-                rect(c,17,199,15,10,Color.rgb(110,194,220))
-                rect(c,19,201,3,2,Color.rgb(32,61,91))
-                rect(c,28,201,3,2,Color.rgb(32,61,91))
-                rect(c,19,208,23,12,Color.rgb(73,119,154))
-                rect(c,23,205,5,2,Color.rgb(255,221,170))
-            } else {
-                // Draw exactly one authored sprite. The old block-rectangle prototype
-                // is intentionally removed so it cannot ghost through the sprite sheet.
-                // The gaming chair is part of the room background and never moves.
-                // Only Rem's seated pose is animated over its fixed seat.
-                val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
-                val spriteY = ry - 2f + if (activity == 0) 0f else bob.toFloat()
-                RemSprite.draw(c, rx - 24f, spriteY, pose)
-                if (activity == 1 || activity == 9) {
-                    // Mug stays attached to the hand, not floating beside her.
-                    rect(c,rx+17,ry+19+bob,6,5,Color.rgb(220,226,222))
-                    rect(c,rx+18,ry+20+bob,4,2,Color.rgb(153,93,72))
-                    rect(c,rx+23,ry+20+bob,2,3,Color.rgb(220,226,222))
-                }
-                if (activity == 3) {
-                    rect(c,rx+15,ry+18+bob,10,7,Color.rgb(184,123,83))
-                    rect(c,rx+19,ry+19+bob,1,5,Color.rgb(239,221,184))
-                }
-                if (activity == 5) {
-                    val lift = (sin(now / 260.0) * 2.0).toInt()
-                    rect(c,rx-2,ry+1+lift,4,9,Color.rgb(255,218,197))
-                    rect(c,rx+26,ry+1-lift,4,9,Color.rgb(255,218,197))
-                }
-                if (activity == 7) {
-                    rect(c,rx+10,ry+11+bob,3,3,Color.rgb(115,55,81))
-                }
-                if (activity == 9) {
-                    // Tiny cigarette and a slow drifting smoke wisp at the window.
-                    rect(c,rx+29,ry+31,7,1,Color.rgb(235,226,210))
-                    rect(c,rx+35,ry+31,2,1,Color.rgb(255,132,105))
-                    val puff = ((now / 420L) % 4L).toInt()
-                    rect(c,rx+36+puff,ry+25-puff*2,2,1,Color.argb(210-puff*38,205,205,220))
-                    rect(c,rx+39+puff,ry+20-puff*2,1,1,Color.argb(150-puff*30,185,190,210))
-                }
+            val pos = movementPosition(now)
+            val walking = now - moveStartedAt < moveDuration
+            val rx = pos.first.toInt()
+            val ry = pos.second.toInt()
+            // Use complete authored poses. No detached limbs or hand-made replacement chair.
+            val frame = when (activity) {
+                0 -> 2 // seated gaming, legs bent and controller held by both hands
+                1 -> 3 // tea cup held against the body
+                2 -> if (walking) 1 else 7
+                3 -> 0 // relaxed standing/read interaction; book is part of the pose
+                4 -> 5 // horizontal sleeping pose
+                5 -> 6 // both arms connected to shoulders in one full-body stretch
+                6, 7, 8 -> 7
+                9 -> 4 // perched window pose
+                else -> 0
             }
+            RemSprite.draw(c, rx.toFloat(), ry.toFloat(), frame)
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
                 val x = touchX.toInt().coerceIn(3,157)
