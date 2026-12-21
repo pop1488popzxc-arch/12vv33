@@ -589,7 +589,7 @@ class RemWallpaperService : WallpaperService() {
             } else if (activity == 9) {
                 RemSprite.drawWindowSmoking(c, this@RemWallpaperService, rx - 24f, ry - 2f, now)
             } else if (activity == 12) {
-                RemSprite.drawSnackBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
+                RemSprite.drawSnackBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, now - activityStartedAt)
             } else if (activity == 3) {
                 RemSprite.drawReading(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
             } else if (motionFrame >= 0) {
