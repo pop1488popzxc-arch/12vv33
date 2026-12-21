@@ -89,44 +89,59 @@ internal object RemSprite {
         }
     }
 
-    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
+    private fun drawPose(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int,
+                         facingLeft: Boolean, alpha: Int = 255, scaleY: Float = 1f) {
         val frame = pose.coerceIn(0, 7)
         val column = frame % COLUMNS
         val row = frame / COLUMNS
-        val src = Rect(
-            column * FRAME_W,
-            row * FRAME_H,
-            (column + 1) * FRAME_W,
-            (row + 1) * FRAME_H
-        )
+        val src = Rect(column * FRAME_W, row * FRAME_H,
+            (column + 1) * FRAME_W, (row + 1) * FRAME_H)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
         val paint = Paint().apply {
             isFilterBitmap = false
             isAntiAlias = false
             isDither = false
+            this.alpha = alpha.coerceIn(0, 255)
         }
         val image = bitmap(context)
-        if (frame == 1 && alternateWalkStep) {
-            // Keep the head, hair, torso and arms facing the same way. Only redraw
-            // the lower leg area mirrored to create an alternating footfall.
-            canvas.save()
-            canvas.clipRect(dst.left, dst.top, dst.right, dst.top + 40f)
-            canvas.drawBitmap(image, src, dst, paint)
-            canvas.restore()
-
-            canvas.save()
-            canvas.clipRect(dst.left, dst.top + 40f, dst.right, dst.bottom)
-            canvas.translate(dst.left + dst.right, 0f)
-            canvas.scale(-1f, 1f)
-            canvas.drawBitmap(image, src, dst, paint)
-            canvas.restore()
-        } else if (facingLeft) {
-            canvas.save()
-            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
-            canvas.drawBitmap(image, src, dst, paint)
-            canvas.restore()
-        } else {
-            canvas.drawBitmap(image, src, dst, paint)
+        canvas.save()
+        if (scaleY != 1f) {
+            canvas.translate(0f, y + FRAME_H)
+            canvas.scale(1f, scaleY)
+            canvas.translate(0f, -(y + FRAME_H))
         }
+        if (facingLeft) {
+            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
+        }
+        canvas.drawBitmap(image, src, dst, paint)
+        canvas.restore()
+    }
+
+    /**
+     * A short physical-feeling transition built around the feet: the standing
+     * silhouette lowers/squashes before the seated silhouette resolves. Standing
+     * reverses the action, lifting the torso before any walking begins.
+     */
+    fun drawTransition(canvas: Canvas, context: Context, x: Float, y: Float,
+                       fromPose: Int, toPose: Int, progress: Float,
+                       sittingDown: Boolean, facingLeft: Boolean = false) {
+        val t = progress.coerceIn(0f, 1f)
+        val eased = t * t * (3f - 2f * t)
+        if (sittingDown) {
+            val squash = 1f - 0.13f * eased
+            val standAlpha = (255f * (1f - (eased / 0.78f).coerceIn(0f, 1f))).toInt()
+            drawPose(canvas, context, x, y, fromPose, facingLeft, standAlpha, squash)
+            val seatAlpha = (255f * ((eased - 0.38f) / 0.62f).coerceIn(0f, 1f)).toInt()
+            if (seatAlpha > 0) drawPose(canvas, context, x, y + 2f * eased, toPose, facingLeft, seatAlpha)
+        } else {
+            val seatAlpha = (255f * (1f - eased)).toInt()
+            if (seatAlpha > 0) drawPose(canvas, context, x, y, fromPose, facingLeft, seatAlpha)
+            val standAlpha = (255f * eased).toInt()
+            if (standAlpha > 0) drawPose(canvas, context, x, y - 3f * eased, toPose, facingLeft, standAlpha)
+        }
+    }
+
+    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
+        drawPose(canvas, context, x, y, pose, facingLeft)
     }
 }
