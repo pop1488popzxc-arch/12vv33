@@ -296,21 +296,37 @@ internal object RemSprite {
     }
 
     /** Small snack break: a compact bowl and biscuit sit in Rem's lap, aligned to the seated pose. */
-    fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int) {
+    fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, elapsedMs: Long) {
         drawPose(canvas, context, x, y, pose, false)
         val outline = Color.rgb(45, 34, 65)
         val bowl = Color.rgb(113, 81, 145)
         val rim = Color.rgb(190, 145, 193)
         val biscuit = Color.rgb(224, 167, 104)
-        // Make the snack readable at the wallpaper's small on-screen scale:
-        // a clearly outlined bowl, bright rim and several visible pieces of food.
+        // A clearly readable bowl stays grounded in her lap.
         pixel(canvas, x + 15f, y + 43f, 18f, 1f, outline)
         pixel(canvas, x + 16f, y + 44f, 16f, 4f, bowl)
         pixel(canvas, x + 17f, y + 44f, 14f, 1f, rim)
         pixel(canvas, x + 19f, y + 42f, 8f, 2f, biscuit)
         pixel(canvas, x + 20f, y + 42f, 2f, 1f, Color.rgb(255, 218, 154))
         pixel(canvas, x + 24f, y + 41f, 4f, 2f, Color.rgb(196, 128, 83))
-        pixel(canvas, x + 29f, y + 42f, 2f, 2f, Color.rgb(244, 194, 181))
+        // Repeating little snack gesture: reach down, lift a bite, pause at the
+        // mouth, then return. The tiny hand cluster travels with the food so it
+        // reads as one held object rather than a loose floating crumb.
+        val cycle = ((elapsedMs.coerceAtLeast(0L) % 5_200L).toFloat() / 5_200f)
+        val lift = when {
+            cycle < 0.30f -> cycle / 0.30f
+            cycle < 0.56f -> 1f
+            cycle < 0.82f -> 1f - (cycle - 0.56f) / 0.26f
+            else -> 0f
+        }.coerceIn(0f, 1f)
+        val biteX = x + 27f - lift * 2f
+        val biteY = y + 40f - lift * 13f
+        if (cycle !in 0.56f..0.68f) {
+            pixel(canvas, biteX - 1f, biteY + 1f, 4f, 3f, outline)
+            pixel(canvas, biteX, biteY, 3f, 2f, biscuit)
+            pixel(canvas, biteX + 1f, biteY, 1f, 1f, Color.rgb(255, 218, 154))
+            pixel(canvas, biteX - 1f, biteY + 3f, 3f, 2f, Color.rgb(244, 194, 181))
+        }
     }
 
     /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
