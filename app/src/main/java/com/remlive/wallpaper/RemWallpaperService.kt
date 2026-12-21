@@ -266,6 +266,23 @@ class RemWallpaperService : WallpaperService() {
             rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
         }
 
+        // Subtle pixel-level light from the monitor and television keeps the
+        // room alive without changing the original background artwork.
+        private fun drawRoomAmbience(c: Canvas, now: Long) {
+            val monitorY = 111 + ((now / 150L) % 23L).toInt()
+            rect(c, 104, monitorY, 34, 1, Color.argb(42, 105, 224, 255))
+            if ((now / 1_300L) % 4L == 0L) {
+                rect(c, 108, 113, 2, 1, Color.argb(90, 153, 235, 255))
+                rect(c, 132, 130, 3, 1, Color.argb(72, 95, 209, 255))
+            }
+            val tvY = 243 + ((now / 210L) % 22L).toInt()
+            rect(c, 109, tvY, 30, 1, Color.argb(34, 145, 128, 255))
+            if ((now / 900L) % 5L == 0L) {
+                rect(c, 113, 247, 1, 1, Color.argb(95, 255, 170, 198))
+                rect(c, 134, 260, 2, 1, Color.argb(78, 123, 225, 255))
+            }
+        }
+
         private fun drawRoom() {
             if (!surfaceHolder.surface.isValid) return
             var c: Canvas? = null
@@ -389,6 +406,7 @@ class RemWallpaperService : WallpaperService() {
             // Draw one coherent room image; do not paint the old primitive backdrop over it.
             renderStage = "room background decode/draw"
             RemBackground.draw(c, this@RemWallpaperService)
+            drawRoomAmbience(c, now)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = transitionKind != 1 && now - moveStartedAt < moveDuration
