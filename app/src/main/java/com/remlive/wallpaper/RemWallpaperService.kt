@@ -134,7 +134,7 @@ class RemWallpaperService : WallpaperService() {
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             0 -> 108f to 151f  // gaming at the desk, aligned to the chair
-            1 -> 48f to 188f   // tea beside the low table
+            1 -> 70f to 216f   // seated directly at the foreground tea table
             2 -> 72f to 188f   // walking path across the floor
             3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
             4 -> 24f to 160f   // horizontal sleep pose on the bed
@@ -178,7 +178,7 @@ class RemWallpaperService : WallpaperService() {
             // Stretching, curling up and yawning appear as occasional little surprises.
             val pool = listOf(
                 0, 0, 0, 0, 0,
-                1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9
+                1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 5, 5, 6, 6, 7, 8, 8, 9, 9
             ).filter { it != previous }
             return pool.random()
         }
