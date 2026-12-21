@@ -219,32 +219,14 @@ internal object RemSprite {
         }
     }
 
-    /** Phone + over-ear headphones are drawn in the same character pass, anchored to her hands/head. */
+    /** Phone activity currently uses the clean original seated pose.
+     * Do not paint improvised phone/headphone rectangles over the sprite:
+     * they looked detached and lower quality than the original pixel art.
+     */
     fun drawPhoneListening(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, sway: Float, now: Long) {
         canvas.save()
         canvas.translate(0f, sway)
         drawPose(canvas, context, x, y, pose, false)
-        val px = x.toInt()
-        val py = y.toInt()
-        val gear = Paint().apply { isAntiAlias = false }
-        // Headband follows the top contour of the blue hair; ear cups sit at both sides.
-        gear.color = Color.rgb(38, 48, 86)
-        canvas.drawRect((px + 17).toFloat(), (py + 5).toFloat(), (px + 31).toFloat(), (py + 7).toFloat(), gear)
-        canvas.drawRect((px + 15).toFloat(), (py + 8).toFloat(), (px + 18).toFloat(), (py + 15).toFloat(), gear)
-        canvas.drawRect((px + 30).toFloat(), (py + 8).toFloat(), (px + 33).toFloat(), (py + 15).toFloat(), gear)
-        gear.color = Color.rgb(105, 154, 224)
-        canvas.drawRect((px + 16).toFloat(), (py + 10).toFloat(), (px + 18).toFloat(), (py + 14).toFloat(), gear)
-        canvas.drawRect((px + 30).toFloat(), (py + 10).toFloat(), (px + 32).toFloat(), (py + 14).toFloat(), gear)
-        // Small phone rests between her hands at lap height; screen pulses softly with the beat.
-        val phoneX = px + 25
-        val phoneY = py + 37
-        gear.color = Color.rgb(32, 35, 54)
-        canvas.drawRect(phoneX.toFloat(), phoneY.toFloat(), (phoneX + 9).toFloat(), (phoneY + 17).toFloat(), gear)
-        gear.color = Color.rgb(107, 195, 220)
-        canvas.drawRect((phoneX + 2).toFloat(), (phoneY + 2).toFloat(), (phoneX + 7).toFloat(), (phoneY + 14).toFloat(), gear)
-        gear.color = Color.rgb(226, 190, 246)
-        val pulse = ((now / 420L) % 2L).toInt()
-        canvas.drawRect((phoneX + 3).toFloat(), (phoneY + 5 + pulse).toFloat(), (phoneX + 6).toFloat(), (phoneY + 7 + pulse).toFloat(), gear)
         canvas.restore()
     }
 
