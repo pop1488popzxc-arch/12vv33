@@ -48,7 +48,7 @@ class RemWallpaperService : WallpaperService() {
             nextActivityChangeAt = moveStartedAt + Random.nextLong(12_000L, 24_000L)
         }
 
-        // Coordinates are the top-left anchor of the 48x64 authored sprite cell.
+        // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
             0 -> 108f to 151f  // gaming at the desk, aligned to the chair
@@ -72,14 +72,16 @@ class RemWallpaperService : WallpaperService() {
             // bed on the floor, then settles into one exact seated anchor.
             val points = when (currentActivity) {
                 9 -> listOf(moveFromX to moveFromY, 88f to 184f, 76f to 160f, 54f to 132f, 38f to 112f, moveToX to moveToY)
-                3, 7 -> listOf(moveFromX to moveFromY, 88f to 188f, 66f to 184f, 44f to 174f, moveToX to moveToY)
+                3, 7 -> listOf(moveFromX to moveFromY, 88f to 220f, 72f to 220f, 48f to 208f, 30f to 188f, moveToX to moveToY)
                 else -> emptyList()
             }
             if (points.isNotEmpty()) {
                 val scaled = eased * (points.size - 1)
                 val segment = scaled.toInt().coerceIn(0, points.size - 2)
                 val local = scaled - segment
-                val q = local * local * (3f - 2f * local)
+                // Keep a constant pace through each waypoint; easing every segment made Rem
+                // visibly brake and restart several times on one short walk.
+                val q = local
                 val a = points[segment]
                 val b = points[segment + 1]
                 return (a.first + (b.first - a.first) * q) to (a.second + (b.second - a.second) * q)
