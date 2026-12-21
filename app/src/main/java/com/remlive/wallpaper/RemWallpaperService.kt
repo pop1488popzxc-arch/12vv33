@@ -48,19 +48,19 @@ class RemWallpaperService : WallpaperService() {
             nextActivityChangeAt = moveStartedAt + Random.nextLong(18_000L, 52_000L)
         }
 
-        // Coordinates are the top-left of a 48x64 character frame.
-        // Every pose is aligned to the actual room artwork; furniture is never animated.
+        // Coordinates are the top-left anchor of the 48x64 authored sprite cell.
+        // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 108f to 166f  // align Rem's seated pose with the chair already painted in the room
-            1 -> 48f to 188f   // tea pose beside the low table
+            0 -> 108f to 151f  // gaming at the desk, aligned to the chair
+            1 -> 48f to 188f   // tea beside the low table
             2 -> 72f to 188f   // walking path across the floor
-            3 -> 12f to 156f   // reading beside the bed
-            4 -> 8f to 180f    // horizontal sleeping pose on the bed
-            5 -> 52f to 184f   // full-body stretch pose
-            6 -> 64f to 184f   // relaxed idle pose
+            3 -> 20f to 156f   // reading beside the bed
+            4 -> 24f to 181f   // horizontal sleep pose on the bed
+            5 -> 52f to 184f   // full-body stretch
+            6 -> 64f to 184f   // relaxed idle
             7 -> 16f to 156f   // sleepy idle near the bed
             8 -> 70f to 184f   // quiet idle
-            9 -> 42f to 132f   // seated on the window sill, feet above the sill
+            9 -> 42f to 132f   // sitting on the window sill
             else -> 58f to 180f
         }
 
@@ -230,22 +230,19 @@ class RemWallpaperService : WallpaperService() {
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
-            // Use complete authored poses. No detached limbs or hand-made replacement chair.
-            if (activity == 4) {
-                // Reuse the complete Rem sprite rotated onto the bed, never a blocky placeholder.
-                c.save()
-                c.rotate(270f, 27f, 193f)
-                RemSprite.draw(c, 11f, 173f, 0)
-                c.restore()
-            } else {
-                val pose = when (activity) {
-                    0 -> 1
-                    1, 9 -> 2
-                    else -> 0
-                }
-                RemSprite.draw(c, rx - 16f, ry - 2f + bob, pose)
-                // Arms stay attached to the authored sprite; no detached hand overlays.
+            // Every activity uses its own complete sprite: no detached limb overlays,
+            // improvised chair sprite, or rotation of the standing pose for sleep.
+            val pose = when (activity) {
+                0 -> 2 // gaming, seated with controller
+                1 -> 3 // tea
+                2 -> if (walking) 1 else 0 // walk / stand
+                3 -> 4 // reading, seated
+                4 -> 5 // horizontal sleep on pillow
+                5 -> 6 // attached-arm stretch
+                9 -> 7 // sitting on the window sill
+                else -> 0 // idle
             }
+            RemSprite.draw(c, rx - 16f, ry - 2f + bob, pose)
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
                 val x = touchX.toInt().coerceIn(3,157)
@@ -254,23 +251,6 @@ class RemWallpaperService : WallpaperService() {
                 rect(c,x,y-2,1,5,Color.rgb(255,225,151))
                 rect(c,x-1,y-1,3,3,Color.rgb(255,245,210))
             }
-            // Caption plaque
-            rect(c,39,286,82,17,Color.rgb(35,42,59))
-            val caption = when(activity) {
-                0 -> "REM IS GAMING"
-                1 -> "TEA TIME"
-                2 -> "TIDYING UP"
-                3 -> "READING"
-                4 -> "SWEET DREAMS"
-                5 -> "A LITTLE STRETCH"
-                6 -> "COZY MOMENT"
-                7 -> "YAWN... SO SLEEPY"
-                else -> "WINDOW WATCHING"
-            }
-            p.color = Color.rgb(226,231,236)
-            p.textSize = 6f
-            p.textAlign = Paint.Align.CENTER
-            c.drawText(caption,80f,297f,p)
             c.restore()
         }
 
