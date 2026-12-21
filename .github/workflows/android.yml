@@ -10,6 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Keep the debug signing identity stable across CI runs so users can
+      # install new APKs over the previous version without uninstalling.
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: remlive-android-debug-keystore-v1
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
