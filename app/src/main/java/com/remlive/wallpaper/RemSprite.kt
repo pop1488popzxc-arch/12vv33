@@ -55,7 +55,7 @@ internal object RemSprite {
         }
     }
 
-    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0) {
+    fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false) {
         val frame = pose.coerceIn(0, 7)
         val column = frame % COLUMNS
         val row = frame / COLUMNS
@@ -71,6 +71,23 @@ internal object RemSprite {
             isAntiAlias = false
             isDither = false
         }
-        canvas.drawBitmap(bitmap(context), src, dst, paint)
+        val image = bitmap(context)
+        if (frame == 1 && alternateWalkStep) {
+            // Keep the head, hair, torso and arms facing the same way. Only redraw
+            // the lower leg area mirrored to create an alternating footfall.
+            canvas.save()
+            canvas.clipRect(dst.left, dst.top, dst.right, dst.top + 40f)
+            canvas.drawBitmap(image, src, dst, paint)
+            canvas.restore()
+
+            canvas.save()
+            canvas.clipRect(dst.left, dst.top + 40f, dst.right, dst.bottom)
+            canvas.translate(dst.left + dst.right, 0f)
+            canvas.scale(-1f, 1f)
+            canvas.drawBitmap(image, src, dst, paint)
+            canvas.restore()
+        } else {
+            canvas.drawBitmap(image, src, dst, paint)
+        }
     }
 }
