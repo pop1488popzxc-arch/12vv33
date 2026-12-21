@@ -227,27 +227,23 @@ class RemWallpaperService : WallpaperService() {
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
             val walking = now - moveStartedAt < moveDuration
-            val step = if (walking) (sin(now / 105.0) * 2.0).toInt() else 0
             val bob = if (activity == 4) 0 else (sin(now/280.0)*1.2).toInt()
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
-            val pos = movementPosition(now)
-            val walking = now - moveStartedAt < moveDuration
-            val rx = pos.first.toInt()
-            val ry = pos.second.toInt()
             // Use complete authored poses. No detached limbs or hand-made replacement chair.
-            val frame = when (activity) {
-                0 -> 2 // seated gaming, legs bent and controller held by both hands
-                1 -> 3 // tea cup held against the body
-                2 -> if (walking) 1 else 7
-                3 -> 0 // relaxed standing/read interaction; book is part of the pose
-                4 -> 5 // horizontal sleeping pose
-                5 -> 6 // both arms connected to shoulders in one full-body stretch
-                6, 7, 8 -> 7
-                9 -> 4 // perched window pose
-                else -> 0
+            if (activity == 4) {
+                // Temporary legacy sleep placeholder; replace with the dedicated horizontal pose.
+                rect(c,14,204,32,18,Color.rgb(104,151,181))
+                rect(c,17,199,15,10,Color.rgb(110,194,220))
+                rect(c,19,201,3,2,Color.rgb(32,61,91))
+                rect(c,28,201,3,2,Color.rgb(32,61,91))
+                rect(c,19,208,23,12,Color.rgb(73,119,154))
+                rect(c,23,205,5,2,Color.rgb(255,221,170))
+            } else {
+                val pose = if (activity == 0) 1 else if (activity == 1 || activity == 9) 2 else 0
+                RemSprite.draw(c, rx - 16f, ry - 2f + bob, pose)
+                // No detached limb overlays: the old stretch add-ons caused floating hands.
             }
-            RemSprite.draw(c, rx.toFloat(), ry.toFloat(), frame)
             // Touch sparkle / greeting
             if (now-touchAt < 1400L) {
                 val x = touchX.toInt().coerceIn(3,157)
