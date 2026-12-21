@@ -138,12 +138,31 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun drawRoom() {
+            if (!surfaceHolder.surface.isValid) return
             var c: Canvas? = null
             try {
-                c = surfaceHolder.lockCanvas()
-                if (c != null) render(c)
+                c = surfaceHolder.lockCanvas() ?: return
+                try {
+                    render(c)
+                } catch (e: RuntimeException) {
+                    android.util.Log.e("RemWallpaper", "Frame rendering failed", e)
+                    // Keep the wallpaper service alive if an asset or drawing operation fails.
+                    c.drawColor(Color.rgb(13, 9, 29))
+                    p.color = Color.rgb(91, 29, 79)
+                    c.drawRect(0f, 0f, c.width.toFloat(), 3f, p)
+                    p.color = Color.rgb(42, 15, 54)
+                    c.drawRect(0f, 3f, c.width.toFloat(), c.height.toFloat() * 0.55f, p)
+                }
+            } catch (e: RuntimeException) {
+                android.util.Log.e("RemWallpaper", "Unable to lock wallpaper surface", e)
             } finally {
-                if (c != null) surfaceHolder.unlockCanvasAndPost(c)
+                if (c != null) {
+                    try {
+                        surfaceHolder.unlockCanvasAndPost(c)
+                    } catch (e: RuntimeException) {
+                        android.util.Log.w("RemWallpaper", "Unable to post wallpaper frame", e)
+                    }
+                }
             }
         }
 
