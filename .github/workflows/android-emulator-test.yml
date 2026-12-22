@@ -43,12 +43,7 @@ jobs:
             set -eu
             trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb shell screencap -p /sdcard/emulator-final.png >/dev/null 2>&1 && adb pull /sdcard/emulator-final.png emulator-final.png >/dev/null 2>&1 || true' EXIT
             timeout 1200s adb wait-for-device
-            python3 -c 'import subprocess,time,sys; deadline=time.time()+1200; ready=False
-            while time.time()<deadline:
-                p=subprocess.run(["adb","shell","getprop","sys.boot_completed"],capture_output=True,text=True)
-                if p.returncode==0 and p.stdout.strip()=="1": ready=True; break
-                time.sleep(5)
-            sys.exit(0 if ready else 1)'
+            timeout 1200s adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 5; done'
             adb uninstall com.remlive.wallpaper || true
             timeout 180s adb install app/build/outputs/apk/debug/app-debug.apk
             timeout 90s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
