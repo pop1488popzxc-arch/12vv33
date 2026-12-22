@@ -9,6 +9,7 @@ import android.graphics.Rect
 
 internal object RemBackground {
     private var cachedBitmap: Bitmap? = null
+    private val bitmapPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
 
     private fun bitmap(context: Context): Bitmap {
         return cachedBitmap ?: synchronized(this) {
@@ -24,13 +25,9 @@ internal object RemBackground {
 
     fun draw(canvas: Canvas, context: Context) {
         val image = bitmap(context)
-        val paint = Paint().apply {
-            isFilterBitmap = false
-            isAntiAlias = false
-            isDither = false
-        }
-        // The supplied artwork is already composed for the portrait wallpaper ratio.
-        canvas.drawBitmap(image, null, Rect(0, 0, 160, 320), paint)
+        // Reuse a nearest-neighbour paint; the wallpaper redraws this background
+        // continuously for rain and character animation.
+        canvas.drawBitmap(image, null, Rect(0, 0, 160, 320), bitmapPaint)
     }
     /**
      * Repaint the original chair's front seat edge over Rem after a seated pose.
@@ -39,14 +36,9 @@ internal object RemBackground {
      */
     fun drawDeskChairSeatFront(canvas: Canvas, context: Context) {
         val image = bitmap(context)
-        val paint = Paint().apply {
-            isFilterBitmap = false
-            isAntiAlias = false
-            isDither = false
-        }
         // Source artwork is 192x320; draw() maps it to a 160x320 room canvas.
         // This narrow strip is the front lip of the desk chair seat.
-        canvas.drawBitmap(image, Rect(103, 194, 145, 201), Rect(85, 194, 121, 201), paint)
+        canvas.drawBitmap(image, Rect(103, 194, 145, 201), Rect(85, 194, 121, 201), bitmapPaint)
     }
 
 }
