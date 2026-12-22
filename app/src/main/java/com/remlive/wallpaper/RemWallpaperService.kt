@@ -50,7 +50,7 @@ class RemWallpaperService : WallpaperService() {
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
-                if (visible) handler.postDelayed(this, 80L)
+                if (visible) handler.postDelayed(this, 66L)
             }
         }
 
@@ -574,6 +574,13 @@ class RemWallpaperService : WallpaperService() {
             if (walking || (!isSeatedActivity(activity) && activity != 4 && activity != 9)) {
                 drawPixelShadow(c, rx, ry + 60, walking, walkPhase)
             }
+            val breathe = !walking && !sitting && transitionKind == 0
+            if (breathe) {
+                val phase = sin(now / 930.0).toFloat()
+                c.save()
+                c.translate(0f, phase * 0.28f)
+                c.scale(1f, 1f + phase * 0.0045f, rx.toFloat(), (ry + 59).toFloat())
+            }
             if (transitionKind == 1) {
                 val progress = ((now - transitionStartedAt).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 val oldPos = activityPosition(activity)
@@ -608,6 +615,7 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose,
                     facingLeft = if (activity == 4) false else facingLeft)
             }
+            if (breathe) c.restore()
             // Restore the exact foreground edge of the desk chair over Rem's
             // lower body so she reads as sitting inside the chair, not pasted on top.
             if (!walking && !sitting && transitionKind == 0 && activity in listOf(0, 1, 12)) {
