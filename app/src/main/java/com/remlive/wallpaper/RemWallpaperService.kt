@@ -610,7 +610,10 @@ class RemWallpaperService : WallpaperService() {
             }
             // Restore the exact foreground edge of the desk chair over Rem's
             // lower body so she reads as sitting inside the chair, not pasted on top.
-            if (!walking && !sitting && transitionKind == 0 && activity == 0) {
+            if (!walking && !sitting && transitionKind == 0 && activity in listOf(0, 1, 12)) {
+                // The desk chair is one shared piece of furniture for gaming, tea and snacks.
+                // Draw its original foreground seat lip after every seated pose so the
+                // character is consistently occluded by the chair, never pasted over it.
                 RemBackground.drawDeskChairSeatFront(c, this@RemWallpaperService)
             }
             if (activity == 3 && !walking && now < pageTurnUntil) {
