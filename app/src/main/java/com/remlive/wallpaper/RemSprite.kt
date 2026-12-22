@@ -322,8 +322,6 @@ internal object RemSprite {
     /** Small snack break: the hand reaches into the bowl, lifts a bite, pauses, then returns. */
     fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, elapsedMs: Long) {
         drawPose(canvas, context, x, y, pose, false)
-        // Put the chair's original front lip in front of Rem, but behind the bowl and hand.
-        RemBackground.drawDeskChairSeatFront(canvas, context)
         val propPaint = Paint().apply {
             isAntiAlias = false
             isFilterBitmap = false
