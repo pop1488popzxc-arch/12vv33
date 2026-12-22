@@ -73,5 +73,6 @@ jobs:
             emulator-properties.txt
             emulator-processes.txt
             package-dump.txt
+            wallpaper-state.txt
             app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
