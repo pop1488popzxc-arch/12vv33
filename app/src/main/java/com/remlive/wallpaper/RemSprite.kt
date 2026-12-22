@@ -26,6 +26,8 @@ internal object RemSprite {
     // Reuse one pixel-art paint for tiny sprite details instead of allocating a
     // new Paint for every pixel on every 80 ms wallpaper frame.
     private val pixelPaint = Paint().apply { isAntiAlias = false; isDither = false; isFilterBitmap = false }
+    private val posePaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
+    private val propPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
         cachedBitmap ?: run {
@@ -172,12 +174,8 @@ internal object RemSprite {
         val src = Rect(column * FRAME_W, row * FRAME_H,
             (column + 1) * FRAME_W, (row + 1) * FRAME_H)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
-        val paint = Paint().apply {
-            isFilterBitmap = false
-            isAntiAlias = false
-            isDither = false
-            this.alpha = alpha.coerceIn(0, 255)
-        }
+        posePaint.alpha = alpha.coerceIn(0, 255)
+        val paint = posePaint
         val image = bitmap(context)
         canvas.save()
         if (scaleY != 1f) {
@@ -326,21 +324,13 @@ internal object RemSprite {
     /** Small snack break: the hand reaches into the bowl, lifts a bite, pauses, then returns. */
     fun drawSnackBreak(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, elapsedMs: Long) {
         drawPose(canvas, context, x, y, pose, false)
-        val propPaint = Paint().apply {
-            isAntiAlias = false
-            isFilterBitmap = false
-            isDither = false
-        }
+        propPaint.alpha = 255
         canvas.drawBitmap(
             snackBowlBitmap(context), null,
             RectF(x + 16f, y + 39f, x + 32f, y + 51f), propPaint
         )
 
-        val cookiePaint = Paint().apply {
-            isAntiAlias = false
-            isFilterBitmap = false
-            isDither = false
-        }
+        val cookiePaint = propPaint
         val cycle = ((elapsedMs.coerceAtLeast(0L) % 7_200L).toFloat() / 7_200f)
         // Reach to the bowl, lift to the mouth, pause for a bite, then lower the hand.
         val reach = when {
@@ -412,6 +402,19 @@ internal object RemSprite {
         // The fringe hides the other eye. Cover only the tiny visible-eye cluster,
         // so the eye simply disappears for the blink instead of adding a lid line.
         canvas.drawRect(x + 27f, y + 22f, x + 29f, y + 23f, face)
+    }
+
+    /** Barely perceptible breathing keeps settled poses alive without changing the model. */
+    fun drawBreathing(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int,
+                      facingLeft: Boolean, now: Long) {
+        val phase = kotlin.math.sin(now / 930.0).toFloat()
+        val scale = 1f + phase * 0.0045f
+        val lift = phase * 0.28f
+        canvas.save()
+        canvas.translate(0f, lift)
+        canvas.scale(1f, scale, x + FRAME_W / 2f, y + FRAME_H - 3f)
+        drawPose(canvas, context, x, y, pose, facingLeft)
+        canvas.restore()
     }
 
     fun draw(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int = 0, alternateWalkStep: Boolean = false, facingLeft: Boolean = false) {
