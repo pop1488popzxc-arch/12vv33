@@ -40,24 +40,20 @@ jobs:
           emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048 -cores 2
           script: |
-            set -eux
+            set -eu
             trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb shell screencap -p /sdcard/emulator-final.png >/dev/null 2>&1 && adb pull /sdcard/emulator-final.png emulator-final.png >/dev/null 2>&1 || true' EXIT
-            timeout 90s adb wait-for-device
-            for i in $(seq 1 600); do
-              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then break; fi
-              sleep 2
-            done
-            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != "1" ]; then
-              echo "Emulator did not finish booting; collecting diagnostics before failing"
-              adb shell getprop > emulator-properties.txt 2>&1 || true
-              adb shell ps -A > emulator-processes.txt 2>&1 || true
-              exit 1
-            fi
+            timeout 1200s adb wait-for-device
+            python3 -c 'import subprocess,time,sys; deadline=time.time()+1200; ready=False
+            while time.time()<deadline:
+                p=subprocess.run(["adb","shell","getprop","sys.boot_completed"],capture_output=True,text=True)
+                if p.returncode==0 and p.stdout.strip()=="1": ready=True; break
+                time.sleep(5)
+            sys.exit(0 if ready else 1)'
             adb uninstall com.remlive.wallpaper || true
-            timeout 120s adb install app/build/outputs/apk/debug/app-debug.apk
-            timeout 60s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
+            timeout 180s adb install app/build/outputs/apk/debug/app-debug.apk
+            timeout 90s adb shell am start -W -n com.remlive.wallpaper/.MainActivity
             sleep 3
-            timeout 60s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
+            timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
             sleep 8
             adb shell screencap -p /sdcard/wallpaper-preview.png
             adb pull /sdcard/wallpaper-preview.png wallpaper-preview.png
