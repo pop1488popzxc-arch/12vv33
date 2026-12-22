@@ -152,8 +152,8 @@ class RemWallpaperService : WallpaperService() {
         // Activity coordinates are Rem's center anchor; the sprite is drawn 24px left and 2px up.
         // Furniture stays fixed in the room; only Rem changes pose and position.
         private fun activityPosition(activity: Int): Pair<Float, Float> = when(activity) {
-            0 -> 100f to 143f  // centered on the actual desk-chair seat in the room artwork
-            1 -> 100f to 143f  // tea break uses the same visible desk chair; no foreground armchair exists
+            0 -> 100f to 148f  // lower onto the desk-chair seat instead of hovering above it
+            1 -> 100f to 148f  // tea break uses the same desk chair
             2 -> 72f to 188f   // walking path across the floor
             3 -> 24f to 164f   // fixed seated spot at the bed/sofa edge
             4 -> 24f to 160f   // horizontal sleep pose on the bed
@@ -163,7 +163,7 @@ class RemWallpaperService : WallpaperService() {
             8 -> 70f to 184f   // quiet idle
             9, 11 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
-            12 -> 100f to 143f // seated snack break in the visible desk chair
+            12 -> 100f to 148f // seated snack break in the visible desk chair
             else -> 58f to 180f
         }
 
@@ -349,40 +349,38 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 119, 202, 2, 1, Color.argb(17, 104, 151, 220))
             }
 
-            // Rain falls from beyond the top of the window, then crosses the
-            // opening behind the glass. The clip keeps every streak outside the room.
+            // Rain is outside the room: fine, subdued diagonal drops enter at the
+            // upper window frame and drift down behind the glass, never across the wall.
             if (rainyEvening) {
                 c.save()
                 c.clipRect(9f, 43f, 46f, 126f)
-                val rainStep = now / 105L
-                // Far rain: finer, dimmer and slightly slower, with varied diagonal drift.
-                for (i in 0 until 27) {
-                    val speed = 1 + (i % 3)
-                    val phase = (i * 31 + (rainStep * speed / 2L).toInt()) % 112
-                    val y = 19 + phase
-                    val drift = ((rainStep / (3L + i % 3) + i * 7L) % 7L).toInt()
-                    val x = 10 + ((i * 11 + drift) % 35)
-                    val alpha = 105 + (i * 9 % 65)
-                    val length = if (i % 4 == 0) 5 else 3
-                    rect(c, x, y, 1, length, Color.argb(alpha, 168, 205, 244))
-                    if (i % 3 == 0) {
-                        rect(c, x + 1, y + 2, 1, 2, Color.argb(alpha / 2, 133, 181, 232))
-                    }
+                val rainStep = now / 120L
+                // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
+                for (i in 0 until 19) {
+                    val speed = 1 + (i % 2)
+                    val phase = (i * 29 + rainStep * speed / 2L) % 104L
+                    val y = 37 + phase.toInt()
+                    val drift = ((rainStep / 5L + i * 3L) % 5L).toInt()
+                    val x = 10 + ((i * 13 + drift) % 35)
+                    val alpha = 48 + (i * 7 % 43)
+                    rect(c, x, y, 1, if (i % 5 == 0) 3 else 2,
+                        Color.argb(alpha, 139, 174, 218))
                 }
-                // A smaller set of brighter near-window streaks gives the shower depth.
-                for (i in 0 until 9) {
-                    val phase = (i * 19 + (rainStep * (2 + i % 2)).toInt()) % 105
-                    val y = 24 + phase
-                    val x = 11 + ((i * 17 + (rainStep / 2L).toInt()) % 34)
-                    rect(c, x, y, 1, if (i % 2 == 0) 7 else 5,
-                        Color.argb(175, 207, 231, 255))
+                // A few nearer drops catch the window light without turning into white bars.
+                for (i in 0 until 5) {
+                    val phase = (i * 23 + rainStep * (2 + i % 2)) % 101L
+                    val y = 40 + phase.toInt()
+                    val x = 11 + ((i * 17 + rainStep / 3L) % 34L).toInt()
+                    rect(c, x, y, 1, 3, Color.argb(92, 176, 202, 235))
+                    if (i % 2 == 0) rect(c, x + 1, y + 2, 1, 1,
+                        Color.argb(48, 147, 184, 225))
                 }
-                // Occasional beads and short trails cling to the pane, moving slowly.
-                for (i in 0 until 4) {
-                    val x = 14 + i * 9
-                    val y = 44 + ((i * 23 + now / 310L).toInt() % 76)
-                    rect(c, x, y, 1, 2, Color.argb(185, 218, 237, 255))
-                    rect(c, x, y + 2, 1, 3, Color.argb(75, 181, 211, 246))
+                // Slow, faint beads on the pane provide a subtle foreground layer.
+                for (i in 0 until 3) {
+                    val x = 16 + i * 13
+                    val y = 45 + ((i * 27 + now / 520L).toInt() % 75)
+                    rect(c, x, y, 1, 2, Color.argb(82, 185, 207, 235))
+                    rect(c, x, y + 2, 1, 2, Color.argb(35, 155, 187, 224))
                 }
                 c.restore()
             }
