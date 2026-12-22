@@ -23,6 +23,10 @@ internal object RemSprite {
     @Volatile private var cachedSnackCookieBitmap: Bitmap? = null
     @Volatile private var cachedSnackBowlBitmap: Bitmap? = null
 
+    // Reuse one pixel-art paint for tiny sprite details instead of allocating a
+    // new Paint for every pixel on every 80 ms wallpaper frame.
+    private val pixelPaint = Paint().apply { isAntiAlias = false; isDither = false; isFilterBitmap = false }
+
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
         cachedBitmap ?: run {
             val encoded = context.resources.openRawResource(R.raw.rem_sprite_atlas)
@@ -222,8 +226,8 @@ internal object RemSprite {
     }
 
     private fun pixel(canvas: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int) {
-        val paint = Paint().apply { this.color = color; isAntiAlias = false; isDither = false }
-        canvas.drawRect(x, y, x + w, y + h, paint)
+        pixelPaint.color = color
+        canvas.drawRect(x, y, x + w, y + h, pixelPaint)
     }
 
     private fun snackCookieBitmap(context: Context): Bitmap = cachedSnackCookieBitmap ?: synchronized(this) {
