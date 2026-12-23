@@ -117,7 +117,7 @@ class RemWallpaperService : WallpaperService() {
                 // Step off the bed at its right edge, then use the narrow clear
                 // aisle left of the desk. Never pass through the desk surface.
                 listOf(oldPos.first to oldPos.second, 42f to oldPos.second,
-                    56f to oldPos.second, 56f to floorY, 70f to floorY,
+                    56f to oldPos.second, 56f to 220f, 70f to 220f,
                     70f to 140f, target.first to target.second)
             } else if (targetActivity == 13 && (oldActivity == 9 || oldActivity == 11)) {
                 // The window sill and plant shelf share the same upper-left aisle.
