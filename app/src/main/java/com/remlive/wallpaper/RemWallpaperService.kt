@@ -385,6 +385,9 @@ class RemWallpaperService : WallpaperService() {
             // upper window frame and drift down behind the glass, never across the wall.
             if (rainyEvening) {
                 c.save()
+                // Keep the rainfall a little lower behind the window frame;
+                // the previous top edge made drops read as if they were inside.
+                c.translate(0f, 4f)
                 c.clipRect(10f, 46f, 44f, 121f)
                 val rainStep = now / 120L
                 // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
@@ -678,12 +681,9 @@ class RemWallpaperService : WallpaperService() {
             if (breathe) c.restore()
             // Restore the exact foreground edge of the desk chair over Rem's
             // lower body so she reads as sitting inside the chair, not pasted on top.
-            if (!walking && !sitting && transitionKind == 0 && activity in listOf(0, 1, 12)) {
-                // The desk chair is one shared piece of furniture for gaming, tea and snacks.
-                // Draw its original foreground seat lip after every seated pose so the
-                // character is consistently occluded by the chair, never pasted over it.
-                RemBackground.drawDeskChairSeatFront(c, this@RemWallpaperService)
-            }
+            // Do not paint a rectangular chair crop over Rem: on-device it
+            // produced a solid black band across her lap. Keep the chair in the
+            // room background until a pixel-accurate foreground mask is available.
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
             }
