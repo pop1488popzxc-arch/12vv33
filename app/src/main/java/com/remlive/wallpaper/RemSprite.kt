@@ -633,21 +633,17 @@ internal object RemSprite {
         return t * t * (3f - 2f * t)
     }
 
-    /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
+    /** Briefly hides only the dark eye pixels, sampled against the sprite's blue face fringe. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float, pose: Int) {
-        // Cover the actual visible-eye pixels with the matching face tone.
-        // This makes the eye briefly disappear; no drawn eyelid or dark stripe.
+        // Coordinates and fill are sampled from the original atlas at native 48x64 scale.
+        // Do not paint a pale eyelid stripe across the face.
         val eye = when (pose) {
-            0 -> intArrayOf(26, 16, 4, 3)
-            1 -> intArrayOf(26, 17, 4, 2)
-            2 -> intArrayOf(28, 24, 3, 2)
-            3 -> intArrayOf(26, 18, 4, 2)
-            4 -> intArrayOf(26, 25, 4, 2)
-            7 -> intArrayOf(29, 22, 3, 2)
+            0 -> intArrayOf(27, 16, 4, 3)
+            4 -> intArrayOf(27, 25, 4, 3)
             else -> return
         }
         pixel(canvas, x + eye[0], y + eye[1], eye[2].toFloat(), eye[3].toFloat(),
-            Color.rgb(240, 232, 236))
+            Color.rgb(146, 180, 235))
     }
 
     /** Barely perceptible breathing keeps settled poses alive without changing the model. */
