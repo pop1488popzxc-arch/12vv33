@@ -467,6 +467,34 @@ internal object RemSprite {
         pixel(canvas, x + 26f, y + 43f, 4f, 1f, shade)
     }
 
+    /** Handheld game break, separate from the phone/music activity and reading props. */
+    fun drawHandheldGame(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int, now: Long) {
+        drawPose(canvas, context, x, y, pose, false)
+        val outline = Color.rgb(31, 31, 57)
+        val shell = Color.rgb(80, 91, 137)
+        val edge = Color.rgb(145, 165, 196)
+        val screen = Color.rgb(22, 43, 82)
+        val pulse = (now / 340L) % 4L
+        // Landscape console sits across her lap, with the grips connected to the case.
+        pixel(canvas, x + 13f, y + 39f, 22f, 1f, outline)
+        pixel(canvas, x + 12f, y + 40f, 24f, 8f, outline)
+        pixel(canvas, x + 14f, y + 41f, 20f, 6f, shell)
+        pixel(canvas, x + 15f, y + 41f, 12f, 6f, edge)
+        pixel(canvas, x + 16f, y + 42f, 10f, 4f, screen)
+        // Tiny platform scene animates inside the screen without moving the device.
+        pixel(canvas, x + 17f + (pulse % 3L).toFloat(), y + 44f, 2f, 1f, Color.rgb(104, 190, 211))
+        pixel(canvas, x + 19f, y + 43f, 1f, 1f, Color.rgb(250, 210, 135))
+        pixel(canvas, x + 22f, y + 45f, 3f, 1f, Color.rgb(105, 173, 139))
+        pixel(canvas, x + 26f, y + 42f, 1f, 3f, Color.rgb(115, 177, 220))
+        // D-pad and action buttons remain within the two hand grips.
+        pixel(canvas, x + 29f, y + 43f, 1f, 3f, outline)
+        pixel(canvas, x + 28f, y + 44f, 3f, 1f, outline)
+        pixel(canvas, x + 33f, y + 43f, 1f, 1f, Color.rgb(230, 129, 158))
+        pixel(canvas, x + 35f, y + 45f, 1f, 1f, Color.rgb(126, 185, 224))
+        pixel(canvas, x + 15f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
+        pixel(canvas, x + 32f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
+    }
+
     /** Tea pause: cup rests on the nearby table, then lifts with the existing sip pose. */
     fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipping: Boolean, now: Long) {
         if (sipping) {
