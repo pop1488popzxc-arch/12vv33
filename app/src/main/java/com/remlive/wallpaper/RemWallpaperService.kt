@@ -390,7 +390,7 @@ class RemWallpaperService : WallpaperService() {
                 // Keep the rainfall a little lower behind the window frame;
                 // the previous top edge made drops read as if they were inside.
                 c.translate(0f, 10f)
-                c.clipRect(10f, 46f, 44f, 111f)
+                c.clipRect(10f, 50f, 44f, 111f)
                 val rainStep = now / 120L
                 // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
                 for (i in 0 until 27) {
