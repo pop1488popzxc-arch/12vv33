@@ -511,9 +511,12 @@ internal object RemSprite {
             pixel(canvas, cupX + 2f, cupY + 5f, 3f, 1f, Color.rgb(111, 91, 112))
         } else {
             drawPose(canvas, context, x, y, 4, false)
-            // Cup sits on the tea table in front of the chair, not floating by Rem.
+            // Cup rests on the desk surface to Rem's right. Keep it above her lap
+            // and add a one-pixel saucer/shadow so it reads as grounded on the tabletop.
             val cupX = x + 37f
-            val cupY = y + 40f
+            val cupY = y + 22f
+            pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f, Color.argb(105, 28, 25, 45))
+            pixel(canvas, cupX, cupY + 6f, 8f, 1f, Color.rgb(102, 83, 112))
             pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(65, 48, 77))
             pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
             pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
