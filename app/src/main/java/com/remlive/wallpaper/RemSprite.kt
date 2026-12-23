@@ -92,6 +92,7 @@ internal object RemSprite {
      */
     private fun polishPixelDetail(pixels: IntArray, width: Int, height: Int) {
         val source = pixels.copyOf()
+        addHairStrandGlints(pixels, width, height)
         for (y in 1 until height - 1) for (x in 1 until width - 1) {
             val index = y * width + x
             val color = source[index]
@@ -144,6 +145,49 @@ internal object RemSprite {
                 brighter >= 2 && darker == 0 && paleFabric ->
                     pixels[index] = Color.argb(Color.alpha(color), (r - 2).coerceAtLeast(0),
                         (g - 2).coerceAtLeast(0), (b - 1).coerceAtLeast(0))
+            }
+        }
+    }
+
+    /**
+     * Hand-placed one-pixel strand glints for the eight 48x64 pose cells.
+     * These are deliberately painted only over existing blue hair pixels:
+     * no silhouette, face placement, outfit shape or pose is changed.
+     */
+    private fun addHairStrandGlints(pixels: IntArray, width: Int, height: Int) {
+        if (width < 192 || height < 128) return
+        val paths = arrayOf(
+            arrayOf(intArrayOf(12,12), intArrayOf(13,13), intArrayOf(14,14), intArrayOf(15,15), intArrayOf(16,16)),
+            arrayOf(intArrayOf(18,8), intArrayOf(19,9), intArrayOf(20,10), intArrayOf(21,11), intArrayOf(22,12)),
+            arrayOf(intArrayOf(25,9), intArrayOf(26,10), intArrayOf(27,11), intArrayOf(28,12)),
+            arrayOf(intArrayOf(10,18), intArrayOf(11,19), intArrayOf(12,20), intArrayOf(13,21))
+        )
+        val shifts = arrayOf(
+            intArrayOf(0,0), intArrayOf(1,0), intArrayOf(0,2), intArrayOf(1,1),
+            intArrayOf(0,0), intArrayOf(1,2), intArrayOf(0,0), intArrayOf(1,0)
+        )
+        for (frame in 0 until 8) {
+            val ox = (frame % 4) * 48
+            val oy = (frame / 4) * 64
+            for (path in paths) for (point in path) {
+                val x = point[0] + shifts[frame][0]
+                val y = point[1] + shifts[frame][1]
+                if (x !in 0 until 48 || y !in 0 until 64) continue
+                val index = (oy + y) * width + ox + x
+                val color = pixels[index]
+                if (Color.alpha(color) < 180) continue
+                val r = Color.red(color)
+                val g = Color.green(color)
+                val b = Color.blue(color)
+                val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+                if (b > r + 15 && b > g + 6 && luma in 70f..205f) {
+                    pixels[index] = Color.argb(
+                        Color.alpha(color),
+                        (r + 8).coerceAtMost(255),
+                        (g + 16).coerceAtMost(255),
+                        (b + 27).coerceAtMost(255)
+                    )
+                }
             }
         }
     }
