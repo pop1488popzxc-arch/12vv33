@@ -438,14 +438,10 @@ internal object RemSprite {
         pixel(canvas, x + 24f, y + 41f, 1f, 1f, Color.rgb(177, 201, 230))
         pixel(canvas, x + 23f, y + 42f, 2f, 1f, screenLight)
         val beat = now / 210L
-        val barHeights = intArrayOf(
-            1 + (beat % 3L).toInt(),
-            1 + ((beat + 1L) % 3L).toInt(),
-            1 + ((beat + 2L) % 3L).toInt()
-        )
         for (i in 0..2) {
-            pixel(canvas, x + 22f + i * 2f, y + 47f - barHeights[i],
-                1f, barHeights[i].toFloat(),
+            val height = 1 + ((beat + i) % 3L).toInt()
+            pixel(canvas, x + 22f + i * 2f, y + 47f - height,
+                1f, height.toFloat(),
                 if (i == 1) Color.rgb(123, 194, 215) else Color.rgb(91, 174, 206))
         }
         pixel(canvas, x + 23f, y + 48f, 3f, 1f, Color.rgb(188, 208, 222))
