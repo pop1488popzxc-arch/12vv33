@@ -113,7 +113,15 @@ class RemWallpaperService : WallpaperService() {
             moveToY = target.second
             // Leaving the bed is a separate route: get off the mattress, lower
             // both feet to the floor, then walk across the room to the next seat.
-            movementWaypoints = if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10) {
+            movementWaypoints = if (targetActivity == 13 && (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10)) {
+                // Leave the mattress at its right edge, then approach the plant
+                // through the clear aisle beside the desk rather than cutting
+                // back across the bed on the final vertical segment.
+                listOf(oldPos.first to oldPos.second, 42f to oldPos.second,
+                    56f to oldPos.second, 68f to oldPos.second, 73f to 180f,
+                    80f to 220f, 88f to 220f, 88f to 130f,
+                    84f to 112f, target.first to target.second)
+            } else if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10) {
                 listOf(
                     // The mattress extends well past Rem's starting anchor.
                     // Walk to its right edge before descending; stopping at x=45
@@ -181,7 +189,12 @@ class RemWallpaperService : WallpaperService() {
                     84f to 170f, moveToX to moveToY)
                 9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
-                13 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                13 -> if (previousActivity == 9 || previousActivity == 11) {
+                    // Move off the sill sideways, then pass the bed's right edge.
+                    listOf(moveFromX to moveFromY, 54f to 112f, 72f to 130f,
+                        88f to 170f, 88f to floorY, 88f to 130f,
+                        84f to 112f, moveToX to moveToY)
+                } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     88f to floorY, 88f to 130f, 84f to 112f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
