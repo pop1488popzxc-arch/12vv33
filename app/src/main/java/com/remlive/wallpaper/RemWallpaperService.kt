@@ -626,7 +626,7 @@ class RemWallpaperService : WallpaperService() {
                 3, 7, 10 -> 4 // curled-up / tucked-leg bed pose
                 4 -> 5 // horizontal sleep pose
                 9, 11 -> 7 // window sill, legs dangling
-                12 -> 4 // snack break in the armchair
+                12, 14 -> 4 // snack / handheld game break in the armchair
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
