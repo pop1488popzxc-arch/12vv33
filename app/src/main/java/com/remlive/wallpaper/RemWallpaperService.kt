@@ -90,6 +90,7 @@ class RemWallpaperService : WallpaperService() {
             10 -> Random.nextLong(10_000L, 17_000L)
             11 -> Random.nextLong(8_000L, 14_000L)
             12 -> Random.nextLong(16_000L, 22_000L)
+            13 -> Random.nextLong(8_000L, 13_000L)
             1 -> Random.nextLong(9_000L, 15_000L)
             3 -> Random.nextLong(10_000L, 17_000L)
             else -> Random.nextLong(10_000L, 17_000L)
@@ -164,6 +165,7 @@ class RemWallpaperService : WallpaperService() {
             9, 11 -> 38f to 112f   // seated on the actual sill, not down at the bed edge
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
             12 -> 100f to 148f // seated snack break in the visible desk chair
+            13 -> 61f to 112f  // pause beside the shelf plant
             else -> 58f to 180f
         }
 
@@ -179,6 +181,8 @@ class RemWallpaperService : WallpaperService() {
                     84f to 170f, moveToX to moveToY)
                 9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
+                13 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                    72f to floorY, 70f to 168f, 66f to 137f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
                 else -> listOf(moveFromX to moveFromY,
@@ -222,7 +226,7 @@ class RemWallpaperService : WallpaperService() {
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
                 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10,
-                11, 11, 12, 12, 12, 12, 12, 12, 12
+                11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13
             ).filter { it != previous && it != previousActivity }
             return pool.random()
         }
@@ -305,6 +309,24 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
+        /** A quiet plant-care pause; the watering can rests on the shelf, not by Rem's hand. */
+        private fun drawPlantCare(c: Canvas, now: Long) {
+            val pulse = ((now / 420L) % 4L).toInt()
+            rect(c, 69, 76, 6, 5, Color.rgb(45, 54, 91))
+            rect(c, 70, 77, 4, 3, Color.rgb(92, 139, 173))
+            rect(c, 71, 75, 2, 1, Color.rgb(45, 54, 91))
+            rect(c, 74, 77, 4, 1, Color.rgb(92, 139, 173))
+            rect(c, 77, 76, 1, 2, Color.rgb(45, 54, 91))
+            for (i in 0 until 3) {
+                val y = 79 + ((now / (190L + i * 35L) + i * 2L) % 5L).toInt()
+                val x = 78 + ((i + pulse) % 2)
+                rect(c, x, y, 1, 1, Color.argb(150 - i * 28, 126, 202, 229))
+            }
+            if (pulse == 1 || pulse == 3) {
+                rect(c, 80, 72, 1, 1, Color.argb(115, 177, 225, 175))
+                rect(c, 83, 68, 1, 1, Color.argb(95, 177, 225, 175))
+            }
+        }
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
@@ -634,6 +656,9 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.drawSnackBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, now - activityStartedAt)
             } else if (activity == 3) {
                 RemSprite.drawReading(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose)
+            } else if (activity == 13) {
+                RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose, facingLeft = false)
+                drawPlantCare(c, now)
             } else if (motionFrame >= 0) {
                 RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, motionFrame, false)
             } else {
