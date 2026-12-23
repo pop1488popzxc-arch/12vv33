@@ -305,19 +305,32 @@ internal object RemSprite {
     /** Window cigarette and ember are anchored to the raised-hand area of the sill pose. */
     fun drawWindowSmoking(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
         drawPose(canvas, context, x, y, 7, false)
-        val inhalePhase = (now % 7_200L)
-        val ember = if (inhalePhase < 1_100L) Color.rgb(255, 179, 91) else Color.rgb(224, 103, 91)
-        // Keep the cigarette tucked into the raised-hand area instead of
-        // projecting it out beside the face like a floating prop.
+        val phase = now % 7_200L
+        val ember = if (phase < 1_100L) Color.rgb(255, 183, 104) else Color.rgb(205, 91, 83)
+        // The cigarette remains tucked into the raised fingers; the ember brightens
+        // during the inhale, then settles to a dim red between puffs.
         pixel(canvas, x + 27f, y + 27f, 3f, 1f, Color.rgb(240, 228, 205))
         pixel(canvas, x + 29f, y + 26f, 1f, 2f, ember)
-        if (inhalePhase < 1_100L) {
-            pixel(canvas, x + 30f, y + 23f, 1f, 2f, Color.argb(190, 220, 218, 224))
-            pixel(canvas, x + 31f, y + 20f, 1f, 2f, Color.argb(135, 205, 206, 220))
-        } else if (inhalePhase in 1_100L..2_500L) {
-            val drift = ((now / 180L) % 3L).toInt()
-            pixel(canvas, x + 29f + drift, y + 23f, 1f, 2f, Color.argb(150, 216, 213, 225))
-            pixel(canvas, x + 31f + drift, y + 19f, 1f, 2f, Color.argb(100, 198, 200, 218))
+        if (phase < 1_100L) {
+            // A short wisp rises from the lit tip while she inhales.
+            pixel(canvas, x + 30f, y + 23f, 1f, 2f, Color.argb(150, 220, 218, 224))
+            pixel(canvas, x + 31f, y + 20f, 1f, 2f, Color.argb(95, 205, 206, 220))
+        } else if (phase in 2_500L..4_700L) {
+            // Exhale: a tiny staggered plume starts at the mouth and drifts upward,
+            // breaking into separate soft pixels rather than a detached smoke cloud.
+            val puff = ((phase - 2_500L) / 180L).toInt()
+            val drift = (puff % 3) - 1
+            val fade = (150 - puff * 10).coerceIn(55, 150)
+            pixel(canvas, x + 25f + drift, y + 21f, 1f, 1f,
+                Color.argb(fade, 213, 215, 226))
+            if (puff >= 2) {
+                pixel(canvas, x + 24f + drift, y + 18f, 1f, 2f,
+                    Color.argb((fade * 0.72f).toInt(), 205, 208, 222))
+            }
+            if (puff >= 5) {
+                pixel(canvas, x + 26f + drift, y + 15f, 1f, 1f,
+                    Color.argb((fade * 0.48f).toInt(), 198, 202, 220))
+            }
         }
     }
 
