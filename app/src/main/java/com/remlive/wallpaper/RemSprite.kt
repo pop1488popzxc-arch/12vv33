@@ -92,7 +92,6 @@ internal object RemSprite {
      */
     private fun polishPixelDetail(pixels: IntArray, width: Int, height: Int) {
         val source = pixels.copyOf()
-        addHairStrandGlints(pixels, width, height)
         for (y in 1 until height - 1) for (x in 1 until width - 1) {
             val index = y * width + x
             val color = source[index]
@@ -147,6 +146,8 @@ internal object RemSprite {
                         (g - 2).coerceAtLeast(0), (b - 1).coerceAtLeast(0))
             }
         }
+        // Apply the hand-placed accents last so the general tonal pass cannot flatten them.
+        addHairStrandGlints(pixels, width, height)
     }
 
     /**
