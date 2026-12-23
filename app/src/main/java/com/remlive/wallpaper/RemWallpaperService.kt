@@ -565,15 +565,15 @@ class RemWallpaperService : WallpaperService() {
             // Four complete walk-cycle frames alternate only the legs; head, hair and
             // torso keep the same orientation throughout the movement.
             val walkPhase = ((now - moveStartedAt) / 360L % 4L).toInt()
-            // Read the actual direction of travel (including waypoint routes).
-            // When moving left, reverse the leg-cycle order without mirroring the
-            // character's head, hair, torso or arms.
+            // Follow the actual route direction. Mirror the complete walk frame
+            // when travelling left and reverse the four-frame cycle so the feet
+            // don't appear to pedal backwards after a turn.
             val lookAhead = movementPosition(now + 120L)
             val movingLeft = lookAhead.first < pos.first
-            val walkFrame = walkPhase
             if (walking && kotlin.math.abs(lookAhead.first - pos.first) > 0.2f) {
                 facingLeft = movingLeft
             }
+            val walkFrame = if (facingLeft) (4 - walkPhase) % 4 else walkPhase
             val motionFrame = if (walking) -1 else when (activity) {
                 1 -> if (teaSipActive) 7 else -1 // lift the cup for short sips, then rest naturally
                 3 -> -1 // use the clean seated reading pose; avoid the mismatched motion-atlas frame
@@ -609,7 +609,7 @@ class RemWallpaperService : WallpaperService() {
                     oldPos.first - 24f, oldPos.second - 2f,
                     seatedPose(activity), 0, progress, sittingDown = false, facingLeft = facingLeft)
             } else if (walking) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, false)
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, facingLeft = facingLeft)
             } else if (sitting) {
                 val sitStart = moveStartedAt + moveDuration
                 val destinationPose = seatedPose(activity)
