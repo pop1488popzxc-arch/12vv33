@@ -61,6 +61,7 @@ internal object RemSprite {
                 }
             }
             polishPalette(pixels)
+            polishPixelDetail(pixels, mutable.width, mutable.height)
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable.also { cachedBitmap = it }
         }
@@ -78,9 +79,50 @@ internal object RemSprite {
             val pixels = IntArray(mutable.width * mutable.height)
             mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             polishPalette(pixels)
+            polishPixelDetail(pixels, mutable.width, mutable.height)
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable
         }.also { cachedMotionBitmap = it }
+    }
+
+    /**
+     * Add restrained, edge-aware pixel shading inside existing opaque clusters.
+     * This creates finer strand/fabric separation without adding pixels, changing
+     * the silhouette, moving facial features, or altering any animation frame.
+     */
+    private fun polishPixelDetail(pixels: IntArray, width: Int, height: Int) {
+        val source = pixels.copyOf()
+        for (y in 1 until height - 1) for (x in 1 until width - 1) {
+            val index = y * width + x
+            val color = source[index]
+            if (Color.alpha(color) == 0) continue
+            val r = Color.red(color)
+            val g = Color.green(color)
+            val b = Color.blue(color)
+            val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+            if (b < r + 18 || b < g + 7 || luma !in 78f..198f) continue
+            val neighbors = intArrayOf(source[index - 1], source[index - width],
+                source[index + 1], source[index + width])
+            var darkerBlueNeighbors = 0
+            var brighterBlueNeighbors = 0
+            for (neighbor in neighbors) {
+                if (Color.alpha(neighbor) == 0) continue
+                val nr = Color.red(neighbor)
+                val ng = Color.green(neighbor)
+                val nb = Color.blue(neighbor)
+                if (nb < nr + 18 || nb < ng + 7) continue
+                val nl = 0.2126f * nr + 0.7152f * ng + 0.0722f * nb
+                if (nl < luma - 9f) darkerBlueNeighbors++
+                if (nl > luma + 12f) brighterBlueNeighbors++
+            }
+            if (darkerBlueNeighbors >= 1 && brighterBlueNeighbors == 0) {
+                pixels[index] = Color.argb(Color.alpha(color), (r + 2).coerceAtMost(255),
+                    (g + 4).coerceAtMost(255), (b + 10).coerceAtMost(255))
+            } else if (brighterBlueNeighbors >= 2 && darkerBlueNeighbors == 0) {
+                pixels[index] = Color.argb(Color.alpha(color), (r - 2).coerceAtLeast(0),
+                    (g - 3).coerceAtLeast(0), (b - 7).coerceAtLeast(0))
+            }
+        }
     }
 
     /**
