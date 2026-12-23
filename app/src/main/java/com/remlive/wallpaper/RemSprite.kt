@@ -513,7 +513,7 @@ internal object RemSprite {
             drawPose(canvas, context, x, y, 4, false)
             // Cup sits on the tea table in front of the chair, not floating by Rem.
             val cupX = x + 37f
-            val cupY = y + 88f
+            val cupY = y + 40f
             pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(65, 48, 77))
             pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
             pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
@@ -566,7 +566,7 @@ internal object RemSprite {
         propPaint.alpha = 255
         canvas.drawBitmap(
             snackBowlBitmap(context), null,
-            RectF(x + 16f, y + 39f, x + 32f, y + 51f), propPaint
+            RectF(x + 18f, y + 42f, x + 31f, y + 50f), propPaint
         )
 
         val cookiePaint = propPaint
@@ -617,7 +617,7 @@ internal object RemSprite {
             val cookieY = if (reach < 0.04f) y + 40f else handY - 1f
             canvas.drawBitmap(
                 snackCookieBitmap(context), null,
-                RectF(cookieX, cookieY, cookieX + 7f, cookieY + 7f), cookiePaint
+                RectF(cookieX, cookieY, cookieX + 6f, cookieY + 6f), cookiePaint
             )
         } else {
             // Tiny two-frame chew cue, kept close to the mouth and within the face silhouette.
