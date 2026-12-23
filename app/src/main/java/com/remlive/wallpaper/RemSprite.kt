@@ -467,6 +467,39 @@ internal object RemSprite {
         pixel(canvas, x + 26f, y + 43f, 4f, 1f, shade)
     }
 
+    /** Tea pause: cup rests on the nearby table, then lifts with the existing sip pose. */
+    fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipping: Boolean, now: Long) {
+        if (sipping) {
+            // Motion frame 7 is the existing bent-arm sip pose from the motion atlas.
+            drawMotion(canvas, context, x, y, 7, false)
+            val cupX = x + 28f
+            val cupY = y + 29f
+            // Cup rim, warm tea, ceramic body and a tiny handle, all joined to the hand.
+            pixel(canvas, cupX, cupY, 6f, 1f, Color.rgb(58, 43, 69))
+            pixel(canvas, cupX + 1f, cupY + 1f, 4f, 1f, Color.rgb(171, 112, 103))
+            pixel(canvas, cupX + 1f, cupY + 2f, 4f, 3f, Color.rgb(225, 203, 190))
+            pixel(canvas, cupX + 2f, cupY + 2f, 2f, 1f, Color.rgb(192, 119, 89))
+            pixel(canvas, cupX + 5f, cupY + 2f, 2f, 2f, Color.rgb(225, 203, 190))
+            pixel(canvas, cupX + 2f, cupY + 5f, 3f, 1f, Color.rgb(111, 91, 112))
+        } else {
+            drawPose(canvas, context, x, y, 4, false)
+            // Cup sits on the tea table in front of the chair, not floating by Rem.
+            val cupX = x + 37f
+            val cupY = y + 88f
+            pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(65, 48, 77))
+            pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
+            pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
+            pixel(canvas, cupX + 2f, cupY + 2f, 3f, 1f, Color.rgb(174, 104, 76))
+            pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
+            pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
+            val steamPhase = (now / 420L) % 4L
+            val steamColor = Color.argb(105, 235, 221, 218)
+            pixel(canvas, cupX + 2f + (steamPhase % 2L).toFloat(), cupY - 2f, 1f, 2f, steamColor)
+            pixel(canvas, cupX + 5f - (steamPhase % 2L).toFloat(), cupY - 4f, 1f, 2f,
+                Color.argb(72, 235, 221, 218))
+        }
+    }
+
     /** Window cigarette and ember are anchored to the raised-hand area of the sill pose. */
     fun drawWindowSmoking(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
         drawPose(canvas, context, x, y, 7, false)
