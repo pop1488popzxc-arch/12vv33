@@ -49,7 +49,7 @@ jobs:
             timeout 90s adb shell am start -W -n com.remlive.wallpaper/.MainActivity || true
             sleep 3
             timeout 60s adb exec-out screencap -p > app-preview.png
-            timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
+            timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
             sleep 8
             timeout 60s adb shell dumpsys wallpaper > wallpaper-state.txt
             timeout 60s adb exec-out screencap -p > wallpaper-preview.png
