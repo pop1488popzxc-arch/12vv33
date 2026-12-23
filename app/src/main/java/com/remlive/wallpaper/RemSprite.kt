@@ -100,27 +100,50 @@ internal object RemSprite {
             val g = Color.green(color)
             val b = Color.blue(color)
             val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
-            if (b < r + 18 || b < g + 7 || luma !in 78f..198f) continue
+            val blueCluster = b >= r + 18 && b >= g + 7 && luma in 78f..198f
+            val warmSkin = r >= g + 8 && g >= b + 3 && luma in 105f..220f
+            val paleFabric = minOf(r, g, b) >= 175 && maxOf(r, g, b) - minOf(r, g, b) <= 62
+            if (!blueCluster && !warmSkin && !paleFabric) continue
+
             val neighbors = intArrayOf(source[index - 1], source[index - width],
                 source[index + 1], source[index + width])
-            var darkerBlueNeighbors = 0
-            var brighterBlueNeighbors = 0
+            var darker = 0
+            var brighter = 0
             for (neighbor in neighbors) {
                 if (Color.alpha(neighbor) == 0) continue
                 val nr = Color.red(neighbor)
                 val ng = Color.green(neighbor)
                 val nb = Color.blue(neighbor)
-                if (nb < nr + 18 || nb < ng + 7) continue
+                val neighborMatches = when {
+                    blueCluster -> nb >= nr + 18 && nb >= ng + 7
+                    warmSkin -> nr >= ng + 6 && ng >= nb + 2
+                    else -> minOf(nr, ng, nb) >= 160
+                }
+                if (!neighborMatches) continue
                 val nl = 0.2126f * nr + 0.7152f * ng + 0.0722f * nb
-                if (nl < luma - 9f) darkerBlueNeighbors++
-                if (nl > luma + 12f) brighterBlueNeighbors++
+                if (nl < luma - 9f) darker++
+                if (nl > luma + 12f) brighter++
             }
-            if (darkerBlueNeighbors >= 1 && brighterBlueNeighbors == 0) {
-                pixels[index] = Color.argb(Color.alpha(color), (r + 2).coerceAtMost(255),
-                    (g + 4).coerceAtMost(255), (b + 10).coerceAtMost(255))
-            } else if (brighterBlueNeighbors >= 2 && darkerBlueNeighbors == 0) {
-                pixels[index] = Color.argb(Color.alpha(color), (r - 2).coerceAtLeast(0),
-                    (g - 3).coerceAtLeast(0), (b - 7).coerceAtLeast(0))
+
+            // Preserve the pixel grid: only existing pixels receive tiny tonal
+            // accents. Blue locks gain cool strand separation, skin gains warmth,
+            // and pale lace/apron folds gain a cleaner light-to-shadow transition.
+            when {
+                darker >= 1 && brighter == 0 && blueCluster ->
+                    pixels[index] = Color.argb(Color.alpha(color), (r + 2).coerceAtMost(255),
+                        (g + 4).coerceAtMost(255), (b + 10).coerceAtMost(255))
+                brighter >= 2 && darker == 0 && blueCluster ->
+                    pixels[index] = Color.argb(Color.alpha(color), (r - 2).coerceAtLeast(0),
+                        (g - 3).coerceAtLeast(0), (b - 7).coerceAtLeast(0))
+                darker >= 1 && brighter == 0 && warmSkin ->
+                    pixels[index] = Color.argb(Color.alpha(color), (r + 3).coerceAtMost(255),
+                        (g + 1).coerceAtMost(255), b)
+                darker >= 1 && brighter == 0 && paleFabric ->
+                    pixels[index] = Color.argb(Color.alpha(color), (r + 2).coerceAtMost(255),
+                        (g + 2).coerceAtMost(255), (b + 3).coerceAtMost(255))
+                brighter >= 2 && darker == 0 && paleFabric ->
+                    pixels[index] = Color.argb(Color.alpha(color), (r - 2).coerceAtLeast(0),
+                        (g - 2).coerceAtLeast(0), (b - 1).coerceAtLeast(0))
             }
         }
     }
