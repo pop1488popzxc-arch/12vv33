@@ -103,36 +103,47 @@ internal object RemSprite {
             if (high >= 72f) {
                 val blueHairOrCloth = b >= r + 12f && b >= g + 5f
                 if (blueHairOrCloth) {
+                    // Keep Rem's familiar cool palette, but separate the blue
+                    // hair highlights from the navy outline a little more clearly.
                     when {
                         luma < 105f -> {
-                            r *= 0.97f
-                            g *= 0.98f
-                            b *= 0.97f
+                            r *= 0.965f
+                            g *= 0.975f
+                            b *= 0.98f
                         }
                         luma < 185f -> {
-                            r *= 0.95f
+                            r *= 0.94f
                             g *= 0.98f
-                            b *= 1.14f
+                            b *= 1.17f
                         }
                         else -> {
-                            g *= 1.045f
-                            b *= 1.12f
+                            g *= 1.055f
+                            b *= 1.15f
                         }
                     }
                 } else if (low >= 145f && high - low <= 78f) {
-                    r = r * 1.035f + 2f
-                    g = g * 1.035f + 2f
+                    // Preserve the pale face and maid details without bleaching them.
+                    r = r * 1.045f + 2f
+                    g = g * 1.04f + 2f
                     b = b * 1.025f + 1f
                 } else if (r > g + 10f && g > b + 3f && luma in 65f..205f) {
-                    r = r * 1.035f + 1f
-                    g *= 1.012f
-                    b *= 0.985f
+                    // Warm skin and small peach accents stay warm, not orange.
+                    r = r * 1.045f + 1f
+                    g *= 1.018f
+                    b *= 0.99f
                 } else {
-                    val contrast = if (luma < 130f) 0.96f else 1.04f
+                    // A restrained contrast lift gives the original pixel clusters
+                    // cleaner separation; coordinates, alpha and silhouettes stay intact.
+                    val contrast = if (luma < 130f) 0.945f else 1.055f
                     r = (r - 128f) * contrast + 128f
                     g = (g - 128f) * contrast + 128f
                     b = (b - 128f) * contrast + 128f
                 }
+                val adjustedLuma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+                val saturation = 1.035f
+                r = adjustedLuma + (r - adjustedLuma) * saturation
+                g = adjustedLuma + (g - adjustedLuma) * saturation
+                b = adjustedLuma + (b - adjustedLuma) * saturation
             }
 
             pixels[i] = Color.argb(
