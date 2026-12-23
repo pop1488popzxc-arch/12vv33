@@ -157,7 +157,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val walkingSpeed = Random.nextFloat() * 1.5f + 10.5f // 10.5–12 px/sec
             moveDuration = ((routeLength / walkingSpeed) * 1_000f).toLong().coerceIn(3_800L, 13_000L)
-            activityStartedAt = now + moveDuration + if (isSeatedActivity(targetActivity)) transitionDuration else 0L
+            activityStartedAt = now + moveDuration + (if (isSeatedActivity(targetActivity)) transitionDuration else 0L)
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
 
@@ -690,8 +690,8 @@ class RemWallpaperService : WallpaperService() {
             // Blink only in settled poses, never during walking or sit/stand blends.
             if (!walking && transitionKind == 0) {
                 if (now >= nextBlinkAt && now >= blinkUntil) {
-                    blinkUntil = now + 200L
-                    nextBlinkAt = blinkUntil + Random.nextLong(2_800L, 6_200L)
+                    blinkUntil = now + 135L
+                    nextBlinkAt = blinkUntil + Random.nextLong(2_500L, 5_200L)
                 }
                 if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f)
             }
