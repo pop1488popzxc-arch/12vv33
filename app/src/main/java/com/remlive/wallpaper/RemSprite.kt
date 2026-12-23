@@ -437,9 +437,17 @@ internal object RemSprite {
         pixel(canvas, x + 23f, y + 41f, 3f, 3f, screenMid)
         pixel(canvas, x + 24f, y + 41f, 1f, 1f, Color.rgb(177, 201, 230))
         pixel(canvas, x + 23f, y + 42f, 2f, 1f, screenLight)
-        pixel(canvas, x + 22f, y + 45f, 1f, 2f, Color.rgb(91, 174, 206))
-        pixel(canvas, x + 24f, y + 44f, 1f, 3f, Color.rgb(123, 194, 215))
-        pixel(canvas, x + 26f, y + 45f, 1f, 2f, Color.rgb(91, 174, 206))
+        val beat = now / 210L
+        val barHeights = intArrayOf(
+            1 + (beat % 3L).toInt(),
+            1 + ((beat + 1L) % 3L).toInt(),
+            1 + ((beat + 2L) % 3L).toInt()
+        )
+        for (i in 0..2) {
+            pixel(canvas, x + 22f + i * 2f, y + 47f - barHeights[i],
+                1f, barHeights[i].toFloat(),
+                if (i == 1) Color.rgb(123, 194, 215) else Color.rgb(91, 174, 206))
+        }
         pixel(canvas, x + 23f, y + 48f, 3f, 1f, Color.rgb(188, 208, 222))
         // Fingers overlap the case edges so it reads as held, not floating.
         pixel(canvas, x + 18f, y + 42f, 2f, 3f, Color.rgb(244, 194, 181))
