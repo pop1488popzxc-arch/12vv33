@@ -353,7 +353,7 @@ class RemWallpaperService : WallpaperService() {
             // upper window frame and drift down behind the glass, never across the wall.
             if (rainyEvening) {
                 c.save()
-                c.clipRect(9f, 43f, 46f, 126f)
+                c.clipRect(10f, 46f, 44f, 121f)
                 val rainStep = now / 120L
                 // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
                 for (i in 0 until 27) {
@@ -403,6 +403,10 @@ class RemWallpaperService : WallpaperService() {
                     rect(c, 29, 55, 2, 2, Color.argb(105, 216, 225, 255))
                     rect(c, 30, 57, 1, 5, Color.argb(95, 216, 225, 255))
                 }
+                // Barely visible pane reflections sit above the distant drops,
+                // reinforcing that the rain is beyond the glass, not in the room.
+                rect(c, 11, 68, 32, 1, Color.argb(18, 185, 204, 242))
+                rect(c, 12, 103, 30, 1, Color.argb(13, 177, 198, 236))
                 c.restore()
             }
 
