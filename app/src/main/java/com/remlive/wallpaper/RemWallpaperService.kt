@@ -182,7 +182,7 @@ class RemWallpaperService : WallpaperService() {
                 9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
                 13 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
-                    72f to floorY, 70f to 168f, 66f to 137f, moveToX to moveToY)
+                    88f to floorY, 88f to 130f, 84f to 112f, moveToX to moveToY)
                 3, 7, 10 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
                 else -> listOf(moveFromX to moveFromY,
