@@ -27,6 +27,7 @@ internal object RemSprite {
     // new Paint for every pixel on every 80 ms wallpaper frame.
     private val pixelPaint = Paint().apply { isAntiAlias = false; isDither = false; isFilterBitmap = false }
     private val posePaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
+    private val motionPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
     private val propPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
@@ -151,11 +152,7 @@ internal object RemSprite {
         val src = Rect(column * FRAME_W, row * FRAME_H,
             (column + 1) * FRAME_W, (row + 1) * FRAME_H)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
-        val paint = Paint().apply {
-            isFilterBitmap = false
-            isAntiAlias = false
-            isDither = false
-        }
+        val paint = motionPaint
         if (facingLeft) {
             canvas.save()
             canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
@@ -407,14 +404,9 @@ internal object RemSprite {
 
     /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float) {
-        val face = Paint().apply {
-            color = Color.rgb(244, 194, 181)
-            isAntiAlias = false
-            isDither = false
-        }
         // The fringe hides the other eye. Cover only the tiny visible-eye cluster,
         // so the eye simply disappears for the blink instead of adding a lid line.
-        canvas.drawRect(x + 27f, y + 22f, x + 29f, y + 23f, face)
+        pixel(canvas, x + 27f, y + 22f, 2f, 1f, Color.rgb(244, 194, 181))
     }
 
     /** Barely perceptible breathing keeps settled poses alive without changing the model. */
