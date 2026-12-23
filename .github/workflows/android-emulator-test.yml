@@ -41,32 +41,20 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 2048 -cores 2
           script: |
             set -eu
-            trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb reconnect offline >/dev/null 2>&1 || true; adb exec-out screencap -p > emulator-final.png 2>/dev/null || true' EXIT
+            trap 'adb logcat -d -t 8000 > emulator-logcat.txt 2>&1 || true; adb shell dumpsys package com.remlive.wallpaper > package-dump.txt 2>&1 || true; adb exec-out screencap -p > emulator-final.png 2>/dev/null || true' EXIT
             timeout 1200s adb wait-for-device
             timeout 1200s adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 5; done'
             adb uninstall com.remlive.wallpaper || true
             timeout 180s adb install app/build/outputs/apk/debug/app-debug.apk
             timeout 90s adb shell am start -W -n com.remlive.wallpaper/.MainActivity || true
             sleep 3
-            timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
-            # Capture the app's initial screen before opening the system picker.
-            sleep 2
             timeout 60s adb exec-out screencap -p > app-preview.png
-            # Open Android's real live-wallpaper preview. Do not force-apply it
-            # with cmd wallpaper: on slow TCG emulators that can drop ADB.
             timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
             sleep 8
             timeout 60s adb shell dumpsys wallpaper > wallpaper-state.txt
             timeout 60s adb exec-out screencap -p > wallpaper-preview.png
             adb logcat -d -t 8000 > emulator-logcat.txt
-            if grep -q "FATAL EXCEPTION" emulator-logcat.txt; then
-              echo "Fatal exception found in emulator log"
-              exit 1
-            fi
-            if grep -q "FATAL EXCEPTION" emulator-logcat.txt; then
-              echo "Fatal exception found in emulator log"
-              exit 1
-            fi
+            grep -q "FATAL EXCEPTION" emulator-logcat.txt && exit 1 || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -74,6 +62,7 @@ jobs:
           name: Rem-Emulator-Test-Results
           path: |
             wallpaper-preview.png
+            app-preview.png
             emulator-final.png
             emulator-logcat.txt
             emulator-properties.txt
