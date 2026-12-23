@@ -295,7 +295,7 @@ internal object RemSprite {
     }
 
     /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
-    fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int, facingLeft: Boolean = false) {
+    fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int, facingLeft: Boolean = false, alpha: Int = 255) {
         val index = frame.coerceIn(0, 7)
         val column = index % COLUMNS
         val row = index / COLUMNS
@@ -303,6 +303,7 @@ internal object RemSprite {
             (column + 1) * FRAME_W, (row + 1) * FRAME_H)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
         val paint = motionPaint
+        paint.alpha = alpha.coerceIn(0, 255)
         if (facingLeft) {
             canvas.save()
             canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
@@ -311,6 +312,7 @@ internal object RemSprite {
         } else {
             canvas.drawBitmap(motionBitmap(context), src, dst, paint)
         }
+        paint.alpha = 255
     }
 
     private fun drawPose(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int,
@@ -495,39 +497,36 @@ internal object RemSprite {
         pixel(canvas, x + 32f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
     }
 
-    /** Tea pause: cup rests on the nearby table, then lifts with the existing sip pose. */
-    fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipping: Boolean, now: Long) {
-        if (sipping) {
-            // Motion frame 7 is the existing bent-arm sip pose from the motion atlas.
-            drawMotion(canvas, context, x, y, 7, false)
-            val cupX = x + 28f
-            val cupY = y + 29f
-            // Cup rim, warm tea, ceramic body and a tiny handle, all joined to the hand.
-            pixel(canvas, cupX, cupY, 6f, 1f, Color.rgb(58, 43, 69))
-            pixel(canvas, cupX + 1f, cupY + 1f, 4f, 1f, Color.rgb(171, 112, 103))
-            pixel(canvas, cupX + 1f, cupY + 2f, 4f, 3f, Color.rgb(225, 203, 190))
-            pixel(canvas, cupX + 2f, cupY + 2f, 2f, 1f, Color.rgb(192, 119, 89))
-            pixel(canvas, cupX + 5f, cupY + 2f, 2f, 2f, Color.rgb(225, 203, 190))
-            pixel(canvas, cupX + 2f, cupY + 5f, 3f, 1f, Color.rgb(111, 91, 112))
-        } else {
-            drawPose(canvas, context, x, y, 4, false)
-            // Cup rests on the desk surface to Rem's right. Keep it above her lap
-            // and add a one-pixel saucer/shadow so it reads as grounded on the tabletop.
-            val cupX = x + 37f
-            val cupY = y + 22f
-            pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f, Color.argb(105, 28, 25, 45))
+    /** Tea pause: Rem eases the cup from the desk to her hand and back. */
+    fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipBlend: Float, now: Long) {
+        val blend = sipBlend.coerceIn(0f, 1f)
+        val restAlpha = (255f * (1f - blend)).toInt()
+        val sipAlpha = (255f * blend).toInt()
+        if (restAlpha > 0) drawPose(canvas, context, x, y, 4, false, restAlpha)
+        if (sipAlpha > 0) drawMotion(canvas, context, x, y, 7, false, sipAlpha)
+
+        // Interpolate the cup between its desk position and the raised hand.
+        val cupX = x + 37f - 9f * blend
+        val cupY = y + 22f + 7f * blend
+        if (blend < 0.08f) {
+            pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f,
+                Color.argb((105f * (1f - blend / 0.08f)).toInt(), 28, 25, 45))
             pixel(canvas, cupX, cupY + 6f, 8f, 1f, Color.rgb(102, 83, 112))
-            pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(65, 48, 77))
-            pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
-            pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
-            pixel(canvas, cupX + 2f, cupY + 2f, 3f, 1f, Color.rgb(174, 104, 76))
-            pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
-            pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
+        }
+        pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(58, 43, 69))
+        pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
+        pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
+        pixel(canvas, cupX + 2f, cupY + 2f, 3f, 1f, Color.rgb(174, 104, 76))
+        pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
+        pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
+
+        if (blend < 0.55f) {
             val steamPhase = (now / 420L) % 4L
-            val steamColor = Color.argb(105, 235, 221, 218)
-            pixel(canvas, cupX + 2f + (steamPhase % 2L).toFloat(), cupY - 2f, 1f, 2f, steamColor)
+            val steamAlpha = (105f * (1f - blend / 0.55f)).toInt().coerceIn(0, 105)
+            pixel(canvas, cupX + 2f + (steamPhase % 2L).toFloat(), cupY - 2f, 1f, 2f,
+                Color.argb(steamAlpha, 235, 221, 218))
             pixel(canvas, cupX + 5f - (steamPhase % 2L).toFloat(), cupY - 4f, 1f, 2f,
-                Color.argb(72, 235, 221, 218))
+                Color.argb((steamAlpha * 0.68f).toInt(), 235, 221, 218))
         }
     }
 
