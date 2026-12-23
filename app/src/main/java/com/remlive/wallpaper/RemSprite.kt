@@ -572,10 +572,10 @@ internal object RemSprite {
         val eye = when (pose) {
             0 -> intArrayOf(26, 16, 4, 3)
             1 -> intArrayOf(26, 17, 4, 2)
-            2 -> intArrayOf(27, 24, 3, 2)
+            2 -> intArrayOf(28, 24, 3, 2)
             3 -> intArrayOf(26, 18, 4, 2)
             4 -> intArrayOf(26, 25, 4, 2)
-            7 -> intArrayOf(27, 16, 3, 3)
+            7 -> intArrayOf(29, 22, 3, 2)
             else -> return
         }
         pixel(canvas, x + eye[0], y + eye[1], eye[2].toFloat(), eye[3].toFloat(),
