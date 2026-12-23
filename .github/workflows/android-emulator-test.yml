@@ -5,6 +5,9 @@ on:
     branches: [ main ]
 permissions:
   contents: read
+concurrency:
+  group: android-emulator-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   emulator-smoke-test:
     # Hosted Linux runners have no KVM. Allow the emulator's software backend
