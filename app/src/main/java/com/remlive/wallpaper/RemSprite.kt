@@ -169,6 +169,35 @@ internal object RemSprite {
         for (frame in 0 until 8) {
             val ox = (frame % 4) * 48
             val oy = (frame / 4) * 64
+            // Fine blue-violet folds in the dark maid fabric break up broad flat
+            // areas while keeping the original skirt and sleeve silhouette intact.
+            for (y in 33 until 51) for (x in 10 until 39) {
+                val index = (oy + y) * width + ox + x
+                val color = pixels[index]
+                if (Color.alpha(color) < 180) continue
+                val r = Color.red(color)
+                val g = Color.green(color)
+                val b = Color.blue(color)
+                if (r !in 18..105 || g !in 18..118 || b !in 42..158 || b < r + 4) continue
+                if ((x * 3 + y * 5 + frame * 7) % 13 != 0) continue
+                var fabricNeighbors = 0
+                for ((nx, ny) in arrayOf(x - 1 to y, x + 1 to y, x to y - 1, x to y + 1)) {
+                    if (nx !in 0 until 48 || ny !in 0 until 64) continue
+                    val neighbor = pixels[(oy + ny) * width + ox + nx]
+                    val nr = Color.red(neighbor)
+                    val ng = Color.green(neighbor)
+                    val nb = Color.blue(neighbor)
+                    if (Color.alpha(neighbor) > 180 && nr in 18..115 && ng in 18..125 && nb in 42..165) {
+                        fabricNeighbors++
+                    }
+                }
+                if (fabricNeighbors >= 2) {
+                    pixels[index] = Color.argb(Color.alpha(color),
+                        (r + 9).coerceAtMost(255),
+                        (g + 9).coerceAtMost(255),
+                        (b + 17).coerceAtMost(255))
+                }
+            }
             for (path in paths) for (point in path) {
                 val x = point[0] + shifts[frame][0]
                 val y = point[1] + shifts[frame][1]
