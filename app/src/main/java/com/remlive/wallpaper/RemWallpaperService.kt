@@ -259,6 +259,7 @@ class RemWallpaperService : WallpaperService() {
                 x in 82f..126f && y in 140f..222f -> 0  // actual desk chair
                 x in 88f..155f && y in 92f..184f -> 0  // gaming desk
                 x in 2f..49f && y in 38f..126f -> 9  // window
+                x in 45f..88f && y in 55f..108f -> 13 // shelf plant
                 x in 0f..70f && y in 150f..218f -> 10 // bed: phone and headphones
                 x in 42f..150f && y in 236f..310f -> 1 // tea table requests a visit to the visible chair
                 else -> -1
