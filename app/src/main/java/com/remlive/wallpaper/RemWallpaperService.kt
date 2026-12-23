@@ -659,10 +659,12 @@ class RemWallpaperService : WallpaperService() {
                     0, destinationPose, progress, sittingDown = true, facingLeft = transitionFacing)
             } else if (activity == 1) {
                 val teaElapsed = now - activityStartedAt
-                val teaSipActive = teaElapsed >= 3_500L &&
-                    ((teaElapsed - 3_500L) % 9_000L) < 2_700L
+                val sipPhase = if (teaElapsed < 3_500L) -1L else (teaElapsed - 3_500L) % 9_000L
+                val sipBlend = if (sipPhase < 0L || sipPhase >= 2_700L) 0f else {
+                    minOf(1f, sipPhase / 420f, (2_700L - sipPhase) / 420f).coerceIn(0f, 1f)
+                }
                 RemSprite.drawTeaBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f,
-                    teaSipActive, now)
+                    sipBlend, now)
             } else if (activity == 10) {
                 // Phone and headphones are drawn as one pixel-art accessory pass,
                 // only for this activity; reading never inherits these details.
