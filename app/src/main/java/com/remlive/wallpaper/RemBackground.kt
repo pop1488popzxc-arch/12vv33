@@ -37,8 +37,10 @@ internal object RemBackground {
     fun drawDeskChairSeatFront(canvas: Canvas, context: Context) {
         val image = bitmap(context)
         // Source artwork is 192x320; draw() maps it to a 160x320 room canvas.
-        // This narrow strip is the front lip of the desk chair seat.
-        canvas.drawBitmap(image, Rect(103, 194, 145, 201), Rect(85, 194, 121, 201), bitmapPaint)
+        // Copy only the chair's narrow front lip from the room artwork. The
+        // earlier oversized strip sat too low and extended left into the backrest,
+        // making Rem read as perched on the chair rather than seated in it.
+        canvas.drawBitmap(image, Rect(109, 190, 143, 197), Rect(91, 190, 119, 197), bitmapPaint)
     }
 
 }
