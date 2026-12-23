@@ -693,7 +693,7 @@ class RemWallpaperService : WallpaperService() {
                     blinkUntil = now + 135L
                     nextBlinkAt = blinkUntil + Random.nextLong(2_500L, 5_200L)
                 }
-                if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f)
+                if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f, pose)
             }
             // Smoking details are part of the window-sitting character pass, not room-space overlays.
             renderStage = "touch effects / finish"
