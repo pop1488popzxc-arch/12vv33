@@ -86,7 +86,7 @@ class RemWallpaperService : WallpaperService() {
             7 -> Random.nextLong(9_000L, 14_000L)
             6, 8 -> Random.nextLong(4_500L, 7_500L)
             4 -> Random.nextLong(16_000L, 24_000L)
-            9 -> Random.nextLong(9_000L, 15_000L)
+            9 -> Random.nextLong(14_000L, 21_000L)
             10 -> Random.nextLong(10_000L, 17_000L)
             11 -> Random.nextLong(8_000L, 14_000L)
             12 -> Random.nextLong(16_000L, 22_000L)
@@ -221,7 +221,7 @@ class RemWallpaperService : WallpaperService() {
             // the last two destinations.
             val pool = listOf(
                 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
-                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 10,
+                5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10,
                 11, 11, 12, 12, 12, 12, 12, 12, 12
             ).filter { it != previous && it != previousActivity }
             return pool.random()
@@ -356,18 +356,18 @@ class RemWallpaperService : WallpaperService() {
                 c.clipRect(9f, 43f, 46f, 126f)
                 val rainStep = now / 120L
                 // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
-                for (i in 0 until 19) {
+                for (i in 0 until 27) {
                     val speed = 1 + (i % 2)
                     val phase = (i * 29 + rainStep * speed / 2L) % 104L
                     val y = 37 + phase.toInt()
                     val drift = ((rainStep / 5L + i * 3L) % 5L).toInt()
                     val x = 10 + ((i * 13 + drift) % 35)
-                    val alpha = 48 + (i * 7 % 43)
+                    val alpha = 58 + (i * 7 % 55)
                     rect(c, x, y, 1, if (i % 5 == 0) 3 else 2,
                         Color.argb(alpha, 139, 174, 218))
                 }
                 // A few nearer drops catch the window light without turning into white bars.
-                for (i in 0 until 5) {
+                for (i in 0 until 8) {
                     val phase = (i * 23 + rainStep * (2 + i % 2)) % 101L
                     val y = 40 + phase.toInt()
                     val x = 11 + ((i * 17 + rainStep / 3L) % 34L).toInt()
@@ -375,12 +375,33 @@ class RemWallpaperService : WallpaperService() {
                     if (i % 2 == 0) rect(c, x + 1, y + 2, 1, 1,
                         Color.argb(48, 147, 184, 225))
                 }
-                // Slow, faint beads on the pane provide a subtle foreground layer.
-                for (i in 0 until 3) {
-                    val x = 16 + i * 13
-                    val y = 45 + ((i * 27 + now / 520L).toInt() % 75)
-                    rect(c, x, y, 1, 2, Color.argb(82, 185, 207, 235))
-                    rect(c, x, y + 2, 1, 2, Color.argb(35, 155, 187, 224))
+                // Slow, faint beads cling to the glass; unlike the distant rain,
+                // these barely move and make the pane itself readable.
+                for (i in 0 until 4) {
+                    val x = 13 + i * 10
+                    val y = 45 + ((i * 27 + now / 680L).toInt() % 75)
+                    rect(c, x, y, 1, 2, Color.argb(92, 185, 207, 235))
+                    rect(c, x, y + 2, 1, 2, Color.argb(42, 155, 187, 224))
+                }
+                // A tiny pair of headlights glides through the distant street
+                // every so often, entirely behind the window frame.
+                val trafficPhase = (now % 38_000L).toInt()
+                if (trafficPhase in 2_000..7_500) {
+                    val progress = (trafficPhase - 2_000) / 5_500f
+                    val carX = (11f + progress * 29f).toInt()
+                    val carY = 108 + (progress * 3f).toInt()
+                    rect(c, carX, carY, 2, 1, Color.argb(115, 255, 190, 133))
+                    rect(c, carX + 3, carY, 2, 1, Color.argb(100, 255, 211, 157))
+                    rect(c, carX + 1, carY + 1, 4, 1, Color.argb(35, 255, 151, 129))
+                }
+                // Rare distant lightning softly brightens only the outdoor view.
+                // No flash is drawn over Rem or the room interior.
+                val lightningPhase = now % 53_000L
+                if (lightningPhase < 180L) {
+                    rect(c, 9, 43, 37, 83, Color.argb(24, 184, 203, 255))
+                    rect(c, 31, 51, 1, 5, Color.argb(125, 216, 225, 255))
+                    rect(c, 29, 55, 2, 2, Color.argb(105, 216, 225, 255))
+                    rect(c, 30, 57, 1, 5, Color.argb(95, 216, 225, 255))
                 }
                 c.restore()
             }
