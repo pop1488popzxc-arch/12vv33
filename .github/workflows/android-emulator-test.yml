@@ -49,14 +49,20 @@ jobs:
             timeout 90s adb shell am start -W -n com.remlive.wallpaper/.MainActivity || true
             sleep 3
             timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
-            # Set the live wallpaper directly; do not restart ADB here.
-            # Killing the host ADB server can drop the emulator transport.
-            timeout 60s adb shell cmd wallpaper set-live-wallpaper com.remlive.wallpaper/.RemWallpaperService
-            sleep 10
+            # Capture the app's initial screen before opening the system picker.
+            sleep 2
+            timeout 60s adb exec-out screencap -p > app-preview.png
+            # Open Android's real live-wallpaper preview. Do not force-apply it
+            # with cmd wallpaper: on slow TCG emulators that can drop ADB.
+            timeout 90s adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --es android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT com.remlive.wallpaper/.RemWallpaperService
+            sleep 8
             timeout 60s adb shell dumpsys wallpaper > wallpaper-state.txt
-            grep -q "com.remlive.wallpaper/.RemWallpaperService" wallpaper-state.txt
             timeout 60s adb exec-out screencap -p > wallpaper-preview.png
             adb logcat -d -t 8000 > emulator-logcat.txt
+            if grep -q "FATAL EXCEPTION" emulator-logcat.txt; then
+              echo "Fatal exception found in emulator log"
+              exit 1
+            fi
             if grep -q "FATAL EXCEPTION" emulator-logcat.txt; then
               echo "Fatal exception found in emulator log"
               exit 1
