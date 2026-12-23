@@ -326,20 +326,15 @@ class RemWallpaperService : WallpaperService() {
 
         /** A quiet plant-care pause; the watering can rests on the shelf, not by Rem's hand. */
         private fun drawPlantCare(c: Canvas, now: Long) {
-            val pulse = ((now / 420L) % 4L).toInt()
-            rect(c, 69, 76, 6, 5, Color.rgb(45, 54, 91))
-            rect(c, 70, 77, 4, 3, Color.rgb(92, 139, 173))
-            rect(c, 71, 75, 2, 1, Color.rgb(45, 54, 91))
-            rect(c, 74, 77, 4, 1, Color.rgb(92, 139, 173))
-            rect(c, 77, 76, 1, 2, Color.rgb(45, 54, 91))
-            for (i in 0 until 3) {
-                val y = 79 + ((now / (190L + i * 35L) + i * 2L) % 5L).toInt()
-                val x = 78 + ((i + pulse) % 2)
-                rect(c, x, y, 1, 1, Color.argb(150 - i * 28, 126, 202, 229))
-            }
-            if (pulse == 1 || pulse == 3) {
-                rect(c, 80, 72, 1, 1, Color.argb(115, 177, 225, 175))
-                rect(c, 83, 68, 1, 1, Color.argb(95, 177, 225, 175))
+            // Keep this as a quiet plant-checking moment. The character has no
+            // dedicated watering pose, so avoid a floating watering can or
+            // detached droplets; only the plant itself gets a tiny leaf glint.
+            val pulse = ((now / 680L) % 5L).toInt()
+            if (pulse == 1) {
+                rect(c, 77, 67, 1, 1, Color.argb(105, 198, 226, 166))
+                rect(c, 81, 72, 1, 1, Color.argb(78, 198, 226, 166))
+            } else if (pulse == 3) {
+                rect(c, 75, 73, 1, 1, Color.argb(88, 198, 226, 166))
             }
         }
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
