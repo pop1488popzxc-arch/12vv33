@@ -91,7 +91,7 @@ class RemWallpaperService : WallpaperService() {
             11 -> Random.nextLong(8_000L, 14_000L)
             12 -> Random.nextLong(16_000L, 22_000L)
             13 -> Random.nextLong(8_000L, 13_000L)
-            1 -> Random.nextLong(9_000L, 15_000L)
+            1 -> Random.nextLong(13_000L, 19_000L)
             3 -> Random.nextLong(10_000L, 17_000L)
             else -> Random.nextLong(10_000L, 17_000L)
         }
@@ -238,7 +238,7 @@ class RemWallpaperService : WallpaperService() {
             // small spontaneous moments; avoid immediately repeating either of
             // the last two destinations.
             val pool = listOf(
-                0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
+                0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
                 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10,
                 11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13
             ).filter { it != previous && it != previousActivity }
@@ -596,9 +596,6 @@ class RemWallpaperService : WallpaperService() {
                 now < moveStartedAt + moveDuration + transitionDuration
             // The hand-held cup sprite is a brief sip, not a permanent costume:
             // Rem settles, raises the cup for a moment, then rests and repeats later.
-            val teaElapsed = now - activityStartedAt
-            val teaSipActive = teaElapsed >= 4_500L &&
-                ((teaElapsed - 4_500L) % 14_000L) < 3_200L
             val rx = pos.first.toInt()
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
@@ -614,7 +611,7 @@ class RemWallpaperService : WallpaperService() {
             }
             val walkFrame = if (facingLeft) (4 - walkPhase) % 4 else walkPhase
             val motionFrame = if (walking) -1 else when (activity) {
-                1 -> if (teaSipActive) 7 else -1 // lift the cup for short sips, then rest naturally
+                1 -> -1 // the tea renderer switches between table and sip pose
                 3 -> -1 // use the clean seated reading pose; avoid the mismatched motion-atlas frame
                 5 -> 4 // full-body stretch
                 6 -> 5 // yawn
@@ -658,6 +655,12 @@ class RemWallpaperService : WallpaperService() {
                 val transitionFacing = if (activity == 4) false else facingLeft
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, destinationPose, progress, sittingDown = true, facingLeft = transitionFacing)
+            } else if (activity == 1) {
+                val teaElapsed = now - activityStartedAt
+                val teaSipActive = teaElapsed >= 3_500L &&
+                    ((teaElapsed - 3_500L) % 9_000L) < 2_700L
+                RemSprite.drawTeaBreak(c, this@RemWallpaperService, rx - 24f, ry - 2f,
+                    teaSipActive, now)
             } else if (activity == 10) {
                 // Phone and headphones are drawn as one pixel-art accessory pass,
                 // only for this activity; reading never inherits these details.
