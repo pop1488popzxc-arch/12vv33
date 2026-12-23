@@ -500,8 +500,11 @@ internal object RemSprite {
     /** Tea pause: Rem eases the cup from the desk to her hand and back. */
     fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipBlend: Float, now: Long) {
         val blend = sipBlend.coerceIn(0f, 1f)
-        val restAlpha = (255f * (1f - blend)).toInt()
-        val sipAlpha = (255f * blend).toInt()
+        // The cup travels over the full reach, but the character silhouette changes
+        // over a short middle window to avoid a long translucent double-image.
+        val poseBlend = ((blend - 0.36f) / 0.28f).coerceIn(0f, 1f)
+        val restAlpha = (255f * (1f - poseBlend)).toInt()
+        val sipAlpha = (255f * poseBlend).toInt()
         if (restAlpha > 0) drawPose(canvas, context, x, y, 4, false, restAlpha)
         if (sipAlpha > 0) drawMotion(canvas, context, x, y, 7, false, sipAlpha)
 
