@@ -566,10 +566,20 @@ internal object RemSprite {
     }
 
     /** Briefly closes the visible eye by blending it into the face; no drawn eyelid stroke. */
-    fun drawBlink(canvas: Canvas, x: Float, y: Float) {
-        // The fringe hides the other eye. Cover only the central eye pixel for
-        // a single brief beat; avoid a horizontal eyelid stroke or a face patch.
-        pixel(canvas, x + 27f, y + 22f, 1f, 1f, Color.rgb(244, 194, 181))
+    fun drawBlink(canvas: Canvas, x: Float, y: Float, pose: Int) {
+        // Cover the actual visible-eye pixels with the matching face tone.
+        // This makes the eye briefly disappear; no drawn eyelid or dark stripe.
+        val eye = when (pose) {
+            0 -> intArrayOf(26, 16, 4, 3)
+            1 -> intArrayOf(26, 17, 4, 2)
+            2 -> intArrayOf(27, 24, 3, 2)
+            3 -> intArrayOf(26, 18, 4, 2)
+            4 -> intArrayOf(26, 25, 4, 2)
+            7 -> intArrayOf(27, 16, 3, 3)
+            else -> return
+        }
+        pixel(canvas, x + eye[0], y + eye[1], eye[2].toFloat(), eye[3].toFloat(),
+            Color.rgb(240, 232, 236))
     }
 
     /** Barely perceptible breathing keeps settled poses alive without changing the model. */
