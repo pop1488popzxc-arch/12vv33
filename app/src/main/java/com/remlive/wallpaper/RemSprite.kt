@@ -742,9 +742,17 @@ internal object RemSprite {
                 pixel(canvas, x + 24f + drift, y + 18f, 1f, 2f,
                     Color.argb((fade * 0.72f).toInt(), 205, 208, 222))
             }
-            if (puff >= 5) {
-                pixel(canvas, x + 26f + drift, y + 15f, 1f, 1f,
-                    Color.argb((fade * 0.48f).toInt(), 198, 202, 220))
+            if (puff >= 4) {
+                pixel(canvas, x + 26f + drift, y + 16f, 1f, 1f,
+                    Color.argb((fade * 0.54f).toInt(), 198, 202, 220))
+            }
+            if (puff >= 6) {
+                pixel(canvas, x + 23f + drift, y + 14f, 1f, 1f,
+                    Color.argb((fade * 0.38f).toInt(), 198, 202, 220))
+            }
+            if (puff >= 8) {
+                pixel(canvas, x + 25f + drift, y + 12f, 1f, 1f,
+                    Color.argb((fade * 0.24f).toInt(), 190, 196, 216))
             }
         }
     }
