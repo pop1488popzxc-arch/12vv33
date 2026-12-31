@@ -642,7 +642,9 @@ internal object RemSprite {
 
     /** Window cigarette and ember are anchored to the raised-hand area of the sill pose. */
     fun drawWindowSmoking(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
-        drawPose(canvas, context, x, y, 7, false)
+        // Reuse the existing raised-hand motion frame so the cigarette sits in
+        // a real hand-to-mouth pose instead of being pasted beside a resting arm.
+        drawMotion(canvas, context, x, y, 7, false)
         val phase = now % 7_200L
         val ember = if (phase < 1_100L) Color.rgb(255, 183, 104) else Color.rgb(205, 91, 83)
         // The cigarette remains tucked into the raised fingers; the ember brightens
