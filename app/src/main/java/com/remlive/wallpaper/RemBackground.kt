@@ -29,17 +29,6 @@ internal object RemBackground {
         // continuously for rain and character animation.
         canvas.drawBitmap(image, null, Rect(0, 0, 160, 320), bitmapPaint)
     }
-    /**
-     * Repaint the original chair's front seat edge over Rem after a seated pose.
-     * The room art is the source of truth, so the chair keeps its exact palette
-     * and pixel texture instead of getting a newly drawn, mismatched overlay.
-     */
-    fun drawDeskChairSeatFront(canvas: Canvas, context: Context) {
-        val image = bitmap(context)
-        // The room artwork is already 160x320, exactly matching the logical
-        // canvas. Sample the chair lip at its real room coordinates; do not
-        // rescale or shift a different part of the chair over Rem.
-        canvas.drawBitmap(image, Rect(91, 190, 119, 197), Rect(91, 190, 119, 197), bitmapPaint)
-    }
 
 }
+
