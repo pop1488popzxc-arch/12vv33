@@ -435,10 +435,13 @@ class RemWallpaperService : WallpaperService() {
                 // No flash is drawn over Rem or the room interior.
                 val lightningPhase = now % 53_000L
                 if (lightningPhase < 180L) {
-                    rect(c, 9, 43, 37, 83, Color.argb(24, 184, 203, 255))
-                    rect(c, 31, 51, 1, 5, Color.argb(125, 216, 225, 255))
-                    rect(c, 29, 55, 2, 2, Color.argb(105, 216, 225, 255))
-                    rect(c, 30, 57, 1, 5, Color.argb(95, 216, 225, 255))
+                    // Keep lightning outside and localized: a few short, broken
+                    // strokes instead of tinting the entire pane with a rectangle.
+                    rect(c, 31, 51, 1, 3, Color.argb(125, 216, 225, 255))
+                    rect(c, 29, 54, 2, 2, Color.argb(105, 216, 225, 255))
+                    rect(c, 30, 56, 1, 4, Color.argb(95, 216, 225, 255))
+                    rect(c, 28, 60, 2, 1, Color.argb(62, 190, 211, 250))
+                    rect(c, 32, 63, 1, 2, Color.argb(48, 190, 211, 250))
                 }
                 // Barely visible pane reflections sit above the distant drops,
                 // reinforcing that the rain is beyond the glass, not in the room.
