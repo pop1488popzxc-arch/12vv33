@@ -7,6 +7,7 @@ import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import kotlin.math.sin
 import kotlin.random.Random
@@ -40,10 +41,10 @@ class RemWallpaperService : WallpaperService() {
         private var pendingActivity = -1
         private var movementWaypoints: List<Pair<Float, Float>> = emptyList()
         private var previousActivity = -1
-        private var nextPageTurnAt = System.currentTimeMillis() + Random.nextLong(7_000L, 13_000L)
+        private var nextPageTurnAt = SystemClock.uptimeMillis() + Random.nextLong(7_000L, 13_000L)
         private var pageTurnUntil = 0L
         // Natural, irregular blink timing; the eyelid is visible for only a few frames.
-        private var nextBlinkAt = System.currentTimeMillis() + Random.nextLong(2_800L, 5_800L)
+        private var nextBlinkAt = SystemClock.uptimeMillis() + Random.nextLong(2_800L, 5_800L)
         private var blinkUntil = 0L
         private var renderStage = "starting"
         // Keep rain visible in every session so the window ambience is actually noticed.
@@ -51,7 +52,7 @@ class RemWallpaperService : WallpaperService() {
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
-                if (visible) handler.postDelayed(this, 50L)
+                if (visible) handler.postDelayed(this, 40L)
             }
         }
 
@@ -62,7 +63,7 @@ class RemWallpaperService : WallpaperService() {
             moveFromY = initial.second
             moveToX = initial.first
             moveToY = initial.second
-            moveStartedAt = System.currentTimeMillis()
+            moveStartedAt = SystemClock.uptimeMillis()
             nextActivityChangeAt = moveStartedAt + Random.nextLong(16_000L, 25_000L)
         }
 
@@ -293,7 +294,7 @@ class RemWallpaperService : WallpaperService() {
                 else -> -1
             }
             if (target < 0 || target == currentActivity || pendingActivity >= 0) return
-            val now = System.currentTimeMillis()
+            val now = SystemClock.uptimeMillis()
             // Do not queue a destination halfway through a walk or sit/stand blend.
             // This keeps touch requests deterministic and prevents a stale pending trip.
             if (transitionKind != 0 || now - moveStartedAt < moveDuration) return
@@ -315,9 +316,9 @@ class RemWallpaperService : WallpaperService() {
                 val s = kotlin.math.min(surfaceHolder.surfaceFrame.width() / 160f, surfaceHolder.surfaceFrame.height() / 320f)
                 touchX = (event.x - (surfaceHolder.surfaceFrame.width() - 160f*s)/2f) / s
                 touchY = (event.y - (surfaceHolder.surfaceFrame.height() - 320f*s)/2f) / s
-                if (event.action == MotionEvent.ACTION_DOWN) touchAt = System.currentTimeMillis()
+                if (event.action == MotionEvent.ACTION_DOWN) touchAt = SystemClock.uptimeMillis()
                 if (event.action == MotionEvent.ACTION_UP) {
-                    val now = System.currentTimeMillis()
+                    val now = SystemClock.uptimeMillis()
                     val characterPos = movementPosition(now)
                     if (kotlin.math.abs(touchX - characterPos.first) <= 24f &&
                         kotlin.math.abs(touchY - characterPos.second) <= 34f) {
@@ -642,7 +643,7 @@ class RemWallpaperService : WallpaperService() {
             c.save()
             c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
             c.scale(scale, scale)
-            val now = System.currentTimeMillis()
+            val now = SystemClock.uptimeMillis()
             if (transitionKind == 1 && now - transitionStartedAt >= transitionDuration) {
                 transitionKind = 0
                 startMovementToPending(now)
