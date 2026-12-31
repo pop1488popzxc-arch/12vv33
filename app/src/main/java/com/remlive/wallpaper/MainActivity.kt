@@ -15,6 +15,9 @@ import android.widget.TextView
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(17, 25, 45)
+        window.navigationBarColor = Color.rgb(17, 25, 45)
+        window.decorView.systemUiVisibility = 0
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -28,7 +31,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "Маленькая пиксельная Рем живёт своей жизнью."
+            text = "Уютная ночная комнатка, где Рем играет, отдыхает и занимается своими делами."
             textSize = 16f
             setTextColor(Color.rgb(190, 218, 241))
             gravity = Gravity.CENTER
@@ -41,14 +44,28 @@ class MainActivity : Activity() {
             setOnClickListener { openWallpaperPreview() }
         }
         val details = TextView(this).apply {
-            text = "Рем играет, пьёт чай, прибирается, читает и засыпает. Коснись комнаты, чтобы поздороваться. Сцены сменяются автоматически."
+            text = "Рем играет за компьютером, слушает музыку, пьёт чай, читает, рисует, перекусывает и засыпает. Сцены меняются самостоятельно, а касания помогают выбрать занятие."
             textSize = 14f
             setTextColor(Color.rgb(205, 211, 224))
             gravity = Gravity.CENTER
             setPadding(0, dp(24), 0, 0)
         }
+        val controlsTitle = TextView(this).apply {
+            text = "Управление комнаткой"
+            textSize = 15f
+            setTextColor(Color.rgb(226, 218, 250))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(22), 0, dp(6))
+        }
+        val controls = TextView(this).apply {
+            text = "Коснись Рем — она ответит сердечком.\nКровать: музыка или портативная игра; долгое нажатие — сон.\nОкно: перекур; долгое нажатие — смотреть дождь.\nСтолик: чай; долгое нажатие — рисовать в блокноте.\nРастение на полке — проверить листья."
+            textSize = 13f
+            setTextColor(Color.rgb(172, 190, 219))
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(3).toFloat(), 1f)
+        }
         val lockInfo = TextView(this).apply {
-            text = "Экран блокировки зависит от версии Android и прошивки телефона."
+            text = "Версия 1.2.0 · Экран блокировки зависит от Android и прошивки телефона."
             textSize = 13f
             setTextColor(Color.rgb(145, 169, 199))
             gravity = Gravity.CENTER
@@ -58,6 +75,8 @@ class MainActivity : Activity() {
         root.addView(subtitle, matchWrap())
         root.addView(install, matchWrap())
         root.addView(details, matchWrap())
+        root.addView(controlsTitle, matchWrap())
+        root.addView(controls, matchWrap())
         root.addView(lockInfo, matchWrap())
         setContentView(root)
     }
