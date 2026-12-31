@@ -531,24 +531,28 @@ internal object RemSprite {
         val edge = Color.rgb(145, 165, 196)
         val screen = Color.rgb(22, 43, 82)
         val pulse = (now / 340L) % 4L
-        // Landscape console sits across her lap, with the grips connected to the case.
-        pixel(canvas, x + 13f, y + 39f, 22f, 1f, outline)
-        pixel(canvas, x + 12f, y + 40f, 24f, 8f, outline)
-        pixel(canvas, x + 14f, y + 41f, 20f, 6f, shell)
-        pixel(canvas, x + 15f, y + 41f, 12f, 6f, edge)
-        pixel(canvas, x + 16f, y + 42f, 10f, 4f, screen)
-        // Tiny platform scene animates inside the screen without moving the device.
-        pixel(canvas, x + 17f + (pulse % 3L).toFloat(), y + 44f, 2f, 1f, Color.rgb(104, 190, 211))
-        pixel(canvas, x + 19f, y + 43f, 1f, 1f, Color.rgb(250, 210, 135))
-        pixel(canvas, x + 22f, y + 45f, 3f, 1f, Color.rgb(105, 173, 139))
-        pixel(canvas, x + 26f, y + 42f, 1f, 3f, Color.rgb(115, 177, 220))
-        // D-pad and action buttons remain within the two hand grips.
-        pixel(canvas, x + 29f, y + 43f, 1f, 3f, outline)
-        pixel(canvas, x + 28f, y + 44f, 3f, 1f, outline)
-        pixel(canvas, x + 33f, y + 43f, 1f, 1f, Color.rgb(230, 129, 158))
-        pixel(canvas, x + 35f, y + 45f, 1f, 1f, Color.rgb(126, 185, 224))
-        pixel(canvas, x + 15f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
-        pixel(canvas, x + 32f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
+        // Smaller rounded handheld with distinct grips, screen, d-pad and buttons.
+        pixel(canvas, x + 17f, y + 39f, 16f, 1f, outline)
+        pixel(canvas, x + 15f, y + 40f, 20f, 6f, outline)
+        pixel(canvas, x + 16f, y + 45f, 3f, 2f, outline)
+        pixel(canvas, x + 31f, y + 45f, 3f, 2f, outline)
+        pixel(canvas, x + 18f, y + 41f, 14f, 4f, shell)
+        pixel(canvas, x + 20f, y + 41f, 9f, 4f, edge)
+        pixel(canvas, x + 21f, y + 42f, 7f, 2f, screen)
+        // Tiny platform scene moves only inside the display.
+        canvas.save()
+        canvas.clipRect(x + 21f, y + 42f, x + 28f, y + 44f)
+        pixel(canvas, x + 21f + (pulse % 3L).toFloat(), y + 43f, 2f, 1f,
+            Color.rgb(104, 190, 211))
+        pixel(canvas, x + 25f, y + 42f, 1f, 1f, Color.rgb(250, 210, 135))
+        canvas.restore()
+        // Left-hand d-pad and two bright action buttons on the right grip.
+        pixel(canvas, x + 17f, y + 41f, 1f, 4f, outline)
+        pixel(canvas, x + 16f, y + 42f, 3f, 1f, outline)
+        pixel(canvas, x + 31f, y + 41f, 1f, 1f, Color.rgb(230, 129, 158))
+        pixel(canvas, x + 33f, y + 43f, 1f, 1f, Color.rgb(126, 185, 224))
+        pixel(canvas, x + 19f, y + 46f, 2f, 1f, Color.rgb(52, 62, 100))
+        pixel(canvas, x + 30f, y + 46f, 2f, 1f, Color.rgb(52, 62, 100))
     }
 
     /** Desk gaming: monitor graphics sit behind Rem; the controller stays in her hands. */
