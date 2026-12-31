@@ -45,6 +45,10 @@ jobs:
           fi
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+      - name: Fetch high-resolution room artwork
+        run: |
+          curl --fail --location --retry 3 "https://cdn.openart.ai/openart-uploads/production/attachment-transfers/6fa64705294d5c24fac6ee0130020c2f141c8900aff94a8a09a2f5b9e93022f9.png" --output app/src/main/res/raw/rem_room_image.png
+          rm app/src/main/res/raw/rem_room_image.txt
       - name: Build APK
         run: gradle assembleDebug
       - name: Clean install and launch live wallpaper on emulator
