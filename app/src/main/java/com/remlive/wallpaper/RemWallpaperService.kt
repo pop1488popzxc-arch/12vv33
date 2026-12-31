@@ -378,6 +378,20 @@ class RemWallpaperService : WallpaperService() {
             rect(c, 35, 148, 3, 2, Color.argb(lampAlpha / 3, 255, 157, 111))
             rect(c, 17, 155, 4, 1, Color.argb(lampAlpha / 3, 255, 150, 103))
             rect(c, 9, 144, 1, 2, Color.argb(lampAlpha / 2, 255, 157, 111))
+            // A few slow dust motes catch the warm lamp light. They stay near
+            // the lamp's pool and never drift across Rem, the window, or furniture.
+            val moteBeat = now / 520L
+            for (i in 0 until 3) {
+                val drift = ((moteBeat / (2 + i) + i * 7L) % 13L).toInt()
+                val moteX = 21 + ((i * 6 + drift) % 17)
+                val moteY = 132 + ((i * 5 + (moteBeat / 3L).toInt()) % 18)
+                val moteAlpha = 34 + ((moteBeat + i * 13L) % 24L).toInt()
+                rect(c, moteX, moteY, 1, 1, Color.argb(moteAlpha, 255, 211, 166))
+                if ((moteBeat + i * 5L) % 7L == 0L) {
+                    rect(c, moteX + 1, moteY, 1, 1,
+                        Color.argb(moteAlpha / 2, 255, 194, 143))
+                }
+            }
 
             // A few restrained reflections on the floorboards below the desk.
             if (screenPulse == 2) {
