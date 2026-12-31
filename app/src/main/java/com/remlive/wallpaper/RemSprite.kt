@@ -885,6 +885,7 @@ internal object RemSprite {
         val eye = when (pose) {
             0 -> 29f to 18f
             4 -> 29f to 26f
+            7 -> 28f to 18f // window-sill pose uses a slightly lower side-facing eye
             else -> return
         }
         val pulse = ((kotlin.math.sin(now / 900.0) + 1.0) * 0.5).toFloat()
@@ -900,6 +901,7 @@ internal object RemSprite {
         val eye = when (pose) {
             0 -> intArrayOf(27, 16, 4, 3)
             4 -> intArrayOf(27, 25, 4, 3)
+            7 -> intArrayOf(27, 17, 4, 3)
             else -> return
         }
         pixel(canvas, x + eye[0], y + eye[1], eye[2].toFloat(), eye[3].toFloat(),
