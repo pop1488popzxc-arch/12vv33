@@ -148,6 +148,7 @@ internal object RemSprite {
         }
         // Apply the hand-placed accents last so the general tonal pass cannot flatten them.
         addHairStrandGlints(pixels, width, height)
+        addHairRimHighlights(pixels, width, height)
         addMaidFabricAccents(pixels, width, height)
     }
 
@@ -228,6 +229,45 @@ internal object RemSprite {
                         (g + 16).coerceAtMost(255),
                         (b + 27).coerceAtMost(255)
                     )
+                }
+            }
+        }
+    }
+
+    /**
+     * Add a restrained cool rim to existing blue hair pixels beside darker locks.
+     * This sharpens strand separation while preserving every original pixel's
+     * position, alpha and silhouette.
+     */
+    private fun addHairRimHighlights(pixels: IntArray, width: Int, height: Int) {
+        if (width < 192 || height < 128) return
+        val source = pixels.copyOf()
+        for (frame in 0 until 8) {
+            val ox = (frame % 4) * FRAME_W
+            val oy = (frame / 4) * FRAME_H
+            for (y in 6 until 34) for (x in 6 until 42) {
+                val index = (oy + y) * width + ox + x
+                val color = source[index]
+                if (Color.alpha(color) < 190) continue
+                val r = Color.red(color)
+                val g = Color.green(color)
+                val b = Color.blue(color)
+                if (b < r + 16 || b < g + 4 || b !in 90..220) continue
+                if ((x * 7 + y * 11 + frame * 5) % 5 != 0) continue
+                var deepLockNeighbors = 0
+                for ((dx, dy) in arrayOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+                    val neighbor = source[(oy + y + dy) * width + ox + x + dx]
+                    if (Color.alpha(neighbor) < 180) continue
+                    val nr = Color.red(neighbor)
+                    val ng = Color.green(neighbor)
+                    val nb = Color.blue(neighbor)
+                    if (nb > nr + 10 && nb > ng + 2 && nb < b - 8) deepLockNeighbors++
+                }
+                if (deepLockNeighbors > 0) {
+                    pixels[index] = Color.argb(Color.alpha(color),
+                        (r + 1).coerceAtMost(255),
+                        (g + 4).coerceAtMost(255),
+                        (b + 8).coerceAtMost(255))
                 }
             }
         }
