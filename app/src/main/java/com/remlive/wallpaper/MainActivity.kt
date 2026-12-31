@@ -65,7 +65,7 @@ class MainActivity : Activity() {
             setLineSpacing(dp(3).toFloat(), 1f)
         }
         val lockInfo = TextView(this).apply {
-            text = "Версия 1.2.0 · Экран блокировки зависит от Android и прошивки телефона."
+            text = "Версия 1.2.1 · Экран блокировки зависит от Android и прошивки телефона."
             textSize = 13f
             setTextColor(Color.rgb(145, 169, 199))
             gravity = Gravity.CENTER
