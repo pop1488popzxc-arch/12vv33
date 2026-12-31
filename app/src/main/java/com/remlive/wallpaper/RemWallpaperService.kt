@@ -838,7 +838,7 @@ class RemWallpaperService : WallpaperService() {
                 drawSleepZ(c, rx, ry, now)
             }
             // Blink only in settled poses, never during walking or sit/stand blends.
-            if (!walking && transitionKind == 0) {
+            if (!walking && motionFrame < 0 && activity != 9 && transitionKind == 0) {
                 if (now >= nextBlinkAt && now >= blinkUntil) {
                     blinkUntil = now + 135L
                     nextBlinkAt = blinkUntil + Random.nextLong(2_500L, 5_200L)
