@@ -362,6 +362,30 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 75 + (breeze % 2), 73, 1, 1, Color.argb(88, 198, 226, 166))
             }
         }
+        /** Small drifting sleep marks appear only during the settled sleep activity. */
+        private fun drawSleepZ(c: Canvas, rx: Int, ry: Int, now: Long) {
+            val cycle = now % 3_600L
+            val progress = cycle / 3_600f
+            val alpha = (118f * (1f - progress)).toInt().coerceIn(0, 118)
+            val color = Color.argb(alpha, 193, 197, 237)
+            val baseX = rx - 7 + (progress * 3f).toInt()
+            val baseY = ry - 11 - (progress * 6f).toInt()
+            // Three short rows and one stepped diagonal form a tiny pixel Z.
+            rect(c, baseX, baseY, 3, 1, color)
+            rect(c, baseX + 2, baseY + 1, 1, 1, color)
+            rect(c, baseX + 1, baseY + 2, 1, 1, color)
+            rect(c, baseX, baseY + 3, 3, 1, color)
+            if (progress > 0.42f) {
+                val secondAlpha = (72f * (1f - progress)).toInt().coerceIn(0, 72)
+                val second = Color.argb(secondAlpha, 176, 183, 226)
+                val sx = baseX + 7
+                val sy = baseY - 5
+                rect(c, sx, sy, 2, 1, second)
+                rect(c, sx + 1, sy + 1, 1, 1, second)
+                rect(c, sx, sy + 2, 2, 1, second)
+            }
+        }
+
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
@@ -749,6 +773,9 @@ class RemWallpaperService : WallpaperService() {
             // room background until a pixel-accurate foreground mask is available.
             if (activity == 3 && !walking && now < pageTurnUntil) {
                 drawReadingPageTurn(c, rx, ry, now)
+            }
+            if (activity == 4 && !walking && transitionKind == 0) {
+                drawSleepZ(c, rx, ry, now)
             }
             // Blink only in settled poses, never during walking or sit/stand blends.
             if (!walking && transitionKind == 0) {
