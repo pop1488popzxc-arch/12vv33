@@ -85,6 +85,12 @@ internal object RemSprite {
         minComponentSize: Int
     ) {
         if (width < FRAME_W * COLUMNS || height < FRAME_H * 2) return
+        // PNG palette transparency in these old atlases includes alpha values
+        // of 1-2, not just 0. Normalize that invisible fringe first; otherwise
+        // those near-transparent debug pixels survive as colored edge specks.
+        for (i in pixels.indices) {
+            if (Color.alpha(pixels[i]) < 16) pixels[i] = Color.TRANSPARENT
+        }
         val visited = BooleanArray(width * height)
         val queue = IntArray(FRAME_W * FRAME_H)
         for (frameY in 0 until height / FRAME_H) {
@@ -94,7 +100,7 @@ internal object RemSprite {
                 for (localY in 0 until FRAME_H) {
                     for (localX in 0 until FRAME_W) {
                         val start = (top + localY) * width + left + localX
-                        if (visited[start] || Color.alpha(pixels[start]) == 0) continue
+                        if (visited[start] || Color.alpha(pixels[start]) < 16) continue
                         var read = 0
                         var write = 0
                         queue[write++] = start
@@ -110,7 +116,7 @@ internal object RemSprite {
                                 if (nx !in left until left + FRAME_W ||
                                     ny !in top until top + FRAME_H) continue
                                 val next = ny * width + nx
-                                if (!visited[next] && Color.alpha(pixels[next]) > 0) {
+                                if (!visited[next] && Color.alpha(pixels[next]) >= 16) {
                                     visited[next] = true
                                     if (write < queue.size) queue[write++] = next
                                 }
