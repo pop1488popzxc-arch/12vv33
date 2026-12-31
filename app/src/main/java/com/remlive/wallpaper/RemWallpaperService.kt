@@ -115,7 +115,15 @@ class RemWallpaperService : WallpaperService() {
             moveToY = target.second
             // Leaving the bed is a separate route: get off the mattress, lower
             // both feet to the floor, then walk across the room to the next seat.
-            movementWaypoints = if (targetActivity == 13 && (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10)) {
+            val oldOnBed = oldActivity == 3 || oldActivity == 4 || oldActivity == 7 || oldActivity == 10 || oldActivity == 14
+            val targetOnBed = targetActivity == 3 || targetActivity == 4 || targetActivity == 7 || targetActivity == 10 || targetActivity == 14
+            val oldAtWindow = oldActivity == 9 || oldActivity == 11
+            val targetAtWindow = targetActivity == 9 || targetActivity == 11
+            movementWaypoints = if ((oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) {
+                // Activities that share one piece of furniture switch in place;
+                // don't make Rem climb off the bed or sill just to change what she's doing.
+                listOf(oldPos.first to oldPos.second, target.first to target.second)
+            } else if (targetActivity == 13 && oldOnBed) {
                 // Step off the bed at its right edge, then use the narrow clear
                 // aisle left of the desk. Never pass through the desk surface.
                 listOf(oldPos.first to oldPos.second, 42f to oldPos.second,
@@ -126,7 +134,7 @@ class RemWallpaperService : WallpaperService() {
                 // Walk off the sill horizontally instead of dropping through furniture.
                 listOf(oldPos.first to oldPos.second, 48f to oldPos.second,
                     55f to oldPos.second, target.first to target.second)
-            } else if (oldActivity == 3 || oldActivity == 7 || oldActivity == 4 || oldActivity == 10) {
+            } else if (oldOnBed) {
                 listOf(
                     // The mattress extends well past Rem's starting anchor.
                     // Walk to its right edge before descending; stopping at x=45
@@ -158,7 +166,8 @@ class RemWallpaperService : WallpaperService() {
                 )
             }
             val walkingSpeed = Random.nextFloat() * 1.5f + 10.5f // 10.5–12 px/sec
-            moveDuration = ((routeLength / walkingSpeed) * 1_000f).toLong().coerceIn(3_800L, 13_000L)
+            moveDuration = if ((oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) 1L
+                else ((routeLength / walkingSpeed) * 1_000f).toLong().coerceIn(3_800L, 13_000L)
             activityStartedAt = now + moveDuration + (if (isSeatedActivity(targetActivity)) transitionDuration else 0L)
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
@@ -200,7 +209,7 @@ class RemWallpaperService : WallpaperService() {
                         moveToX to moveToY)
                 } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     70f to floorY, 70f to 140f, moveToX to moveToY)
-                3, 7, 10, 14 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                3, 4, 7, 10, 14 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
                 else -> listOf(moveFromX to moveFromY,
                     moveFromX to floorY, moveToX to floorY, moveToX to moveToY)
@@ -269,15 +278,15 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
-        private fun requestActivityFromTouch(x: Float, y: Float) {
+        private fun requestActivityFromTouch(x: Float, y: Float, holdMs: Long) {
             // Furniture hotspots use the same room coordinates as the rendered scene.
             // A tap on a place asks Rem to visit it; it never teleports her there.
             val target = when {
                 x in 82f..126f && y in 140f..222f -> 0  // actual desk chair
                 x in 88f..155f && y in 92f..184f -> 0  // gaming desk
-                x in 2f..49f && y in 38f..126f -> 9  // window
+                x in 2f..49f && y in 38f..126f -> if (holdMs >= 600L) 11 else 9  // quick tap = smoke, hold = watch rain
                 x in 45f..88f && y in 55f..108f -> 13 // shelf plant
-                x in 0f..70f && y in 150f..218f -> if (Random.nextBoolean()) 10 else 14 // bed: phone/headphones or handheld game
+                x in 0f..70f && y in 150f..218f -> if (holdMs >= 600L) 4 else if (Random.nextBoolean()) 10 else 14 // hold bed to sleep; tap for music or handheld game
                 x in 42f..150f && y in 236f..310f -> 1 // tea table requests a visit to the visible chair
                 else -> -1
             }
@@ -312,7 +321,7 @@ class RemWallpaperService : WallpaperService() {
                         kotlin.math.abs(touchY - characterPos.second) <= 34f) {
                         characterTappedAt = now
                     }
-                    requestActivityFromTouch(touchX, touchY)
+                    requestActivityFromTouch(touchX, touchY, now - touchAt)
                 }
                 drawRoom()
             }
