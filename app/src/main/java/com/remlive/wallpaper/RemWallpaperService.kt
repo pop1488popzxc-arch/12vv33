@@ -70,6 +70,9 @@ class RemWallpaperService : WallpaperService() {
         private fun isSeatedActivity(activity: Int): Boolean =
             activity == 0 || activity == 1 || activity == 3 || activity == 4 || activity == 7 || activity == 9 || activity == 10 || activity == 11 || activity == 12 || activity == 14 || activity == 15
 
+        private fun isDeskChairActivity(activity: Int): Boolean =
+            activity == 0 || activity == 1 || activity == 12 || activity == 15
+
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
@@ -121,7 +124,14 @@ class RemWallpaperService : WallpaperService() {
             val targetOnBed = targetActivity == 3 || targetActivity == 4 || targetActivity == 7 || targetActivity == 10 || targetActivity == 14
             val oldAtWindow = oldActivity == 9 || oldActivity == 11
             val targetAtWindow = targetActivity == 9 || targetActivity == 11
-            movementWaypoints = if ((oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) {
+            val oldAtDeskChair = isDeskChairActivity(oldActivity)
+            val targetAtDeskChair = isDeskChairActivity(targetActivity)
+            val sameDeskChair = oldAtDeskChair && targetAtDeskChair
+            movementWaypoints = if (sameDeskChair) {
+                // Tea, snack, gaming and sketching share one chair. Switch the
+                // activity in place instead of standing up and walking through it.
+                listOf(oldPos.first to oldPos.second, target.first to target.second)
+            } else if ((oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) {
                 // Activities that share one piece of furniture switch in place;
                 // don't make Rem climb off the bed or sill just to change what she's doing.
                 listOf(oldPos.first to oldPos.second, target.first to target.second)
@@ -136,6 +146,33 @@ class RemWallpaperService : WallpaperService() {
                 // Walk off the sill horizontally instead of dropping through furniture.
                 listOf(oldPos.first to oldPos.second, 48f to oldPos.second,
                     55f to oldPos.second, target.first to target.second)
+            } else if (oldAtDeskChair) {
+                // Leave the desk chair on its clear left side, then descend into
+                // the open floor aisle. Never drop vertically through the seat.
+                val exit = listOf(
+                    oldPos.first to oldPos.second,
+                    84f to oldPos.second,
+                    74f to 176f,
+                    66f to 198f,
+                    64f to 220f
+                )
+                val onward = when {
+                    targetActivity == 13 -> listOf(
+                        64f to 220f, 64f to 180f, 66f to 148f, target.first to target.second
+                    )
+                    targetOnBed -> listOf(
+                        64f to 220f, 70f to 220f, 50f to 208f, 32f to 188f,
+                        target.first to target.second
+                    )
+                    targetAtWindow -> listOf(
+                        64f to 220f, 64f to 190f, 54f to 158f, 44f to 132f,
+                        target.first to target.second
+                    )
+                    else -> listOf(
+                        64f to 220f, target.first to 220f, target.first to target.second
+                    )
+                }
+                exit + onward.drop(1)
             } else if (oldOnBed) {
                 listOf(
                     // The mattress extends well past Rem's starting anchor.
@@ -157,7 +194,9 @@ class RemWallpaperService : WallpaperService() {
             } else {
                 emptyList()
             }
-            moveStartedAt = now
+            // A same-chair activity change is instantaneous and must not trigger
+            // another stand/sit cycle. Mark the previous transition window as elapsed.
+            moveStartedAt = if (sameDeskChair) now - transitionDuration - 1L else now
             // Duration follows actual route length so long trips never become sprints.
             val route = movementRoute()
             var routeLength = 0f
@@ -168,9 +207,10 @@ class RemWallpaperService : WallpaperService() {
                 )
             }
             val walkingSpeed = Random.nextFloat() * 1.5f + 10.5f // 10.5–12 px/sec
-            moveDuration = if ((oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) 1L
+            moveDuration = if (sameDeskChair || (oldOnBed && targetOnBed) || (oldAtWindow && targetAtWindow)) 1L
                 else ((routeLength / walkingSpeed) * 1_000f).toLong().coerceIn(3_800L, 13_000L)
-            activityStartedAt = now + moveDuration + (if (isSeatedActivity(targetActivity)) transitionDuration else 0L)
+            activityStartedAt = if (sameDeskChair) now
+                else now + moveDuration + (if (isSeatedActivity(targetActivity)) transitionDuration else 0L)
             nextActivityChangeAt = activityStartedAt + activityDuration(targetActivity)
         }
 
@@ -300,8 +340,10 @@ class RemWallpaperService : WallpaperService() {
             if (transitionKind != 0 || now - moveStartedAt < moveDuration) return
             pendingActivity = target
             nextActivityChangeAt = Long.MAX_VALUE
-            if (transitionKind == 0 && ! (now - moveStartedAt < moveDuration)) {
-                if (isSeatedActivity(currentActivity)) {
+            if (transitionKind == 0 && !(now - moveStartedAt < moveDuration)) {
+                if (isDeskChairActivity(currentActivity) && isDeskChairActivity(target)) {
+                    startMovementToPending(now)
+                } else if (isSeatedActivity(currentActivity)) {
                     transitionKind = 1
                     transitionStartedAt = now
                 } else {
@@ -650,7 +692,9 @@ class RemWallpaperService : WallpaperService() {
             }
             if (transitionKind == 0 && pendingActivity < 0 && now >= nextActivityChangeAt) {
                 pendingActivity = chooseNextActivity(currentActivity)
-                if (isSeatedActivity(currentActivity)) {
+                if (isDeskChairActivity(currentActivity) && isDeskChairActivity(pendingActivity)) {
+                    startMovementToPending(now)
+                } else if (isSeatedActivity(currentActivity)) {
                     // Get upright at the current seat first; only then begin walking.
                     transitionKind = 1
                     transitionStartedAt = now
