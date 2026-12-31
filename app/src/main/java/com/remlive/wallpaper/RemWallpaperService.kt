@@ -242,19 +242,38 @@ class RemWallpaperService : WallpaperService() {
                 // Approach the gaming chair from the open left side of the desk.
                 // The final approach stays below the tabletop; desk foreground is
                 // repainted over Rem so she is correctly behind the furniture.
-                0, 1, 12, 15 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                0, 1, 12, 15 -> if (previousActivity == 13) {
+                    // Leave the plant shelf to the right, stay outside the bed,
+                    // then approach the gaming chair from its open left side.
+                    listOf(moveFromX to moveFromY, 74f to moveFromY,
+                        74f to 140f, 74f to 170f, 84f to 170f, moveToX to moveToY)
+                } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     70f to floorY, 70f to 190f, 76f to 178f,
                     84f to 170f, moveToX to moveToY)
-                9, 11 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                9, 11 -> if (previousActivity == 13) {
+                    // The plant shelf is just right of the window; approach the sill
+                    // horizontally so Rem never drops through the bed below it.
+                    listOf(moveFromX to moveFromY, 48f to moveFromY,
+                        44f to 106f, 38f to 112f, moveToX to moveToY)
+                } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 54f to 160f, 38f to 112f, moveToX to moveToY)
                 13 -> if (previousActivity == 9 || previousActivity == 11) {
                     listOf(moveFromX to moveFromY, 48f to 112f, 55f to 112f,
                         moveToX to moveToY)
                 } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     70f to floorY, 70f to 140f, moveToX to moveToY)
-                3, 4, 7, 10, 14 -> listOf(moveFromX to moveFromY, moveFromX to floorY,
+                3, 4, 7, 10, 14 -> if (previousActivity == 13) {
+                    // Go down the right-hand aisle and step onto the mattress at
+                    // its edge instead of crossing it from the side.
+                    listOf(moveFromX to moveFromY, 74f to moveFromY,
+                        74f to floorY, 74f to 188f, 72f to 188f,
+                        moveToX to moveToY)
+                } else listOf(moveFromX to moveFromY, moveFromX to floorY,
                     72f to floorY, 48f to 208f, 30f to 188f, moveToX to moveToY)
-                else -> listOf(moveFromX to moveFromY,
+                else -> if (previousActivity == 13) {
+                    listOf(moveFromX to moveFromY, 74f to moveFromY,
+                        74f to floorY, moveToX to floorY, moveToX to moveToY)
+                } else listOf(moveFromX to moveFromY,
                     moveFromX to floorY, moveToX to floorY, moveToX to moveToY)
             }
         }
