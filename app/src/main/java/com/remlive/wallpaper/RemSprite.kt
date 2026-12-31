@@ -608,7 +608,7 @@ internal object RemSprite {
 
         // Interpolate the cup between its desk position and the raised hand.
         val cupX = x + 37f - 9f * blend
-        val cupY = y + 22f + 7f * blend
+        val cupY = y + 28f + blend
         if (blend < 0.08f) {
             pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f,
                 Color.argb((105f * (1f - blend / 0.08f)).toInt(), 28, 25, 45))
