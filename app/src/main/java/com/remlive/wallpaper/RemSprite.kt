@@ -44,9 +44,20 @@ internal object RemSprite {
                 ?: error("Unable to copy Rem sprite atlas")
             val pixels = IntArray(mutable.width * mutable.height)
             mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
-            removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 2)
-            polishPalette(pixels)
-            polishPixelDetail(pixels, mutable.width, mutable.height)
+            val sourceFrameW = mutable.width / COLUMNS
+            val sourceFrameH = mutable.height / 2
+            if (sourceFrameW == FRAME_W && sourceFrameH == FRAME_H) {
+                // Preserve the carefully hand-tuned finish for the legacy 48x64 atlas.
+                removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 2)
+                polishPalette(pixels)
+                polishPixelDetail(pixels, mutable.width, mutable.height)
+            } else {
+                // High-resolution replacement atlases keep their authored detail and
+                // color grading. Only invisible alpha noise is normalized.
+                for (i in pixels.indices) {
+                    if (Color.alpha(pixels[i]) < 8) pixels[i] = Color.TRANSPARENT
+                }
+            }
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable.also { cachedBitmap = it }
         }
@@ -63,11 +74,17 @@ internal object RemSprite {
                 ?: error("Unable to copy Rem motion atlas")
             val pixels = IntArray(mutable.width * mutable.height)
             mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
-            // Motion frames contain a few disconnected 1-3 pixel color fragments
-            // around hair and shoulders. They are atlas noise, not VFX.
-            removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 4)
-            polishPalette(pixels)
-            polishPixelDetail(pixels, mutable.width, mutable.height)
+            val sourceFrameW = mutable.width / COLUMNS
+            val sourceFrameH = mutable.height / 2
+            if (sourceFrameW == FRAME_W && sourceFrameH == FRAME_H) {
+                removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 4)
+                polishPalette(pixels)
+                polishPixelDetail(pixels, mutable.width, mutable.height)
+            } else {
+                for (i in pixels.indices) {
+                    if (Color.alpha(pixels[i]) < 8) pixels[i] = Color.TRANSPARENT
+                }
+            }
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable
         }.also { cachedMotionBitmap = it }
@@ -437,22 +454,30 @@ internal object RemSprite {
     /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
     fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int, facingLeft: Boolean = false, alpha: Int = 255) {
         val index = frame.coerceIn(0, 7)
+        val image = motionBitmap(context)
+        val sourceFrameW = image.width / COLUMNS
+        val sourceFrameH = image.height / 2
         val column = index % COLUMNS
         val row = index / COLUMNS
-        val src = Rect(column * FRAME_W, row * FRAME_H,
-            (column + 1) * FRAME_W, (row + 1) * FRAME_H)
+        val src = Rect(column * sourceFrameW, row * sourceFrameH,
+            (column + 1) * sourceFrameW, (row + 1) * sourceFrameH)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
         val paint = motionPaint
+        val highResolution = sourceFrameW != FRAME_W || sourceFrameH != FRAME_H
+        paint.isFilterBitmap = highResolution
+        paint.isAntiAlias = highResolution
         paint.alpha = alpha.coerceIn(0, 255)
         if (facingLeft) {
             canvas.save()
             canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
-            canvas.drawBitmap(motionBitmap(context), src, dst, paint)
+            canvas.drawBitmap(image, src, dst, paint)
             canvas.restore()
         } else {
             canvas.drawBitmap(motionBitmap(context), src, dst, paint)
         }
         paint.alpha = 255
+        paint.isFilterBitmap = false
+        paint.isAntiAlias = false
     }
 
     private fun drawPose(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int,
@@ -460,12 +485,17 @@ internal object RemSprite {
         val frame = pose.coerceIn(0, 7)
         val column = frame % COLUMNS
         val row = frame / COLUMNS
-        val src = Rect(column * FRAME_W, row * FRAME_H,
-            (column + 1) * FRAME_W, (row + 1) * FRAME_H)
+        val image = bitmap(context)
+        val sourceFrameW = image.width / COLUMNS
+        val sourceFrameH = image.height / 2
+        val src = Rect(column * sourceFrameW, row * sourceFrameH,
+            (column + 1) * sourceFrameW, (row + 1) * sourceFrameH)
         val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
+        val highResolution = sourceFrameW != FRAME_W || sourceFrameH != FRAME_H
+        posePaint.isFilterBitmap = highResolution
+        posePaint.isAntiAlias = highResolution
         posePaint.alpha = alpha.coerceIn(0, 255)
         val paint = posePaint
-        val image = bitmap(context)
         canvas.save()
         if (scaleY != 1f) {
             canvas.translate(0f, y + FRAME_H)
@@ -477,6 +507,9 @@ internal object RemSprite {
         }
         canvas.drawBitmap(image, src, dst, paint)
         canvas.restore()
+        posePaint.alpha = 255
+        posePaint.isFilterBitmap = false
+        posePaint.isAntiAlias = false
     }
 
     /**
