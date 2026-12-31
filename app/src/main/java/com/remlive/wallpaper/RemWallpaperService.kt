@@ -416,6 +416,17 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 116, 146, 2, 1, Color.argb(34, 112, 207, 255))
                 rect(c, 133, 132, 1, 2, Color.argb(28, 173, 235, 255))
             }
+            // A tiny slow screensaver glint drifts across the idle display.
+            // Desk-gaming draws its own scene later, so this remains a quiet
+            // background detail and never competes with the character.
+            val screenDrift = ((now / 760L) % 18L).toInt()
+            val driftAlpha = 34 + ((now / 1_300L) % 3L).toInt() * 9
+            rect(c, 108 + screenDrift, 137 + (screenDrift % 3), 1, 1,
+                Color.argb(driftAlpha, 154, 218, 242))
+            if (screenDrift % 6 < 3) {
+                rect(c, 107 + screenDrift, 138 + (screenDrift % 3), 1, 1,
+                    Color.argb(driftAlpha / 2, 111, 178, 221))
+            }
             c.restore()
 
             // Warm lamp spill: small stepped patches, not a blurred overlay.
