@@ -756,14 +756,33 @@ internal object RemSprite {
         pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
         pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
 
-        if (blend < 0.55f) {
-            val steamPhase = (now / 420L) % 4L
-            val steamAlpha = (105f * (1f - blend / 0.55f)).toInt().coerceIn(0, 105)
-            val steamX = cupX + 2f + (steamPhase % 2L).toFloat()
-            pixel(canvas, steamX, cupY - 2f, 1f, 2f,
-                Color.argb(steamAlpha, 235, 221, 218))
-            pixel(canvas, steamX + 2f, cupY - 4f, 1f, 2f,
-                Color.argb((steamAlpha * 0.68f).toInt(), 235, 221, 218))
+        if (blend < 0.62f) {
+            // Three separated, gently wavering steam wisps. The previous
+            // 1px/low-alpha strokes vanished against the detailed dark room
+            // when the wallpaper was scaled to a phone display.
+            val fade = (1f - blend / 0.62f).coerceIn(0f, 1f)
+            val steamAlpha = (188f * fade).toInt().coerceIn(0, 188)
+            val phase = now / 260L
+            val driftA = ((phase % 5L) - 2L).toFloat()
+            val driftB = (((phase + 2L) % 5L) - 2L).toFloat()
+            val driftC = (((phase + 4L) % 5L) - 2L).toFloat()
+            val steam = Color.argb(steamAlpha, 239, 230, 226)
+            val softSteam = Color.argb((steamAlpha * 0.72f).toInt(), 205, 211, 230)
+            // Wisp one: starts at the back rim and curls left.
+            pixel(canvas, cupX + 1f + driftA * 0.35f, cupY - 2f, 1f, 2f, steam)
+            pixel(canvas, cupX + 0f + driftA * 0.55f, cupY - 4f, 2f, 1f, softSteam)
+            pixel(canvas, cupX + 1f + driftA, cupY - 6f, 1f, 2f, steam)
+            // Wisp two: offset in time so the steam does not look like a static ladder.
+            if (phase % 4L != 0L) {
+                pixel(canvas, cupX + 4f + driftB * 0.35f, cupY - 2f, 1f, 2f, softSteam)
+                pixel(canvas, cupX + 5f + driftB * 0.55f, cupY - 4f, 1f, 2f, steam)
+                pixel(canvas, cupX + 4f + driftB, cupY - 7f, 1f, 1f, softSteam)
+            }
+            // A faint third wisp appears intermittently, giving the hot tea depth.
+            if (phase % 6L < 4L) {
+                pixel(canvas, cupX + 2f + driftC, cupY - 8f, 1f, 2f,
+                    Color.argb((steamAlpha * 0.48f).toInt(), 214, 218, 232))
+            }
         }
     }
 
