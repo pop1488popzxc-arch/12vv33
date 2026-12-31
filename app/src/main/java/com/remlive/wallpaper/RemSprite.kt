@@ -148,6 +148,7 @@ internal object RemSprite {
         }
         // Apply the hand-placed accents last so the general tonal pass cannot flatten them.
         addHairStrandGlints(pixels, width, height)
+        addMaidFabricAccents(pixels, width, height)
     }
 
     /**
@@ -162,6 +163,16 @@ internal object RemSprite {
             arrayOf(intArrayOf(18,8), intArrayOf(19,9), intArrayOf(20,10), intArrayOf(21,11), intArrayOf(22,12)),
             arrayOf(intArrayOf(25,9), intArrayOf(26,10), intArrayOf(27,11), intArrayOf(28,12)),
             arrayOf(intArrayOf(10,18), intArrayOf(11,19), intArrayOf(12,20), intArrayOf(13,21))
+        )
+        val extraPaths = arrayOf(
+            arrayOf(intArrayOf(29,8), intArrayOf(30,9), intArrayOf(31,10), intArrayOf(32,11)),
+            arrayOf(intArrayOf(31,10), intArrayOf(32,11), intArrayOf(33,12)),
+            arrayOf(intArrayOf(28,12), intArrayOf(29,13), intArrayOf(30,14)),
+            arrayOf(intArrayOf(11,14), intArrayOf(10,15), intArrayOf(10,16)),
+            arrayOf(intArrayOf(30,9), intArrayOf(31,10), intArrayOf(32,11)),
+            arrayOf(intArrayOf(12,13), intArrayOf(11,14), intArrayOf(10,15)),
+            arrayOf(intArrayOf(29,11), intArrayOf(30,12), intArrayOf(31,13)),
+            arrayOf(intArrayOf(33,12), intArrayOf(34,13), intArrayOf(34,14))
         )
         val shifts = arrayOf(
             intArrayOf(0,0), intArrayOf(1,0), intArrayOf(0,2), intArrayOf(1,1),
@@ -199,7 +210,7 @@ internal object RemSprite {
                         (b + 17).coerceAtMost(255))
                 }
             }
-            for (path in paths) for (point in path) {
+            for (path in paths + extraPaths) for (point in path) {
                 val x = point[0] + shifts[frame][0]
                 val y = point[1] + shifts[frame][1]
                 if (x !in 0 until 48 || y !in 0 until 64) continue
@@ -217,6 +228,49 @@ internal object RemSprite {
                         (g + 16).coerceAtMost(255),
                         (b + 27).coerceAtMost(255)
                     )
+                }
+            }
+        }
+    }
+
+    /**
+     * Add tiny cool highlights to the existing pale lace and apron folds.
+     * Only already-opaque near-neutral fabric pixels on an edge beside the
+     * dark uniform are touched; no new pixels or silhouette changes are made.
+     */
+    private fun addMaidFabricAccents(pixels: IntArray, width: Int, height: Int) {
+        if (width < 192 || height < 128) return
+        val source = pixels.copyOf()
+        for (frame in 0 until 8) {
+            val ox = (frame % 4) * FRAME_W
+            val oy = (frame / 4) * FRAME_H
+            for (y in 26 until 59) for (x in 7 until 42) {
+                val index = (oy + y) * width + ox + x
+                val color = source[index]
+                if (Color.alpha(color) < 210) continue
+                val r = Color.red(color)
+                val g = Color.green(color)
+                val b = Color.blue(color)
+                if (r < 178 || g < 174 || b < 178) continue
+                if (maxOf(r, g, b) - minOf(r, g, b) > 82) continue
+                if ((x * 5 + y * 3 + frame * 7) % 17 != 0) continue
+                var darkNeighbors = 0
+                for ((dx, dy) in arrayOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+                    val nx = x + dx
+                    val ny = y + dy
+                    if (nx !in 0 until FRAME_W || ny !in 0 until FRAME_H) continue
+                    val neighbor = source[(oy + ny) * width + ox + nx]
+                    if (Color.alpha(neighbor) < 180) continue
+                    val nr = Color.red(neighbor)
+                    val ng = Color.green(neighbor)
+                    val nb = Color.blue(neighbor)
+                    if (nr < 95 && ng < 105 && nb < 145) darkNeighbors++
+                }
+                if (darkNeighbors > 0) {
+                    pixels[index] = Color.argb(Color.alpha(color),
+                        (r + 2).coerceAtMost(255),
+                        (g + 3).coerceAtMost(255),
+                        (b + 6).coerceAtMost(255))
                 }
             }
         }
