@@ -800,6 +800,26 @@ class RemWallpaperService : WallpaperService() {
                 }
                 if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f, pose)
             }
+            // A tiny pixel heart acknowledges a direct tap on Rem. It rises a
+            // couple of pixels and fades quickly; it never appears for furniture taps.
+            if (tapAge in 0L..980L) {
+                val progress = tapAge / 980f
+                val hx = (rx + 8).coerceIn(5, 147)
+                val hy = ry - 13 - (progress * 3f).toInt()
+                val alpha = (190f * (1f - progress)).toInt().coerceIn(0, 190)
+                val heart = Color.argb(alpha, 250, 145, 183)
+                rect(c, hx + 1, hy, 2, 1, heart)
+                rect(c, hx + 4, hy, 2, 1, heart)
+                rect(c, hx, hy + 1, 7, 1, heart)
+                rect(c, hx + 1, hy + 2, 5, 1, heart)
+                rect(c, hx + 2, hy + 3, 3, 1, heart)
+                rect(c, hx + 3, hy + 4, 1, 1, heart)
+                if (progress < 0.45f) {
+                    rect(c, hx + 1, hy - 1, 1, 1,
+                        Color.argb(alpha / 2, 255, 224, 235))
+                }
+            }
+
             // Smoking details are part of the window-sitting character pass, not room-space overlays.
             renderStage = "touch effects / finish"
             // Touch sparkle / greeting
