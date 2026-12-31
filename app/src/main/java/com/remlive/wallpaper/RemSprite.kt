@@ -736,14 +736,19 @@ internal object RemSprite {
         if (restAlpha > 0) drawPose(canvas, context, x, y, 4, false, restAlpha)
         if (sipAlpha > 0) drawMotion(canvas, context, x, y, 7, false, sipAlpha)
 
-        // Interpolate the cup between its desk position and the raised hand.
-        val cupX = x + 37f - 9f * blend
-        val cupY = y + 28f + blend
+        // The desk is at y=143 in the 160x320 room. The cup rests at the far
+        // right of the desktop (clear of Rem and the monitor), then travels up
+        // and left to her hand for a sip.
+        val cupX = x + 68f - 34f * blend
+        val cupY = y - 9f + 29f * blend
         if (blend < 0.08f) {
+            val shadowAlpha = (105f * (1f - blend / 0.08f)).toInt().coerceIn(0, 105)
             pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f,
-                Color.argb((105f * (1f - blend / 0.08f)).toInt(), 28, 25, 45))
-            pixel(canvas, cupX, cupY + 6f, 8f, 1f, Color.rgb(102, 83, 112))
+                Color.argb(shadowAlpha, 28, 25, 45))
+            pixel(canvas, cupX - 1f, cupY + 6f, 10f, 1f,
+                Color.rgb(102, 83, 112))
         }
+        // Ceramic cup with dark rim, tea surface, pale body and a small handle.
         pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(58, 43, 69))
         pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
         pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
@@ -754,9 +759,10 @@ internal object RemSprite {
         if (blend < 0.55f) {
             val steamPhase = (now / 420L) % 4L
             val steamAlpha = (105f * (1f - blend / 0.55f)).toInt().coerceIn(0, 105)
-            pixel(canvas, cupX + 2f + (steamPhase % 2L).toFloat(), cupY - 2f, 1f, 2f,
+            val steamX = cupX + 2f + (steamPhase % 2L).toFloat()
+            pixel(canvas, steamX, cupY - 2f, 1f, 2f,
                 Color.argb(steamAlpha, 235, 221, 218))
-            pixel(canvas, cupX + 5f - (steamPhase % 2L).toFloat(), cupY - 4f, 1f, 2f,
+            pixel(canvas, steamX + 2f, cupY - 4f, 1f, 2f,
                 Color.argb((steamAlpha * 0.68f).toInt(), 235, 221, 218))
         }
     }
