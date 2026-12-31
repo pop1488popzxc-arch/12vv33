@@ -520,12 +520,15 @@ internal object RemSprite {
         // Tiny gameplay elements stay strictly inside the monitor glass.
         val phase = ((now / 300L) % 8L).toInt()
         val playerX = x + 35f + (phase % 4) * 2f
+        canvas.save()
+        canvas.clipRect(x + 32f, y - 32f, x + 62f, y - 13f)
         pixel(canvas, x + 34f, y - 28f, 24f, 16f, Color.argb(14, 111, 203, 255))
         pixel(canvas, playerX, y - 20f - (phase % 2), 2f, 2f, Color.argb(165, 165, 224, 255))
         pixel(canvas, x + 40f, y - 17f, 3f, 1f, Color.argb(105, 242, 174, 135))
         pixel(canvas, x + 51f, y - 25f + (phase % 3), 1f, 1f, Color.argb(130, 255, 215, 164))
         if (phase % 4 == 0) pixel(canvas, x + 56f, y - 15f, 2f, 1f,
             Color.argb(95, 125, 219, 194))
+        canvas.restore()
     }
 
     /** Tea pause: Rem eases the cup from the desk to her hand and back. */
