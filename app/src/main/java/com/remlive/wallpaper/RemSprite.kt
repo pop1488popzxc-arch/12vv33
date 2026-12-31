@@ -551,15 +551,32 @@ internal object RemSprite {
         pixel(canvas, x + 32f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
     }
 
-    /** Desk gaming: a compact controller rests on Rem's lap while the monitor game animates. */
+    /** Desk gaming: monitor graphics sit behind Rem; the controller stays in her hands. */
     fun drawDeskGaming(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
+        val phase = ((now / 300L) % 8L).toInt()
+        val playerX = x + 29f + (phase % 6) * 3f
+
+        // Draw the animated game screen first, so it can never paint over Rem's hair.
+        canvas.save()
+        canvas.clipRect(x + 24f, y - 17f, x + 72f, y + 7f)
+        pixel(canvas, x + 27f, y - 13f, 38f, 19f, Color.argb(12, 111, 203, 255))
+        pixel(canvas, playerX, y - 7f - (phase % 2), 2f, 2f,
+            Color.argb(165, 165, 224, 255))
+        pixel(canvas, x + 43f, y - 2f, 3f, 1f, Color.argb(105, 242, 174, 135))
+        pixel(canvas, x + 56f, y - 12f + (phase % 3), 1f, 1f,
+            Color.argb(130, 255, 215, 164))
+        if (phase % 4 == 0) pixel(canvas, x + 64f, y + 2f, 2f, 1f,
+            Color.argb(95, 125, 219, 194))
+        canvas.restore()
+
+        // Rem is foreground over the monitor. Only the handheld controller is
+        // layered on top of her lap, exactly where her hands meet.
         drawPose(canvas, context, x, y, 4, false)
         val outline = Color.rgb(31, 32, 58)
         val shell = Color.rgb(93, 106, 151)
         val edge = Color.rgb(161, 179, 207)
         val button = Color.rgb(232, 150, 171)
-        val phase = ((now / 300L) % 8L).toInt()
-        // A truly compact rounded controller, sized to sit between her hands.
+        // Compact rounded body and two short grips, not a bar across her stomach.
         pixel(canvas, x + 21f, y + 42f, 7f, 1f, outline)
         pixel(canvas, x + 19f, y + 43f, 11f, 2f, outline)
         pixel(canvas, x + 20f, y + 45f, 3f, 1f, outline)
@@ -567,7 +584,7 @@ internal object RemSprite {
         pixel(canvas, x + 21f, y + 46f, 7f, 1f, outline)
         pixel(canvas, x + 21f, y + 43f, 7f, 1f, edge)
         pixel(canvas, x + 21f, y + 44f, 7f, 1f, shell)
-        // D-pad on the left; two main buttons and two small function buttons on the right.
+        // D-pad on the left and responsive buttons on the right.
         pixel(canvas, x + 21f, y + 43f, 1f, 3f, outline)
         pixel(canvas, x + 20f, y + 44f, 3f, 1f, outline)
         pixel(canvas, x + 27f, y + 43f, 1f, 1f,
@@ -576,19 +593,6 @@ internal object RemSprite {
             if (phase in 5..7) Color.rgb(154, 220, 239) else Color.rgb(129, 194, 225))
         pixel(canvas, x + 27f, y + 45f, 1f, 1f, Color.rgb(143, 222, 193))
         pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(239, 202, 132))
-
-        // Tiny gameplay elements stay inside the actual monitor glass.
-        // Screen bounds in room coordinates are approx. x=100..148, y=128..153.
-        val playerX = x + 29f + (phase % 6) * 3f
-        canvas.save()
-        canvas.clipRect(x + 24f, y - 17f, x + 72f, y + 7f)
-        pixel(canvas, x + 27f, y - 13f, 38f, 19f, Color.argb(12, 111, 203, 255))
-        pixel(canvas, playerX, y - 7f - (phase % 2), 2f, 2f, Color.argb(165, 165, 224, 255))
-        pixel(canvas, x + 43f, y - 2f, 3f, 1f, Color.argb(105, 242, 174, 135))
-        pixel(canvas, x + 56f, y - 12f + (phase % 3), 1f, 1f, Color.argb(130, 255, 215, 164))
-        if (phase % 4 == 0) pixel(canvas, x + 64f, y + 2f, 2f, 1f,
-            Color.argb(95, 125, 219, 194))
-        canvas.restore()
     }
 
     /** Tea pause: Rem eases the cup from the desk to her hand and back. */
