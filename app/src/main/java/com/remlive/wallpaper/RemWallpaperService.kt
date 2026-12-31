@@ -289,7 +289,7 @@ class RemWallpaperService : WallpaperService() {
                 x in 2f..49f && y in 38f..126f -> if (holdMs >= 600L) 11 else 9  // quick tap = smoke, hold = watch rain
                 x in 45f..88f && y in 55f..108f -> 13 // shelf plant
                 x in 0f..70f && y in 150f..218f -> if (holdMs >= 600L) 4 else if (Random.nextBoolean()) 10 else 14 // hold bed to sleep; tap for music or handheld game
-                x in 42f..150f && y in 236f..310f -> 1 // tea table requests a visit to the visible chair
+                x in 42f..150f && y in 236f..310f -> if (holdMs >= 1_200L) 15 else 1 // tap for tea, long-press for sketchbook
                 else -> -1
             }
             if (target < 0 || target == currentActivity || pendingActivity >= 0) return
