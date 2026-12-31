@@ -24,5 +24,5 @@ This build keeps the 1.2.0 visual and activity improvements and fixes release si
 
 ### Version and signing
 - Version code 4, version name 1.2.1.
-- The CI build now creates and caches an explicit debug keystore and configures Gradle to use it.
+- The CI build now creates an explicit JKS debug keystore, uses it for signing, and successfully saves it to the persistent cache for reuse by subsequent builds.
 - The previous CI releases used different auto-generated debug keys, so a one-time uninstall may be required to move to this stable signing identity. Future builds should retain the same signing certificate and install over this release.
