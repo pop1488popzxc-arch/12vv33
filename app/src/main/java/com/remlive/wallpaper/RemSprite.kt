@@ -497,6 +497,37 @@ internal object RemSprite {
         pixel(canvas, x + 32f, y + 47f, 3f, 1f, Color.rgb(52, 62, 100))
     }
 
+    /** Desk gaming: a compact controller rests on Rem's lap while the monitor game animates. */
+    fun drawDeskGaming(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
+        drawPose(canvas, context, x, y, 4, false)
+        val outline = Color.rgb(27, 29, 55)
+        val shell = Color.rgb(73, 83, 125)
+        val rim = Color.rgb(131, 153, 191)
+        val face = Color.rgb(39, 48, 82)
+        // Small controller sits across the lap, with grips and controls clearly joined.
+        pixel(canvas, x + 17f, y + 41f, 13f, 1f, outline)
+        pixel(canvas, x + 15f, y + 42f, 17f, 4f, outline)
+        pixel(canvas, x + 16f, y + 42f, 15f, 2f, rim)
+        pixel(canvas, x + 17f, y + 44f, 13f, 1f, shell)
+        pixel(canvas, x + 21f, y + 43f, 5f, 2f, face)
+        // D-pad, two action buttons and a restrained status light.
+        pixel(canvas, x + 18f, y + 42f, 1f, 3f, outline)
+        pixel(canvas, x + 17f, y + 43f, 3f, 1f, outline)
+        pixel(canvas, x + 27f, y + 42f, 1f, 1f, Color.rgb(226, 130, 158))
+        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(116, 188, 220))
+        pixel(canvas, x + 24f, y + 43f, 1f, 1f, Color.rgb(139, 218, 187))
+
+        // Tiny gameplay elements stay strictly inside the monitor glass.
+        val phase = ((now / 300L) % 8L).toInt()
+        val playerX = x + 35f + (phase % 4) * 2f
+        pixel(canvas, x + 34f, y - 28f, 24f, 16f, Color.argb(14, 111, 203, 255))
+        pixel(canvas, playerX, y - 20f - (phase % 2), 2f, 2f, Color.argb(165, 165, 224, 255))
+        pixel(canvas, x + 40f, y - 17f, 3f, 1f, Color.argb(105, 242, 174, 135))
+        pixel(canvas, x + 51f, y - 25f + (phase % 3), 1f, 1f, Color.argb(130, 255, 215, 164))
+        if (phase % 4 == 0) pixel(canvas, x + 56f, y - 15f, 2f, 1f,
+            Color.argb(95, 125, 219, 194))
+    }
+
     /** Tea pause: Rem eases the cup from the desk to her hand and back. */
     fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipBlend: Float, now: Long) {
         val blend = sipBlend.coerceIn(0f, 1f)
@@ -571,7 +602,7 @@ internal object RemSprite {
         propPaint.alpha = 255
         canvas.drawBitmap(
             snackBowlBitmap(context), null,
-            RectF(x + 18f, y + 42f, x + 31f, y + 50f), propPaint
+            RectF(x + 23f, y + 43f, x + 31f, y + 49f), propPaint
         )
 
         val cookiePaint = propPaint
@@ -586,7 +617,7 @@ internal object RemSprite {
         }
         val eating = cycle in 0.42f..0.52f
         val handX = x + 27f - reach * 1.2f
-        val handY = y + 42f - reach * 17f
+        val handY = y + 43f - reach * 17f
 
         // The sleeve is drawn as a connected, stepped path from shoulder to elbow
         // and wrist. It moves with the hand instead of appearing as a detached blob.
@@ -618,11 +649,11 @@ internal object RemSprite {
         // Cookie is visible in the bowl at rest, held in front of her mouth while
         // lifting, and briefly hidden during the bite. No free-floating crumb.
         if (!eating) {
-            val cookieX = if (reach < 0.04f) x + 21f else handX + 1f
-            val cookieY = if (reach < 0.04f) y + 40f else handY - 1f
+            val cookieX = if (reach < 0.04f) x + 24f else handX + 1f
+            val cookieY = if (reach < 0.04f) y + 43f else handY - 1f
             canvas.drawBitmap(
                 snackCookieBitmap(context), null,
-                RectF(cookieX, cookieY, cookieX + 6f, cookieY + 6f), cookiePaint
+                RectF(cookieX, cookieY, cookieX + 5f, cookieY + 5f), cookiePaint
             )
         } else {
             // Tiny two-frame chew cue, kept close to the mouth and within the face silhouette.
