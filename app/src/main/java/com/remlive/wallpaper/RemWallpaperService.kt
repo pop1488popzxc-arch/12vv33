@@ -350,11 +350,16 @@ class RemWallpaperService : WallpaperService() {
             // dedicated watering pose, so avoid a floating watering can or
             // detached droplets; only the plant itself gets a tiny leaf glint.
             val pulse = ((now / 680L) % 5L).toInt()
+            val breeze = ((now / 760L) % 4L).toInt()
+            // Leaf tips sway by a single pixel; the pot and shelf stay fixed.
+            rect(c, 76 + (breeze % 2), 67, 2, 1, Color.argb(68, 145, 190, 132))
+            rect(c, 80 - (breeze % 2), 70, 2, 1, Color.argb(58, 135, 181, 125))
+            rect(c, 77, 71, 1, 2, Color.argb(45, 122, 160, 113))
             if (pulse == 1) {
-                rect(c, 77, 67, 1, 1, Color.argb(105, 198, 226, 166))
-                rect(c, 81, 72, 1, 1, Color.argb(78, 198, 226, 166))
+                rect(c, 77 + (breeze % 2), 66, 1, 1, Color.argb(105, 198, 226, 166))
+                rect(c, 81 - (breeze % 2), 72, 1, 1, Color.argb(78, 198, 226, 166))
             } else if (pulse == 3) {
-                rect(c, 75, 73, 1, 1, Color.argb(88, 198, 226, 166))
+                rect(c, 75 + (breeze % 2), 73, 1, 1, Color.argb(88, 198, 226, 166))
             }
         }
         private fun drawReadingPageTurn(c: Canvas, rx: Int, ry: Int, now: Long) {
