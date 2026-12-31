@@ -80,7 +80,7 @@ class RemWallpaperService : WallpaperService() {
         }
 
         private fun activityDuration(activity: Int): Long = when (activity) {
-            0 -> Random.nextLong(11_000L, 18_000L)
+            0 -> Random.nextLong(14_000L, 22_000L)
             2 -> Random.nextLong(4_500L, 7_000L)
             5 -> Random.nextLong(6_500L, 10_000L)
             7 -> Random.nextLong(9_000L, 14_000L)
@@ -240,7 +240,7 @@ class RemWallpaperService : WallpaperService() {
             // small spontaneous moments; avoid immediately repeating either of
             // the last two destinations.
             val pool = listOf(
-                0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
+                0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4,
                 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10,
                 11, 11, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14
             ).filter { it != previous && it != previousActivity }
