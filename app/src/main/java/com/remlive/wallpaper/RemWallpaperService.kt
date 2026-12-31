@@ -18,6 +18,10 @@ class RemWallpaperService : WallpaperService() {
     inner class RoomEngine : Engine() {
         private val handler = Handler(Looper.getMainLooper())
         private val p = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
+        private val characterShadowPaint = Paint().apply {
+            isAntiAlias = true
+            style = Paint.Style.FILL
+        }
         private var visible = false
         private var tick = 0L
         private var touchAt = 0L
@@ -427,6 +431,18 @@ class RemWallpaperService : WallpaperService() {
                 rect(c, 71 + (breeze % 2), 149, 1, 1, Color.argb(88, 198, 226, 166))
             }
         }
+        /** Subtle contact shadow keeps Rem grounded against the more realistic room art. */
+        private fun drawCharacterShadow(c: Canvas, rx: Int, ry: Int, activity: Int, walking: Boolean) {
+            val wide = activity == 4 || activity == 10
+            val halfWidth = if (wide) 22f else if (walking) 10f else 14f
+            val y = ry + if (activity == 9 || activity == 11) 59f else 60f
+            val alpha = if (walking) 28 else 42
+            characterShadowPaint.color = Color.argb(alpha, 7, 8, 24)
+            c.drawOval(rx - halfWidth, y - 2f, rx + halfWidth, y + 2f, characterShadowPaint)
+            characterShadowPaint.color = Color.argb(13, 92, 75, 186)
+            c.drawOval(rx - halfWidth * 0.72f, y - 1f, rx + halfWidth * 0.72f, y + 1f, characterShadowPaint)
+        }
+
         /** Small drifting sleep marks appear only during the settled sleep activity. */
         private fun drawSleepZ(c: Canvas, rx: Int, ry: Int, now: Long) {
             val cycle = now % 3_600L
@@ -797,6 +813,7 @@ class RemWallpaperService : WallpaperService() {
                     c.scale(1f, 1f + phase * 0.0045f, rx.toFloat(), (ry + 59).toFloat())
                 }
             }
+            drawCharacterShadow(c, rx, ry, activity, walking)
             if (transitionKind == 1) {
                 val progress = ((now - transitionStartedAt).toFloat() / transitionDuration).coerceIn(0f, 1f)
                 val oldPos = activityPosition(activity)
