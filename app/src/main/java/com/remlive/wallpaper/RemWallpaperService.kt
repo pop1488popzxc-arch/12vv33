@@ -704,6 +704,10 @@ class RemWallpaperService : WallpaperService() {
         private fun render(c: Canvas) {
             val scale = kotlin.math.min(c.width / 160f, c.height / 320f)
             c.drawColor(Color.rgb(13, 19, 34))
+            // The room artwork is a high-resolution independent layer. Draw it
+            // against the physical surface first; character sprites and their
+            // pixel-authored effects retain the existing logical coordinate grid.
+            RemBackground.draw(c, this@RemWallpaperService)
             c.save()
             c.translate((c.width-160f*scale)/2f, (c.height-320f*scale)/2f)
             c.scale(scale, scale)
@@ -729,9 +733,9 @@ class RemWallpaperService : WallpaperService() {
                 pageTurnUntil = now + 520L
                 nextPageTurnAt = now + Random.nextLong(8_000L, 15_000L)
             }
-            // Draw one coherent room image; do not paint the old primitive backdrop over it.
-            renderStage = "room background decode/draw"
-            RemBackground.draw(c, this@RemWallpaperService)
+            // Dynamic weather, screen glints and character effects stay on
+            // the logical layer above the high-resolution room artwork.
+            renderStage = "room ambience"
             drawRoomAmbience(c, now)
             // Smoothly walk from the previous spot to the next one instead of teleporting.
             val pos = movementPosition(now)
