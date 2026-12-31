@@ -22,6 +22,7 @@ class RemWallpaperService : WallpaperService() {
         private var touchAt = 0L
         private var touchX = 80f
         private var touchY = 150f
+        private var characterTappedAt = 0L
         private var currentActivity = 0 // Start at the gaming desk so the seated pose is immediately visible
         private var nextActivityChangeAt = 0L
         private var activityStartedAt = 0L
@@ -304,7 +305,15 @@ class RemWallpaperService : WallpaperService() {
                 touchX = (event.x - (surfaceHolder.surfaceFrame.width() - 160f*s)/2f) / s
                 touchY = (event.y - (surfaceHolder.surfaceFrame.height() - 320f*s)/2f) / s
                 if (event.action == MotionEvent.ACTION_DOWN) touchAt = System.currentTimeMillis()
-                if (event.action == MotionEvent.ACTION_UP) requestActivityFromTouch(touchX, touchY)
+                if (event.action == MotionEvent.ACTION_UP) {
+                    val now = System.currentTimeMillis()
+                    val characterPos = movementPosition(now)
+                    if (kotlin.math.abs(touchX - characterPos.first) <= 24f &&
+                        kotlin.math.abs(touchY - characterPos.second) <= 34f) {
+                        characterTappedAt = now
+                    }
+                    requestActivityFromTouch(touchX, touchY)
+                }
                 drawRoom()
             }
         }
@@ -654,11 +663,18 @@ class RemWallpaperService : WallpaperService() {
                 drawPixelShadow(c, rx, ry + 60, walking, walkPhase)
             }
             val breathe = !walking && !sitting && transitionKind == 0
-            if (breathe) {
-                val phase = sin(now / 930.0).toFloat()
+            val tapAge = now - characterTappedAt
+            val tapBounce = if (breathe && tapAge in 0L..620L) {
+                -sin((tapAge / 620.0) * Math.PI).toFloat() * 1.2f
+            } else 0f
+            val animateBody = breathe || tapBounce != 0f
+            if (animateBody) {
+                val phase = if (breathe) sin(now / 930.0).toFloat() else 0f
                 c.save()
-                c.translate(0f, phase * 0.28f)
-                c.scale(1f, 1f + phase * 0.0045f, rx.toFloat(), (ry + 59).toFloat())
+                c.translate(0f, phase * 0.28f + tapBounce)
+                if (breathe) {
+                    c.scale(1f, 1f + phase * 0.0045f, rx.toFloat(), (ry + 59).toFloat())
+                }
             }
             if (transitionKind == 1) {
                 val progress = ((now - transitionStartedAt).toFloat() / transitionDuration).coerceIn(0f, 1f)
@@ -711,7 +727,7 @@ class RemWallpaperService : WallpaperService() {
                 RemSprite.draw(c, this@RemWallpaperService, rx - 24f, ry - 2f, pose,
                     facingLeft = if (activity == 4) false else facingLeft)
             }
-            if (breathe) c.restore()
+            if (animateBody) c.restore()
             // Restore the exact foreground edge of the desk chair over Rem's
             // lower body so she reads as sitting inside the chair, not pasted on top.
             // Do not paint a rectangular chair crop over Rem: on-device it
