@@ -472,7 +472,7 @@ class RemWallpaperService : WallpaperService() {
             val screenPulse = ((now / 520L) % 4L).toInt()
             val screenAlpha = intArrayOf(24, 38, 30, 44)[screenPulse]
             c.save()
-            c.clipRect(99f, 128f, 148f, 153f)
+            c.clipRect(103f, 128f, 153f, 163f)
             rect(c, 108, 134, 1, 1, Color.argb(screenAlpha, 145, 224, 255))
             rect(c, 126, 140, 1, 1, Color.argb(screenAlpha / 2, 116, 205, 255))
             if (screenPulse == 1 || screenPulse == 3) {
@@ -507,8 +507,8 @@ class RemWallpaperService : WallpaperService() {
             val moteBeat = now / 520L
             for (i in 0 until 3) {
                 val drift = ((moteBeat / (2 + i) + i * 7L) % 13L).toInt()
-                val moteX = 21 + ((i * 6 + drift) % 17)
-                val moteY = 132 + ((i * 5 + (moteBeat / 3L).toInt()) % 18)
+                val moteX = 59 + ((i * 6 + drift) % 18)
+                val moteY = 168 + ((i * 5 + (moteBeat / 3L).toInt()) % 18)
                 val moteAlpha = 34 + ((moteBeat + i * 13L) % 24L).toInt()
                 rect(c, moteX, moteY, 1, 1, Color.argb(moteAlpha, 255, 211, 166))
                 if ((moteBeat + i * 5L) % 7L == 0L) {
@@ -597,12 +597,12 @@ class RemWallpaperService : WallpaperService() {
             val starColor = if (nightBeat == 1) Color.argb(92, 255, 190, 211)
                 else Color.argb(48, 147, 176, 255)
             if (nightBeat != 3) {
-                rect(c, 13, 61, 1, 1, starColor)
-                rect(c, 37, 76, 1, 1, starColor)
+                rect(c, 19, 62, 1, 1, starColor)
+                rect(c, 66, 79, 1, 1, starColor)
             }
             if (nightBeat == 0 || nightBeat == 2) {
-                rect(c, 27, 52, 1, 1, Color.argb(68, 210, 207, 255))
-                rect(c, 19, 84, 1, 1, Color.argb(54, 255, 174, 193))
+                rect(c, 43, 53, 1, 1, Color.argb(68, 210, 207, 255))
+                rect(c, 58, 89, 1, 1, Color.argb(54, 255, 174, 193))
             }
         }
 
