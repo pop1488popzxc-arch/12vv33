@@ -739,7 +739,7 @@ internal object RemSprite {
         // The desk is at y=143 in the 160x320 room. The cup rests at the far
         // right of the desktop (clear of Rem and the monitor), then travels up
         // and left to her hand for a sip.
-        val cupX = x + 68f - 34f * blend
+        val cupX = x + 66f - 34f * blend
         val cupY = y - 9f + 29f * blend
         if (blend < 0.08f) {
             val shadowAlpha = (105f * (1f - blend / 0.08f)).toInt().coerceIn(0, 105)
