@@ -874,6 +874,19 @@ internal object RemSprite {
         return t * t * (3f - 2f * t)
     }
 
+    /** A tiny blue-white catchlight gives the visible iris a little life in settled poses. */
+    fun drawEyeCatchlight(canvas: Canvas, x: Float, y: Float, pose: Int, now: Long) {
+        val eye = when (pose) {
+            0 -> 29f to 18f
+            4 -> 29f to 26f
+            else -> return
+        }
+        val pulse = ((kotlin.math.sin(now / 900.0) + 1.0) * 0.5).toFloat()
+        val alpha = (92f + pulse * 48f).toInt()
+        pixel(canvas, x + eye.first, y + eye.second, 1f, 1f,
+            Color.argb(alpha, 218, 237, 255))
+    }
+
     /** Briefly hides only the dark eye pixels, sampled against the sprite's blue face fringe. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float, pose: Int) {
         // Coordinates and fill are sampled from the original atlas at native 48x64 scale.
