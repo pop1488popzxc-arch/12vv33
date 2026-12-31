@@ -230,7 +230,7 @@ class RemWallpaperService : WallpaperService() {
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
             12 -> 100f to 148f // seated snack break in the visible desk chair
             15 -> 100f to 148f // sketchbook break in the desk chair
-            13 -> 61f to 94f  // stand close enough to inspect the shelf plant
+            13 -> 76f to 150f // stand beside the window-sill plant
             14 -> 24f to 164f  // handheld console on the bed-side seat
             else -> 58f to 180f
         }
@@ -350,7 +350,7 @@ class RemWallpaperService : WallpaperService() {
                 x in 82f..126f && y in 140f..222f -> 0  // actual desk chair
                 x in 88f..155f && y in 92f..184f -> 0  // gaming desk
                 x in 2f..49f && y in 38f..126f -> if (holdMs >= 600L) 11 else 9  // quick tap = smoke, hold = watch rain
-                x in 45f..88f && y in 55f..108f -> 13 // shelf plant
+                x in 63f..89f && y in 132f..166f -> 13 // window-sill plant
                 x in 0f..70f && y in 150f..218f -> if (holdMs >= 600L) 4 else if (Random.nextBoolean()) 10 else 14 // hold bed to sleep; tap for music or handheld game
                 x in 42f..150f && y in 236f..310f -> if (holdMs >= 1_200L) 15 else 1 // tap for tea, long-press for sketchbook
                 else -> -1
@@ -413,20 +413,18 @@ class RemWallpaperService : WallpaperService() {
 
         /** A quiet plant-care pause; the watering can rests on the shelf, not by Rem's hand. */
         private fun drawPlantCare(c: Canvas, now: Long) {
-            // Keep this as a quiet plant-checking moment. The character has no
-            // dedicated watering pose, so avoid a floating watering can or
-            // detached droplets; only the plant itself gets a tiny leaf glint.
+            // A quiet pause beside the potted plant on the window sill. Keep
+            // movement confined to leaf tips; no detached watering props.
             val pulse = ((now / 680L) % 5L).toInt()
             val breeze = ((now / 760L) % 4L).toInt()
-            // Leaf tips sway by a single pixel; the pot and shelf stay fixed.
-            rect(c, 76 + (breeze % 2), 67, 2, 1, Color.argb(68, 145, 190, 132))
-            rect(c, 80 - (breeze % 2), 70, 2, 1, Color.argb(58, 135, 181, 125))
-            rect(c, 77, 71, 1, 2, Color.argb(45, 122, 160, 113))
+            rect(c, 72 + (breeze % 2), 143, 2, 1, Color.argb(68, 145, 190, 132))
+            rect(c, 78 - (breeze % 2), 146, 2, 1, Color.argb(58, 135, 181, 125))
+            rect(c, 75, 147, 1, 2, Color.argb(45, 122, 160, 113))
             if (pulse == 1) {
-                rect(c, 77 + (breeze % 2), 66, 1, 1, Color.argb(105, 198, 226, 166))
-                rect(c, 81 - (breeze % 2), 72, 1, 1, Color.argb(78, 198, 226, 166))
+                rect(c, 73 + (breeze % 2), 142, 1, 1, Color.argb(105, 198, 226, 166))
+                rect(c, 79 - (breeze % 2), 148, 1, 1, Color.argb(78, 198, 226, 166))
             } else if (pulse == 3) {
-                rect(c, 75 + (breeze % 2), 73, 1, 1, Color.argb(88, 198, 226, 166))
+                rect(c, 71 + (breeze % 2), 149, 1, 1, Color.argb(88, 198, 226, 166))
             }
         }
         /** Small drifting sleep marks appear only during the settled sleep activity. */
@@ -494,15 +492,16 @@ class RemWallpaperService : WallpaperService() {
             }
             c.restore()
 
-            // Warm lamp spill: small stepped patches, not a blurred overlay.
+            // Warm spill from the bedside lamp lands on the nearby floor and
+            // cabinet, not on the old room's now-empty coordinates.
             val lampPulse = ((now / 1_100L) % 3L).toInt()
-            val lampAlpha = intArrayOf(34, 52, 42)[lampPulse]
-            rect(c, 25, 137, 2, 2, Color.argb(lampAlpha, 255, 174, 112))
-            rect(c, 28, 145, 2, 1, Color.argb(lampAlpha / 2, 255, 150, 103))
-            rect(c, 31, 151, 2, 3, Color.argb(lampAlpha / 2, 255, 177, 123))
-            rect(c, 35, 148, 3, 2, Color.argb(lampAlpha / 3, 255, 157, 111))
-            rect(c, 17, 155, 4, 1, Color.argb(lampAlpha / 3, 255, 150, 103))
-            rect(c, 9, 144, 1, 2, Color.argb(lampAlpha / 2, 255, 157, 111))
+            val lampAlpha = intArrayOf(28, 44, 36)[lampPulse]
+            rect(c, 62, 171, 2, 2, Color.argb(lampAlpha, 255, 174, 112))
+            rect(c, 66, 177, 2, 1, Color.argb(lampAlpha / 2, 255, 150, 103))
+            rect(c, 69, 184, 2, 2, Color.argb(lampAlpha / 2, 255, 177, 123))
+            rect(c, 72, 179, 3, 2, Color.argb(lampAlpha / 3, 255, 157, 111))
+            rect(c, 57, 185, 4, 1, Color.argb(lampAlpha / 3, 255, 150, 103))
+            rect(c, 60, 178, 1, 2, Color.argb(lampAlpha / 2, 255, 157, 111))
             // A few slow dust motes catch the warm lamp light. They stay near
             // the lamp's pool and never drift across Rem, the window, or furniture.
             val moteBeat = now / 520L
@@ -532,7 +531,7 @@ class RemWallpaperService : WallpaperService() {
                 // Keep the rainfall a little lower behind the window frame;
                 // the previous top edge made drops read as if they were inside.
                 c.translate(0f, 10f)
-                c.clipRect(10f, 50f, 44f, 111f)
+                c.clipRect(9f, 43f, 80f, 158f)
                 val rainStep = now / 120L
                 // Distant rainfall: short, sparse blue-grey dashes with gentle diagonal drift.
                 for (i in 0 until 27) {
@@ -540,7 +539,7 @@ class RemWallpaperService : WallpaperService() {
                     val phase = (i * 29 + rainStep * speed / 2L) % 104L
                     val y = 37 + phase.toInt()
                     val drift = ((rainStep / 5L + i * 3L) % 5L).toInt()
-                    val x = 10 + ((i * 13 + drift) % 35)
+                    val x = 11 + ((i * 17 + drift) % 68)
                     val alpha = 58 + (i * 7 % 55)
                     rect(c, x, y, 1, if (i % 5 == 0) 3 else 2,
                         Color.argb(alpha, 139, 174, 218))
@@ -549,7 +548,7 @@ class RemWallpaperService : WallpaperService() {
                 for (i in 0 until 8) {
                     val phase = (i * 23 + rainStep * (2 + i % 2)) % 101L
                     val y = 40 + phase.toInt()
-                    val x = 11 + ((i * 17 + rainStep / 3L) % 34L).toInt()
+                    val x = 12 + ((i * 19 + rainStep / 3L) % 66L).toInt()
                     rect(c, x, y, 1, 3, Color.argb(92, 176, 202, 235))
                     if (i % 2 == 0) rect(c, x + 1, y + 2, 1, 1,
                         Color.argb(48, 147, 184, 225))
@@ -557,7 +556,7 @@ class RemWallpaperService : WallpaperService() {
                 // Slow, faint beads cling to the glass; unlike the distant rain,
                 // these barely move and make the pane itself readable.
                 for (i in 0 until 4) {
-                    val x = 13 + i * 10
+                    val x = 12 + i * 16
                     val y = 45 + ((i * 27 + now / 680L).toInt() % 75)
                     rect(c, x, y, 1, 2, Color.argb(92, 185, 207, 235))
                     rect(c, x, y + 2, 1, 2, Color.argb(42, 155, 187, 224))
@@ -567,7 +566,7 @@ class RemWallpaperService : WallpaperService() {
                 val trafficPhase = (now % 38_000L).toInt()
                 if (trafficPhase in 2_000..7_500) {
                     val progress = (trafficPhase - 2_000) / 5_500f
-                    val carX = (11f + progress * 29f).toInt()
+                    val carX = (12f + progress * 58f).toInt()
                     val carY = 108 + (progress * 3f).toInt()
                     rect(c, carX, carY, 2, 1, Color.argb(115, 255, 190, 133))
                     rect(c, carX + 3, carY, 2, 1, Color.argb(100, 255, 211, 157))
@@ -579,16 +578,16 @@ class RemWallpaperService : WallpaperService() {
                 if (lightningPhase < 180L) {
                     // Keep lightning outside and localized: a few short, broken
                     // strokes instead of tinting the entire pane with a rectangle.
-                    rect(c, 31, 51, 1, 3, Color.argb(125, 216, 225, 255))
-                    rect(c, 29, 54, 2, 2, Color.argb(105, 216, 225, 255))
-                    rect(c, 30, 56, 1, 4, Color.argb(95, 216, 225, 255))
-                    rect(c, 28, 60, 2, 1, Color.argb(62, 190, 211, 250))
-                    rect(c, 32, 63, 1, 2, Color.argb(48, 190, 211, 250))
+                    rect(c, 49, 51, 1, 3, Color.argb(92, 216, 225, 255))
+                    rect(c, 47, 54, 2, 2, Color.argb(78, 216, 225, 255))
+                    rect(c, 48, 56, 1, 4, Color.argb(68, 216, 225, 255))
+                    rect(c, 46, 60, 2, 1, Color.argb(48, 190, 211, 250))
+                    rect(c, 50, 63, 1, 2, Color.argb(38, 190, 211, 250))
                 }
                 // Barely visible pane reflections sit above the distant drops,
                 // reinforcing that the rain is beyond the glass, not in the room.
-                rect(c, 11, 68, 32, 1, Color.argb(18, 185, 204, 242))
-                rect(c, 12, 103, 30, 1, Color.argb(13, 177, 198, 236))
+                rect(c, 11, 68, 66, 1, Color.argb(12, 185, 204, 242))
+                rect(c, 12, 128, 64, 1, Color.argb(10, 177, 198, 236))
                 c.restore()
             }
 
