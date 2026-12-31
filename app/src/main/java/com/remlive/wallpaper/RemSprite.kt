@@ -521,6 +521,11 @@ internal object RemSprite {
         pixel(canvas, x + 18f, y + 43f, 5f, 1f, shade)
         pixel(canvas, x + 26f, y + 40f, 4f, 1f, shade)
         pixel(canvas, x + 26f, y + 43f, 4f, 1f, shade)
+        // Fine page grain, a visible center crease, and a tiny fabric bookmark.
+        pixel(canvas, x + 18f, y + 45f, 4f, 1f, Color.rgb(218, 198, 174))
+        pixel(canvas, x + 26f, y + 45f, 4f, 1f, Color.rgb(224, 204, 181))
+        pixel(canvas, x + 24f, y + 39f, 1f, 7f, Color.rgb(175, 141, 139))
+        pixel(canvas, x + 29f, y + 46f, 1f, 3f, Color.rgb(179, 87, 116))
     }
 
     /** Handheld game break, separate from the phone/music activity and reading props. */
