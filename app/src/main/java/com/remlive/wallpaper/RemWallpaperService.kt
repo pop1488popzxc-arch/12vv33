@@ -822,13 +822,19 @@ class RemWallpaperService : WallpaperService() {
 
             // Smoking details are part of the window-sitting character pass, not room-space overlays.
             renderStage = "touch effects / finish"
-            // Touch sparkle / greeting
-            if (now-touchAt < 1400L) {
+            // Touch feedback is a short spark, not a persistent yellow marker.
+            val sparkAge = now - touchAt
+            if (sparkAge in 0L..900L) {
+                val progress = sparkAge / 900f
                 val x = touchX.toInt().coerceIn(3,157)
                 val y = touchY.toInt().coerceIn(3,317)
-                rect(c,x-2,y,5,1,Color.rgb(255,225,151))
-                rect(c,x,y-2,1,5,Color.rgb(255,225,151))
-                rect(c,x-1,y-1,3,3,Color.rgb(255,245,210))
+                val alpha = (190f * (1f - progress)).toInt().coerceIn(0,190)
+                val ray = Color.argb(alpha, 255, 220, 151)
+                val core = Color.argb((alpha * 0.82f).toInt(), 255, 244, 216)
+                val arm = if (progress < 0.45f) 2 else 1
+                rect(c, x - arm, y, arm * 2 + 1, 1, ray)
+                rect(c, x, y - arm, 1, arm * 2 + 1, ray)
+                rect(c, x - 1, y - 1, 3, 3, core)
             }
             c.restore()
         }
