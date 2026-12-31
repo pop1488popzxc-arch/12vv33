@@ -657,6 +657,10 @@ class RemWallpaperService : WallpaperService() {
                 val transitionFacing = if (activity == 4) false else facingLeft
                 RemSprite.drawTransition(c, this@RemWallpaperService, rx - 24f, ry - 2f,
                     0, destinationPose, progress, sittingDown = true, facingLeft = transitionFacing)
+            } else if (activity == 0) {
+                // A compact controller and a few moving game pixels make desk gaming
+                // distinct from the otherwise static seated chair pose.
+                RemSprite.drawDeskGaming(c, this@RemWallpaperService, rx - 24f, ry - 2f, now)
             } else if (activity == 1) {
                 val teaElapsed = now - activityStartedAt
                 val sipPhase = if (teaElapsed < 3_500L) -1L else (teaElapsed - 3_500L) % 9_000L
