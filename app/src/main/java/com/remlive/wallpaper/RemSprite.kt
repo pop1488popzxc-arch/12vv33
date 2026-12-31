@@ -500,22 +500,22 @@ internal object RemSprite {
     /** Desk gaming: a compact controller rests on Rem's lap while the monitor game animates. */
     fun drawDeskGaming(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
         drawPose(canvas, context, x, y, 4, false)
-        val outline = Color.rgb(27, 29, 55)
-        val shell = Color.rgb(73, 83, 125)
-        val rim = Color.rgb(131, 153, 191)
-        val face = Color.rgb(39, 48, 82)
-        // Small controller sits across the lap, with grips and controls clearly joined.
-        pixel(canvas, x + 17f, y + 41f, 13f, 1f, outline)
-        pixel(canvas, x + 15f, y + 42f, 17f, 4f, outline)
-        pixel(canvas, x + 16f, y + 42f, 15f, 2f, rim)
-        pixel(canvas, x + 17f, y + 44f, 13f, 1f, shell)
-        pixel(canvas, x + 21f, y + 43f, 5f, 2f, face)
+        val outline = Color.rgb(31, 32, 58)
+        val shell = Color.rgb(85, 97, 145)
+        val edge = Color.rgb(153, 174, 205)
+        val center = Color.rgb(45, 58, 100)
+        // Compact controller, kept small enough to read as a handheld prop rather than a lap-wide bar.
+        pixel(canvas, x + 20f, y + 41f, 9f, 4f, outline)
+        pixel(canvas, x + 18f, y + 42f, 13f, 3f, outline)
+        pixel(canvas, x + 19f, y + 42f, 11f, 2f, shell)
+        pixel(canvas, x + 20f, y + 41f, 8f, 2f, edge)
+        pixel(canvas, x + 21f, y + 43f, 7f, 1f, center)
         // D-pad, two action buttons and a restrained status light.
-        pixel(canvas, x + 18f, y + 42f, 1f, 3f, outline)
-        pixel(canvas, x + 17f, y + 43f, 3f, 1f, outline)
-        pixel(canvas, x + 27f, y + 42f, 1f, 1f, Color.rgb(226, 130, 158))
-        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(116, 188, 220))
-        pixel(canvas, x + 24f, y + 43f, 1f, 1f, Color.rgb(139, 218, 187))
+        pixel(canvas, x + 20f, y + 42f, 1f, 3f, outline)
+        pixel(canvas, x + 19f, y + 43f, 3f, 1f, outline)
+        pixel(canvas, x + 27f, y + 42f, 1f, 1f, Color.rgb(234, 145, 169))
+        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(129, 194, 225))
+        pixel(canvas, x + 24f, y + 42f, 2f, 1f, Color.rgb(143, 222, 193))
 
         // Tiny gameplay elements stay strictly inside the monitor glass.
         val phase = ((now / 300L) % 8L).toInt()
