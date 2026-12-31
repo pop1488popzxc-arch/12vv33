@@ -50,7 +50,7 @@ class RemWallpaperService : WallpaperService() {
         private val loop = object : Runnable {
             override fun run() {
                 drawRoom()
-                if (visible) handler.postDelayed(this, 66L)
+                if (visible) handler.postDelayed(this, 50L)
             }
         }
 
