@@ -230,7 +230,7 @@ class RemWallpaperService : WallpaperService() {
             10 -> 24f to 164f // relaxed on the bed/sofa with phone and headphones
             12 -> 100f to 148f // seated snack break in the visible desk chair
             15 -> 100f to 148f // sketchbook break in the desk chair
-            13 -> 61f to 112f  // pause beside the shelf plant
+            13 -> 61f to 94f  // stand close enough to inspect the shelf plant
             14 -> 24f to 164f  // handheld console on the bed-side seat
             else -> 58f to 180f
         }
