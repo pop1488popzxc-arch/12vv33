@@ -604,6 +604,41 @@ internal object RemSprite {
         pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(239, 202, 132))
     }
 
+    /** Quiet sketchbook break: paper and pencil stay tucked into Rem's lap and hand. */
+    fun drawSketching(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
+        drawPose(canvas, context, x, y, 4, false)
+        val ink = Color.rgb(67, 63, 91)
+        val paper = Color.rgb(239, 226, 205)
+        val pageLight = Color.rgb(255, 242, 219)
+        val pageShade = Color.rgb(190, 166, 157)
+        val cover = Color.rgb(76, 82, 125)
+        // A small open notebook rests against the skirt, not in empty room space.
+        pixel(canvas, x + 17f, y + 42f, 15f, 1f, ink)
+        pixel(canvas, x + 16f, y + 43f, 17f, 5f, ink)
+        pixel(canvas, x + 18f, y + 44f, 6f, 3f, paper)
+        pixel(canvas, x + 25f, y + 44f, 6f, 3f, pageLight)
+        pixel(canvas, x + 24f, y + 43f, 1f, 5f, pageShade)
+        pixel(canvas, x + 18f, y + 48f, 13f, 1f, cover)
+        // The pencil is short and angled into the right hand; its tip moves over
+        // a tiny drawing in two deliberate strokes every few seconds.
+        val stroke = ((now / 1_100L) % 4L).toInt()
+        val pencilX = x + 27f + (stroke % 2)
+        val pencilY = y + 40f + (stroke / 2)
+        pixel(canvas, pencilX, pencilY, 1f, 4f, Color.rgb(221, 170, 105))
+        pixel(canvas, pencilX, pencilY, 1f, 1f, Color.rgb(91, 73, 83))
+        pixel(canvas, pencilX, pencilY + 3f, 1f, 1f, Color.rgb(226, 205, 176))
+        // A small changing flower/star doodle gives the page a readable purpose.
+        pixel(canvas, x + 20f, y + 45f, 1f, 1f, Color.rgb(177, 123, 151))
+        pixel(canvas, x + 21f, y + 46f, 1f, 1f, Color.rgb(177, 123, 151))
+        pixel(canvas, x + 22f, y + 45f, 1f, 1f, Color.rgb(177, 123, 151))
+        pixel(canvas, x + 21f, y + 44f, 1f, 1f, Color.rgb(177, 123, 151))
+        if (stroke % 2 == 0) {
+            pixel(canvas, x + 27f, y + 45f, 2f, 1f, Color.rgb(154, 171, 194))
+        } else {
+            pixel(canvas, x + 27f, y + 46f, 2f, 1f, Color.rgb(154, 171, 194))
+        }
+    }
+
     /** Tea pause: Rem eases the cup from the desk to her hand and back. */
     fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipBlend: Float, now: Long) {
         val blend = sipBlend.coerceIn(0f, 1f)
