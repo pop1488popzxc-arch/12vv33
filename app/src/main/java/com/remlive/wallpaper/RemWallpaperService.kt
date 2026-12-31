@@ -843,7 +843,11 @@ class RemWallpaperService : WallpaperService() {
                     blinkUntil = now + 135L
                     nextBlinkAt = blinkUntil + Random.nextLong(2_500L, 5_200L)
                 }
-                if (now < blinkUntil) RemSprite.drawBlink(c, rx - 24f, ry - 2f, pose)
+                if (now < blinkUntil) {
+                    RemSprite.drawBlink(c, rx - 24f, ry - 2f, pose)
+                } else {
+                    RemSprite.drawEyeCatchlight(c, rx - 24f, ry - 2f, pose, now)
+                }
             }
             // A tiny pixel heart acknowledges a direct tap on Rem. It rises a
             // couple of pixels and fades quickly; it never appears for furniture taps.
