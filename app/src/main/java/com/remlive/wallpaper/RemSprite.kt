@@ -37,29 +37,14 @@ internal object RemSprite {
             val bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT)
             val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 ?: error("Unable to decode Rem sprite atlas")
-            // Work on our own mutable copy. Remove only fully isolated opaque pixels
-            // inside each frame (the stray one-pixel artifact seen beside the stretch pose).
+            // Work on our own mutable copy. Remove tiny disconnected fragments
+            // independently inside every 48x64 cell; this cleans stray motion-atlas
+            // pixels without cutting any connected hair, lace, face or clothing detail.
             val mutable = decoded.copy(Bitmap.Config.ARGB_8888, true)
                 ?: error("Unable to copy Rem sprite atlas")
             val pixels = IntArray(mutable.width * mutable.height)
             mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
-            for (row in 0 until 2) for (col in 0 until COLUMNS) {
-                val left = col * FRAME_W
-                val top = row * FRAME_H
-                for (y in top until top + FRAME_H) for (x in left until left + FRAME_W) {
-                    val index = y * mutable.width + x
-                    if (Color.alpha(pixels[index]) == 0) continue
-                    var neighbors = 0
-                    for (dy in -1..1) for (dx in -1..1) {
-                        if (dx == 0 && dy == 0) continue
-                        val nx = x + dx
-                        val ny = y + dy
-                        if (nx in left until left + FRAME_W && ny in top until top + FRAME_H &&
-                            Color.alpha(pixels[ny * mutable.width + nx]) > 0) neighbors++
-                    }
-                    if (neighbors == 0) pixels[index] = Color.TRANSPARENT
-                }
-            }
+            removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 2)
             polishPalette(pixels)
             polishPixelDetail(pixels, mutable.width, mutable.height)
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
@@ -78,11 +63,66 @@ internal object RemSprite {
                 ?: error("Unable to copy Rem motion atlas")
             val pixels = IntArray(mutable.width * mutable.height)
             mutable.getPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
+            // Motion frames contain a few disconnected 1-3 pixel color fragments
+            // around hair and shoulders. They are atlas noise, not VFX.
+            removeTinyComponents(pixels, mutable.width, mutable.height, minComponentSize = 4)
             polishPalette(pixels)
             polishPixelDetail(pixels, mutable.width, mutable.height)
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
             mutable
         }.also { cachedMotionBitmap = it }
+    }
+
+    /**
+     * Removes only tiny disconnected opaque components, frame by frame.
+     * Eight-neighbour connectivity preserves diagonal pixel-art contours.
+     * The queue is bounded to one 48x64 frame and runs once when an atlas is decoded.
+     */
+    private fun removeTinyComponents(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+        minComponentSize: Int
+    ) {
+        if (width < FRAME_W * COLUMNS || height < FRAME_H * 2) return
+        val visited = BooleanArray(width * height)
+        val queue = IntArray(FRAME_W * FRAME_H)
+        for (frameY in 0 until height / FRAME_H) {
+            for (frameX in 0 until width / FRAME_W) {
+                val left = frameX * FRAME_W
+                val top = frameY * FRAME_H
+                for (localY in 0 until FRAME_H) {
+                    for (localX in 0 until FRAME_W) {
+                        val start = (top + localY) * width + left + localX
+                        if (visited[start] || Color.alpha(pixels[start]) == 0) continue
+                        var read = 0
+                        var write = 0
+                        queue[write++] = start
+                        visited[start] = true
+                        while (read < write) {
+                            val index = queue[read++]
+                            val px = index % width
+                            val py = index / width
+                            for (dy in -1..1) for (dx in -1..1) {
+                                if (dx == 0 && dy == 0) continue
+                                val nx = px + dx
+                                val ny = py + dy
+                                if (nx !in left until left + FRAME_W ||
+                                    ny !in top until top + FRAME_H) continue
+                                val next = ny * width + nx
+                                if (!visited[next] && Color.alpha(pixels[next]) > 0) {
+                                    visited[next] = true
+                                    if (write < queue.size) queue[write++] = next
+                                }
+                            }
+                        }
+                        if (write < minComponentSize) {
+                            for (i in 0 until write) pixels[queue[i]] = Color.TRANSPARENT
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
