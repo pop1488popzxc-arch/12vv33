@@ -321,7 +321,10 @@ class RemWallpaperService : WallpaperService() {
             }
         }
 
-        private fun requestActivityFromTouch(x: Float, y: Float, holdMs: Long) {
+        private fun requestActivityFromTouch(x: Float, y: Float, holdMs: Long, tappedCharacter: Boolean) {
+            // A direct tap on Rem is a greeting only. Do not let the same
+            // coordinate also trigger the bed/chair/window hotspot underneath her.
+            if (tappedCharacter) return
             // Furniture hotspots use the same room coordinates as the rendered scene.
             // A tap on a place asks Rem to visit it; it never teleports her there.
             val target = when {
@@ -362,11 +365,11 @@ class RemWallpaperService : WallpaperService() {
                 if (event.action == MotionEvent.ACTION_UP) {
                     val now = SystemClock.uptimeMillis()
                     val characterPos = movementPosition(now)
-                    if (kotlin.math.abs(touchX - characterPos.first) <= 24f &&
-                        kotlin.math.abs(touchY - characterPos.second) <= 34f) {
-                        characterTappedAt = now
-                    }
-                    requestActivityFromTouch(touchX, touchY, now - touchAt)
+                    val tappedCharacter =
+                        kotlin.math.abs(touchX - characterPos.first) <= 24f &&
+                        kotlin.math.abs(touchY - characterPos.second) <= 34f
+                    if (tappedCharacter) characterTappedAt = now
+                    requestActivityFromTouch(touchX, touchY, now - touchAt, tappedCharacter)
                 }
                 drawRoom()
             }
