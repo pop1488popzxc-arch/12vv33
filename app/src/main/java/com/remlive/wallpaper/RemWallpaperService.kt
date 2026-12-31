@@ -355,16 +355,19 @@ class RemWallpaperService : WallpaperService() {
         // moving horizontal rows looked like two bright strips falling down
         // the desk monitor and television.
         private fun drawRoomAmbience(c: Canvas, now: Long) {
-            // Pixel-sized screen shimmer stays inside the monitor glass; no moving
-            // scanline crosses the desk or furniture.
+            // Screen shimmer is clipped to the actual monitor glass. Keep all
+            // glints below the top bezel; none may float above the display.
             val screenPulse = ((now / 520L) % 4L).toInt()
-            val screenAlpha = intArrayOf(28, 42, 34, 50)[screenPulse]
-            rect(c, 108, 116, 1, 1, Color.argb(screenAlpha, 145, 224, 255))
-            rect(c, 126, 121, 1, 1, Color.argb(screenAlpha / 2, 116, 205, 255))
+            val screenAlpha = intArrayOf(24, 38, 30, 44)[screenPulse]
+            c.save()
+            c.clipRect(99f, 128f, 148f, 153f)
+            rect(c, 108, 134, 1, 1, Color.argb(screenAlpha, 145, 224, 255))
+            rect(c, 126, 140, 1, 1, Color.argb(screenAlpha / 2, 116, 205, 255))
             if (screenPulse == 1 || screenPulse == 3) {
-                rect(c, 116, 128, 2, 1, Color.argb(42, 112, 207, 255))
-                rect(c, 133, 114, 1, 2, Color.argb(34, 173, 235, 255))
+                rect(c, 116, 146, 2, 1, Color.argb(34, 112, 207, 255))
+                rect(c, 133, 132, 1, 2, Color.argb(28, 173, 235, 255))
             }
+            c.restore()
 
             // Warm lamp spill: small stepped patches, not a blurred overlay.
             val lampPulse = ((now / 1_100L) % 3L).toInt()
