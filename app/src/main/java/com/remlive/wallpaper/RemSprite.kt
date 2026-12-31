@@ -504,28 +504,26 @@ internal object RemSprite {
         val shell = Color.rgb(93, 106, 151)
         val edge = Color.rgb(161, 179, 207)
         val button = Color.rgb(232, 150, 171)
-        // Rounded controller silhouette: two short grips and a narrow center body.
-        // Avoid a long dark rectangle or bright stripe across her stomach.
-        pixel(canvas, x + 20f, y + 41f, 9f, 1f, outline)
-        pixel(canvas, x + 18f, y + 42f, 13f, 2f, outline)
-        pixel(canvas, x + 19f, y + 44f, 3f, 2f, outline)
-        pixel(canvas, x + 27f, y + 44f, 3f, 2f, outline)
+        val phase = ((now / 300L) % 8L).toInt()
+        // A truly compact rounded controller, sized to sit between her hands.
+        pixel(canvas, x + 21f, y + 42f, 7f, 1f, outline)
+        pixel(canvas, x + 19f, y + 43f, 11f, 2f, outline)
+        pixel(canvas, x + 20f, y + 45f, 3f, 1f, outline)
+        pixel(canvas, x + 26f, y + 45f, 3f, 1f, outline)
         pixel(canvas, x + 21f, y + 46f, 7f, 1f, outline)
-        pixel(canvas, x + 20f, y + 42f, 9f, 1f, edge)
-        pixel(canvas, x + 20f, y + 43f, 9f, 1f, shell)
-        pixel(canvas, x + 20f, y + 44f, 2f, 1f, shell)
-        pixel(canvas, x + 28f, y + 44f, 1f, 1f, shell)
-        // D-pad on the left, four tiny action buttons on the right.
-        pixel(canvas, x + 20f, y + 42f, 1f, 3f, outline)
-        pixel(canvas, x + 19f, y + 43f, 3f, 1f, outline)
-        pixel(canvas, x + 27f, y + 42f, 1f, 1f, button)
-        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(129, 194, 225))
-        pixel(canvas, x + 27f, y + 44f, 1f, 1f, Color.rgb(143, 222, 193))
-        pixel(canvas, x + 29f, y + 45f, 1f, 1f, Color.rgb(239, 202, 132))
-        pixel(canvas, x + 24f, y + 43f, 1f, 1f, Color.rgb(56, 67, 102))
+        pixel(canvas, x + 21f, y + 43f, 7f, 1f, edge)
+        pixel(canvas, x + 21f, y + 44f, 7f, 1f, shell)
+        // D-pad on the left; two main buttons and two small function buttons on the right.
+        pixel(canvas, x + 21f, y + 43f, 1f, 3f, outline)
+        pixel(canvas, x + 20f, y + 44f, 3f, 1f, outline)
+        pixel(canvas, x + 27f, y + 43f, 1f, 1f,
+            if (phase in 1..3) Color.rgb(255, 190, 192) else button)
+        pixel(canvas, x + 29f, y + 44f, 1f, 1f,
+            if (phase in 5..7) Color.rgb(154, 220, 239) else Color.rgb(129, 194, 225))
+        pixel(canvas, x + 27f, y + 45f, 1f, 1f, Color.rgb(143, 222, 193))
+        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(239, 202, 132))
 
         // Tiny gameplay elements stay strictly inside the monitor glass.
-        val phase = ((now / 300L) % 8L).toInt()
         val playerX = x + 35f + (phase % 4) * 2f
         canvas.save()
         canvas.clipRect(x + 32f, y - 32f, x + 62f, y - 13f)
