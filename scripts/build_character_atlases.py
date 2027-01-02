@@ -38,7 +38,7 @@ def cutout(sheet: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
     if len(xs) == 0:
         raise ValueError(f"Empty Rem cutout: {box}")
     image = image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    image.thumbnail((236, 736), Image.Resampling.LANCZOS)
+    image.thumbnail((118, 368), Image.Resampling.LANCZOS)
     cell = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
     left = (CELL_W - image.width) // 2
     top = CELL_H - image.height - 8
@@ -86,7 +86,7 @@ def main() -> None:
         full_frame(base, 1),
         cutout(detail, (183, 699, 153, 220)),
         cutout(detail, (575, 768, 181, 160)),
-        cutout(detail, (225, 479, 185, 227)),
+        cutout(detail, (200, 700, 140, 225)),
         full_frame(base, 5),
         full_frame(base, 6),
         full_frame(base, 7),
@@ -99,7 +99,10 @@ def main() -> None:
         (290, 33, 98, 342),
         (395, 33, 89, 333),
     ]
-    motion_frames = [cutout(walk, box) for box in walk_boxes]
+    walk_a, walk_b, _, _ = [cutout(walk, box) for box in walk_boxes]
+    # The source contains four different facing angles, not a four-step cycle.
+    # Reuse two matching side-profile strides so Rem never spins around.
+    motion_frames = [walk_a, walk_b, walk_a, walk_b]
     motion_frames.extend([
         full_frame(base, 1),
         full_frame(base, 2),
