@@ -28,8 +28,17 @@ internal object RemSprite {
     // Reuse one pixel-art paint for tiny sprite details instead of allocating a
     // new Paint for every pixel on every 80 ms wallpaper frame.
     private val pixelPaint = Paint().apply { isAntiAlias = false; isDither = false; isFilterBitmap = false }
-    private val posePaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
-    private val motionPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
+    // High-resolution anime cutouts are downscaled into the live wallpaper.
+    // Bilinear filtering + antialiasing prevents authored detail from turning
+    // into jagged pixel blocks. Pixel-authored props keep their own nearest-neighbour paint.
+    private val posePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        isFilterBitmap = true
+        isDither = true
+    }
+    private val motionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        isFilterBitmap = true
+        isDither = true
+    }
     private val propPaint = Paint().apply { isFilterBitmap = false; isAntiAlias = false; isDither = false }
 
     private fun bitmap(context: Context): Bitmap = cachedBitmap ?: synchronized(this) {
