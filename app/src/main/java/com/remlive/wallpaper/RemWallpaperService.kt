@@ -87,7 +87,7 @@ class RemWallpaperService : WallpaperService() {
             9, 11 -> 7 // window: smoke break or quiet rain watching
             12, 14, 15 -> 7 // full seated chair pose with legs visible
             4 -> 5 // lying-down sleep
-            1, 10 -> 2 // tea chair / phone-listening seat
+            1, 10 -> 7 // full seated tea / phone-listening pose
             3 -> 6 // reading with the book already integrated into the pose
             7 -> 3 // curled-up rest on the bed
             else -> 0
