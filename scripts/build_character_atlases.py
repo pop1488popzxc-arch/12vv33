@@ -30,9 +30,41 @@ def full_frame(sheet: Image.Image, index: int) -> Image.Image:
     return clean_alpha(sheet.crop((col * 256, row * 768, (col + 1) * 256, (row + 1) * 768)))
 
 
+def remove_detached_specks(image: Image.Image, min_area: int = 256) -> Image.Image:
+    """Keep connected character/prop pieces and discard tiny stray alpha islands."""
+    rgba = np.asarray(image.convert("RGBA")).copy()
+    mask = rgba[:, :, 3] > 12
+    height, width = mask.shape
+    visited = np.zeros(mask.shape, dtype=bool)
+    keep = np.zeros(mask.shape, dtype=bool)
+    for start_y, start_x in zip(*np.where(mask)):
+        if visited[start_y, start_x]:
+            continue
+        stack = [(int(start_y), int(start_x))]
+        visited[start_y, start_x] = True
+        component = []
+        while stack:
+            y, x = stack.pop()
+            component.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if dx == 0 and dy == 0:
+                        continue
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < height and 0 <= nx < width and mask[ny, nx] and not visited[ny, nx]:
+                        visited[ny, nx] = True
+                        stack.append((ny, nx))
+        if len(component) >= min_area:
+            ys, xs = zip(*component)
+            keep[np.asarray(ys), np.asarray(xs)] = True
+    rgba[~keep, 3] = 0
+    return Image.fromarray(rgba, "RGBA")
+
+
 def cutout(sheet: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
     x, y, w, h = box
     image = clean_alpha(sheet.crop((x, y, x + w, y + h)))
+    image = remove_detached_specks(image)
     array = np.asarray(image)
     ys, xs = np.where(array[:, :, 3] > 12)
     if len(xs) == 0:
