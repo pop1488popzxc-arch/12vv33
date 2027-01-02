@@ -128,8 +128,10 @@ internal object RemSprite {
      * Its bottom edge stays anchored at y + 64, so the existing room coordinates remain valid.
      */
     private fun characterDestination(src: Rect, x: Float, y: Float): RectF {
-        val maxW = 44f
-        val maxH = 96f
+        // The source is a high-resolution anime cutout. Fill the character's
+        // screen footprint more confidently, but keep the exact source aspect ratio.
+        val maxW = 52f
+        val maxH = 108f
         val scale = minOf(maxW / src.width().toFloat(), maxH / src.height().toFloat())
         val drawW = src.width() * scale
         val drawH = src.height() * scale
