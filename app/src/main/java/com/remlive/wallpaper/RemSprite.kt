@@ -584,7 +584,6 @@ internal object RemSprite {
         val glint = Color.rgb(163, 221, 239)
         // Headband follows the crown; ear pads sit outside the hair silhouette.
         canvas.save()
-        canvas.translate(0f, 16f)
         pixel(canvas, x + 17f, y + 4f, 14f, 2f, outline)
         pixel(canvas, x + 19f, y + 4f, 10f, 1f, blue)
         pixel(canvas, x + 14f, y + 7f, 3f, 8f, outline)
@@ -745,42 +744,38 @@ internal object RemSprite {
         }
     }
 
-    /** Tea pause: Rem eases the cup from the desk to her hand and back. */
+    /** Tea pause: a cup rests on the desk, then Rem raises it for a sip. */
     fun drawTeaBreak(canvas: Canvas, context: Context, x: Float, y: Float, sipBlend: Float, now: Long) {
         val blend = sipBlend.coerceIn(0f, 1f)
-        // The cup travels over the full reach, but the character silhouette changes
-        // over a short middle window to avoid a long translucent double-image.
-        val poseBlend = ((blend - 0.36f) / 0.28f).coerceIn(0f, 1f)
+        val poseBlend = ((blend - 0.28f) / 0.38f).coerceIn(0f, 1f)
         val restAlpha = (255f * (1f - poseBlend)).toInt()
         val sipAlpha = (255f * poseBlend).toInt()
         if (restAlpha > 0) drawPose(canvas, context, x, y, 2, false, restAlpha)
-        if (sipAlpha > 0) drawPose(canvas, context, x, y, 2, false, sipAlpha)
+        if (sipAlpha > 0) drawMotion(canvas, context, x, y, 6, false, sipAlpha)
 
-        // The desk is at y=143 in the 160x320 room. The cup rests at the far
-        // right of the desktop (clear of Rem and the monitor), then travels up
-        // and left to her hand for a sip.
-        val cupX = x + 66f - 34f * blend
-        val cupY = y - 9f + 29f * blend
-        if (blend < 0.08f) {
-            val shadowAlpha = (105f * (1f - blend / 0.08f)).toInt().coerceIn(0, 105)
-            pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f,
-                Color.argb(shadowAlpha, 28, 25, 45))
-            pixel(canvas, cupX - 1f, cupY + 6f, 10f, 1f,
-                Color.rgb(102, 83, 112))
-        }
-        // Ceramic cup with dark rim, tea surface, pale body and a small handle.
-        pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(58, 43, 69))
-        pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
-        pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
-        pixel(canvas, cupX + 2f, cupY + 2f, 3f, 1f, Color.rgb(174, 104, 76))
-        pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
-        pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
+        // The small cup travels from the clear right edge of the desktop to
+        // Rem's hand. As the authored high-resolution sip pose fades in, the
+        // separate cup fades out so the two never appear as duplicate cups.
+        val cupX = x + 66f - 52f * blend
+        val cupY = y - 9f + 25f * blend
+        if (blend < 0.56f) {
+            val propAlpha = ((0.56f - blend) / 0.56f * 255f).toInt().coerceIn(0, 255)
+            val bounds = RectF(cupX - 2f, cupY - 12f, cupX + 11f, cupY + 9f)
+            val save = canvas.saveLayerAlpha(bounds, propAlpha)
+            if (blend < 0.08f) {
+                pixel(canvas, cupX - 1f, cupY + 7f, 10f, 1f,
+                    Color.rgb(102, 83, 112))
+            }
+            // Ceramic cup with dark rim, tea surface, pale body and a small handle.
+            pixel(canvas, cupX, cupY, 7f, 1f, Color.rgb(58, 43, 69))
+            pixel(canvas, cupX + 1f, cupY + 1f, 5f, 1f, Color.rgb(183, 123, 111))
+            pixel(canvas, cupX + 1f, cupY + 2f, 5f, 4f, Color.rgb(226, 211, 199))
+            pixel(canvas, cupX + 2f, cupY + 2f, 3f, 1f, Color.rgb(174, 104, 76))
+            pixel(canvas, cupX + 6f, cupY + 2f, 2f, 2f, Color.rgb(226, 211, 199))
+            pixel(canvas, cupX + 2f, cupY + 6f, 3f, 1f, Color.rgb(115, 91, 112))
 
-        if (blend < 0.62f) {
-            // Three separated, gently wavering steam wisps. The previous
-            // 1px/low-alpha strokes vanished against the detailed dark room
-            // when the wallpaper was scaled to a phone display.
-            val fade = (1f - blend / 0.62f).coerceIn(0f, 1f)
+            // Three soft steam wisps remain visible on the warm desktop tea.
+            val fade = (1f - blend / 0.56f).coerceIn(0f, 1f)
             val steamAlpha = (188f * fade).toInt().coerceIn(0, 188)
             val phase = now / 260L
             val driftA = ((phase % 5L) - 2L).toFloat()
@@ -788,21 +783,19 @@ internal object RemSprite {
             val driftC = (((phase + 4L) % 5L) - 2L).toFloat()
             val steam = Color.argb(steamAlpha, 239, 230, 226)
             val softSteam = Color.argb((steamAlpha * 0.72f).toInt(), 205, 211, 230)
-            // Wisp one: starts at the back rim and curls left.
             pixel(canvas, cupX + 1f + driftA * 0.35f, cupY - 2f, 1f, 2f, steam)
-            pixel(canvas, cupX + 0f + driftA * 0.55f, cupY - 4f, 2f, 1f, softSteam)
+            pixel(canvas, cupX + driftA * 0.55f, cupY - 4f, 2f, 1f, softSteam)
             pixel(canvas, cupX + 1f + driftA, cupY - 6f, 1f, 2f, steam)
-            // Wisp two: offset in time so the steam does not look like a static ladder.
             if (phase % 4L != 0L) {
                 pixel(canvas, cupX + 4f + driftB * 0.35f, cupY - 2f, 1f, 2f, softSteam)
                 pixel(canvas, cupX + 5f + driftB * 0.55f, cupY - 4f, 1f, 2f, steam)
                 pixel(canvas, cupX + 4f + driftB, cupY - 7f, 1f, 1f, softSteam)
             }
-            // A faint third wisp appears intermittently, giving the hot tea depth.
             if (phase % 6L < 4L) {
                 pixel(canvas, cupX + 2f + driftC, cupY - 8f, 1f, 2f,
                     Color.argb((steamAlpha * 0.48f).toInt(), 214, 218, 232))
             }
+            canvas.restoreToCount(save)
         }
     }
 
@@ -922,9 +915,10 @@ internal object RemSprite {
     /** A tiny blue-white catchlight gives the visible iris a little life in settled poses. */
     fun drawEyeCatchlight(canvas: Canvas, x: Float, y: Float, pose: Int, now: Long) {
         val eye = when (pose) {
-            0, 1, 6, 7 -> 27f to -20f
-            2, 3 -> 27f to 28f
-            4 -> 27f to 16f
+            0, 1, 6 -> 27f to -15f
+            2 -> 32f to 20f
+            4 -> 34f to 26f
+            7 -> 30f to -10f
             else -> return
         }
         val pulse = ((kotlin.math.sin(now / 900.0) + 1.0) * 0.5).toFloat()
@@ -938,9 +932,10 @@ internal object RemSprite {
         // One short eyelid stroke follows the visible eye in the new full-height poses.
         // It is placed over the iris, not across the fringe or hair.
         val eye = when (pose) {
-            0, 1, 6, 7 -> 27f to -20f
-            2, 3 -> 27f to 28f
-            4 -> 27f to 16f
+            0, 1, 6 -> 27f to -15f
+            2 -> 32f to 20f
+            4 -> 34f to 26f
+            7 -> 30f to -10f
             else -> return
         }
         pixel(canvas, x + eye.first, y + eye.second, 3f, 1f,
