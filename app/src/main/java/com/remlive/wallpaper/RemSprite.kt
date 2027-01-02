@@ -766,7 +766,7 @@ internal object RemSprite {
 
         // Rem is foreground over the monitor. Only the handheld controller is
         // layered on top of her lap, exactly where her hands meet.
-        drawPose(canvas, context, x, y, 4, false)
+        drawPose(canvas, context, x, y, 7, false)
         val outline = Color.rgb(31, 32, 58)
         val shell = Color.rgb(93, 106, 151)
         val edge = Color.rgb(161, 179, 207)
@@ -792,7 +792,7 @@ internal object RemSprite {
 
     /** Quiet sketchbook break: paper and pencil stay tucked into Rem's lap and hand. */
     fun drawSketching(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
-        drawPose(canvas, context, x, y, 2, false)
+        drawPose(canvas, context, x, y, 7, false)
         val ink = Color.rgb(67, 63, 91)
         val paper = Color.rgb(239, 226, 205)
         val pageLight = Color.rgb(255, 242, 219)
@@ -831,7 +831,7 @@ internal object RemSprite {
         val poseBlend = ((blend - 0.28f) / 0.38f).coerceIn(0f, 1f)
         val restAlpha = (255f * (1f - poseBlend)).toInt()
         val sipAlpha = (255f * poseBlend).toInt()
-        if (restAlpha > 0) drawPose(canvas, context, x, y, 2, false, restAlpha)
+        if (restAlpha > 0) drawPose(canvas, context, x, y, 7, false, restAlpha)
         if (sipAlpha > 0) drawMotion(canvas, context, x, y, 6, false, sipAlpha)
 
         // The small cup travels from the clear right edge of the desktop to
