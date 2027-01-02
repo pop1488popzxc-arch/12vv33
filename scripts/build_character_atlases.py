@@ -15,7 +15,7 @@ GENERATED = ASSETS / "generated"
 BASE = ASSETS / "rem_character_sheet.png"
 WALK = ASSETS / "rem_walk_sheet.png"
 DETAIL = ASSETS / "rem_detail_sheet.png"
-CELL_W, CELL_H = 128, 384
+CELL_W, CELL_H = 256, 768
 COLS = ROWS = 4
 
 
@@ -70,7 +70,7 @@ def cutout(sheet: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
     if len(xs) == 0:
         raise ValueError(f"Empty Rem cutout: {box}")
     image = image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    image.thumbnail((118, 368), Image.Resampling.LANCZOS)
+    image.thumbnail((236, 736), Image.Resampling.LANCZOS)
     cell = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
     left = (CELL_W - image.width) // 2
     top = CELL_H - image.height - 8
@@ -134,9 +134,9 @@ def main() -> None:
     walk_a, walk_b, _, _ = [cutout(walk, box) for box in walk_boxes]
     # The source contains four different facing angles, not a four-step cycle.
     # Reuse two matching side-profile strides so Rem never spins around.
-    # Only one source angle is currently clean enough for the walk cycle.
-    # Repeating it is intentional: no fake torso rotation or backwards-facing step.
-    motion_frames = [walk_a, walk_a, walk_a, walk_a]
+    # Alternate the two matching left-facing stride cutouts. The facing stays
+    # stable while the feet change phase; no repeated four-character strip is drawn.
+    motion_frames = [walk_a, walk_b, walk_a, walk_b]
     motion_frames.extend([
         full_frame(base, 1),
         full_frame(base, 2),
