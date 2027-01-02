@@ -80,11 +80,13 @@ class RemWallpaperService : WallpaperService() {
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
-            0 -> 4 // seated at the gaming desk; use the actual seated atlas frame
-            9, 11 -> 7 // window sill: smoke break or quiet rain watching
-            12, 14, 15 -> 4 // seated snack / handheld game / sketchbook break
-            4 -> 5 // getting up from the lying-down sleep pose
-            1, 3, 7, 10 -> 4 // desk-chair tea break / curled-up bed / phone-listening seat
+            0 -> 4 // desk chair / controller
+            9, 11 -> 7 // window: smoke break or quiet rain watching
+            12, 14, 15 -> 2 // seated snack / handheld game / sketchbook
+            4 -> 5 // lying-down sleep
+            1, 10 -> 2 // tea chair / phone-listening seat
+            3 -> 6 // reading with the book already integrated into the pose
+            7 -> 3 // curled-up rest on the bed
             else -> 0
         }
 
@@ -450,7 +452,7 @@ class RemWallpaperService : WallpaperService() {
             val alpha = (118f * (1f - progress)).toInt().coerceIn(0, 118)
             val color = Color.argb(alpha, 193, 197, 237)
             val baseX = rx - 7 + (progress * 3f).toInt()
-            val baseY = ry - 11 - (progress * 6f).toInt()
+            val baseY = ry - 27 - (progress * 6f).toInt()
             // Three short rows and one stepped diagonal form a tiny pixel Z.
             rect(c, baseX, baseY, 3, 1, color)
             rect(c, baseX + 2, baseY + 1, 1, 1, color)
@@ -471,8 +473,8 @@ class RemWallpaperService : WallpaperService() {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
             val lift = if (elapsed < 260L) elapsed / 65L else (520L - elapsed) / 65L
-            val x = rx - 24 + 31
-            val y = ry - 2 + 39 - lift.toInt().coerceIn(0, 4)
+            val x = rx - 24 + 18
+            val y = ry - 2 + 24 - lift.toInt().coerceIn(0, 4)
             rect(c, x, y, 4, 1, Color.rgb(246, 224, 202))
             rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
         }
@@ -786,13 +788,15 @@ class RemWallpaperService : WallpaperService() {
                 else -> -1
             }
             val pose = if (walking) -1 else when (activity) {
-                0 -> 4 // grounded seated pose at the gaming desk
-                1 -> 4 // seated tea-chair base; the integrated tea frame is drawn over it
+                0 -> 4 // grounded high-detail desk-chair pose
+                1 -> 2 // relaxed seated tea pose
                 2 -> 0
-                3, 7, 10 -> 4 // curled-up / tucked-leg bed pose
+                3 -> 6 // reading pose with book and hands
+                7 -> 3 // curled-up rest on the bed
+                10 -> 2 // seated phone-listening pose
                 4 -> 5 // horizontal sleep pose
                 9, 11 -> 7 // window sill, legs dangling
-                12, 14, 15 -> 4 // snack / handheld game / sketching in the chair
+                12, 14, 15 -> 2 // snack / handheld game / sketching in the chair
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
