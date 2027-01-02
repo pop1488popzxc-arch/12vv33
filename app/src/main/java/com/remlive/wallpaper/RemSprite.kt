@@ -514,9 +514,17 @@ internal object RemSprite {
         paint.isFilterBitmap = true
         paint.isAntiAlias = true
         paint.alpha = alpha.coerceIn(0, 255)
-        // Do not mirror the artwork when a route changes direction: Rem's hair,
-        // ribbon and face stay on the same side, so she never flips back and forth.
-        canvas.drawBitmap(image, src, dst, paint)
+        // The authored walk cutouts are side-profile sprites facing LEFT.
+        // Keep them unmirrored while travelling left; mirror only for rightward
+        // travel, otherwise the character visibly walks backwards.
+        if (facingLeft) {
+            canvas.drawBitmap(image, src, dst, paint)
+        } else {
+            canvas.save()
+            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
+            canvas.drawBitmap(image, src, dst, paint)
+            canvas.restore()
+        }
         paint.alpha = 255
         paint.isFilterBitmap = false
         paint.isAntiAlias = false
