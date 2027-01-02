@@ -89,9 +89,22 @@ internal object RemSprite {
                 }
             }
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
-            cachedMotionBounds = calculateFrameBounds(pixels, mutable.width, mutable.height)
+            cachedMotionBounds = calculateMotionFrameBounds(pixels, mutable.width, mutable.height)
             mutable
         }.also { cachedMotionBitmap = it }
+    }
+
+    /**
+     * Walking frames share one union silhouette box. Per-frame auto-fit made
+     * Rem subtly grow/shrink on every step, which reads as squash rather than gait.
+     */
+    private fun calculateMotionFrameBounds(pixels: IntArray, width: Int, height: Int): Array<Rect> {
+        val bounds = calculateFrameBounds(pixels, width, height)
+        if (bounds.size < 4) return bounds
+        val union = Rect(bounds[0])
+        for (i in 1..3) union.union(bounds[i])
+        for (i in 0..3) bounds[i] = Rect(union)
+        return bounds
     }
 
     /** Find the authored non-transparent silhouette independently in every atlas cell. */
