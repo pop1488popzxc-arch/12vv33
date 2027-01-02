@@ -473,8 +473,8 @@ class RemWallpaperService : WallpaperService() {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
             val lift = if (elapsed < 260L) elapsed / 65L else (520L - elapsed) / 65L
-            val x = rx - 24 + 24
-            val y = ry - 2 + 18 - lift.toInt().coerceIn(0, 4)
+            val x = rx - 24 + 28
+            val y = ry - 2 - 2 - lift.toInt().coerceIn(0, 4)
             rect(c, x, y, 4, 1, Color.rgb(246, 224, 202))
             rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
         }
