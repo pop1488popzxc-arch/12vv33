@@ -838,7 +838,11 @@ class RemWallpaperService : WallpaperService() {
                     oldPos.first - 24f, oldPos.second - 2f,
                     seatedPose(activity), 0, progress, sittingDown = false, facingLeft = facingLeft)
             } else if (walking) {
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f, walkFrame, facingLeft = facingLeft)
+                // The available walk source contains two different view angles, not
+                // two clean gait phases. Keep one stable profile to prevent the torso
+                // snapping toward the viewer every other step; add a subtle body bob.
+                val walkBob = kotlin.math.abs(kotlin.math.sin((now - moveStartedAt) / 170.0)).toFloat() * 1.25f
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f - walkBob, 0, facingLeft = facingLeft)
             } else if (sitting) {
                 val sitStart = moveStartedAt + moveDuration
                 val destinationPose = seatedPose(activity)
