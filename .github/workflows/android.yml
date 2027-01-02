@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [ main ]
+    branches: [ main, rem-hq-character-model ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +50,17 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and prepare high-resolution Rem character art
+        run: |
+          mkdir -p build-assets
+          curl --fail --location --retry 3 "https://cdn.openart.ai/openart-uploads/production/attachment-transfers/07f811c8f8330d681c648a44e6840792fa5c46bd015fd5773ff50041201507eb.png" --output build-assets/rem_character_sheet.png
+          curl --fail --location --retry 3 "https://cdn.openart.ai/openart-uploads/production/attachment-transfers/dd0ed01234f54aafa2d4c30375ed1b60f9535813cde7f8ab138d0095a68d86f3.png" --output build-assets/rem_walk_sheet.png
+          curl --fail --location --retry 3 "https://cdn.openart.ai/openart-uploads/production/attachment-transfers/7cca73e350254b4eeee5a7c54542d1f1c63a6afc1c85ce9a2b939cff4bf3c480.png" --output build-assets/rem_detail_sheet.png
+          python -m pip install --quiet pillow numpy
+          python scripts/build_character_atlases.py
       - name: Fetch high-resolution room artwork
         run: |
           curl --fail --location --retry 3 "https://cdn.openart.ai/openart-uploads/production/attachment-transfers/6fa64705294d5c24fac6ee0130020c2f141c8900aff94a8a09a2f5b9e93022f9.png" --output app/src/main/res/raw/rem_room_image.png
