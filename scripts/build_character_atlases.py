@@ -134,7 +134,9 @@ def main() -> None:
     walk_a, walk_b, _, _ = [cutout(walk, box) for box in walk_boxes]
     # The source contains four different facing angles, not a four-step cycle.
     # Reuse two matching side-profile strides so Rem never spins around.
-    motion_frames = [walk_a, walk_b, walk_a, walk_b]
+    # Only one source angle is currently clean enough for the walk cycle.
+    # Repeating it is intentional: no fake torso rotation or backwards-facing step.
+    motion_frames = [walk_a, walk_a, walk_a, walk_a]
     motion_frames.extend([
         full_frame(base, 1),
         full_frame(base, 2),
