@@ -917,7 +917,7 @@ internal object RemSprite {
         val eye = when (pose) {
             0, 1, 6 -> 27f to -15f
             2 -> 32f to 20f
-            4 -> 34f to 26f
+            4 -> 32f to 23f
             7 -> 30f to -10f
             else -> return
         }
@@ -934,7 +934,7 @@ internal object RemSprite {
         val eye = when (pose) {
             0, 1, 6 -> 27f to -15f
             2 -> 32f to 20f
-            4 -> 34f to 26f
+            4 -> 32f to 23f
             7 -> 30f to -10f
             else -> return
         }
