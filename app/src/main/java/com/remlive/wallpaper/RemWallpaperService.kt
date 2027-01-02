@@ -770,7 +770,7 @@ class RemWallpaperService : WallpaperService() {
             val ry = pos.second.toInt()
             // Four complete walk-cycle frames alternate only the legs; head, hair and
             // torso keep the same orientation throughout the movement.
-            val walkPhase = ((now - moveStartedAt) / 360L % 4L).toInt()
+            val walkPhase = ((now - moveStartedAt) / 220L % 2L).toInt()
             // Follow the actual route direction. Mirror the complete walk frame
             // when travelling left and reverse the four-frame cycle so the feet
             // don't appear to pedal backwards after a turn.
