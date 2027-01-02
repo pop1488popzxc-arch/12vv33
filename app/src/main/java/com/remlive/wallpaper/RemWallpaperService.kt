@@ -779,7 +779,7 @@ class RemWallpaperService : WallpaperService() {
             if (walking && kotlin.math.abs(lookAhead.first - pos.first) > 0.2f) {
                 facingLeft = movingLeft
             }
-            val walkFrame = if (facingLeft) (4 - walkPhase) % 4 else walkPhase
+            val walkFrame = walkPhase % 2
             val motionFrame = if (walking) -1 else when (activity) {
                 1 -> -1 // the tea renderer switches between table and sip pose
                 3 -> -1 // use the clean seated reading pose; avoid the mismatched motion-atlas frame
