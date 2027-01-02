@@ -772,27 +772,27 @@ internal object RemSprite {
         val edge = Color.rgb(161, 179, 207)
         val button = Color.rgb(232, 150, 171)
         // Compact rounded body and two short grips, not a bar across her stomach.
-        pixel(canvas, x + 21f, y + 42f, 7f, 1f, outline)
-        pixel(canvas, x + 19f, y + 43f, 11f, 2f, outline)
-        pixel(canvas, x + 20f, y + 45f, 3f, 1f, outline)
-        pixel(canvas, x + 26f, y + 45f, 3f, 1f, outline)
-        pixel(canvas, x + 21f, y + 46f, 7f, 1f, outline)
-        pixel(canvas, x + 21f, y + 43f, 7f, 1f, edge)
-        pixel(canvas, x + 21f, y + 44f, 7f, 1f, shell)
+        pixel(canvas, x + 21f, y + 2f, 7f, 1f, outline)
+        pixel(canvas, x + 19f, y + 3f, 11f, 2f, outline)
+        pixel(canvas, x + 20f, y + 5f, 3f, 1f, outline)
+        pixel(canvas, x + 26f, y + 5f, 3f, 1f, outline)
+        pixel(canvas, x + 21f, y + 6f, 7f, 1f, outline)
+        pixel(canvas, x + 21f, y + 3f, 7f, 1f, edge)
+        pixel(canvas, x + 21f, y + 4f, 7f, 1f, shell)
         // D-pad on the left and responsive buttons on the right.
-        pixel(canvas, x + 21f, y + 43f, 1f, 3f, outline)
-        pixel(canvas, x + 20f, y + 44f, 3f, 1f, outline)
-        pixel(canvas, x + 27f, y + 43f, 1f, 1f,
+        pixel(canvas, x + 21f, y + 3f, 1f, 3f, outline)
+        pixel(canvas, x + 20f, y + 4f, 3f, 1f, outline)
+        pixel(canvas, x + 27f, y + 3f, 1f, 1f,
             if (phase in 1..3) Color.rgb(255, 190, 192) else button)
-        pixel(canvas, x + 29f, y + 44f, 1f, 1f,
+        pixel(canvas, x + 29f, y + 4f, 1f, 1f,
             if (phase in 5..7) Color.rgb(154, 220, 239) else Color.rgb(129, 194, 225))
-        pixel(canvas, x + 27f, y + 45f, 1f, 1f, Color.rgb(143, 222, 193))
-        pixel(canvas, x + 29f, y + 43f, 1f, 1f, Color.rgb(239, 202, 132))
+        pixel(canvas, x + 27f, y + 5f, 1f, 1f, Color.rgb(143, 222, 193))
+        pixel(canvas, x + 29f, y + 3f, 1f, 1f, Color.rgb(239, 202, 132))
     }
 
     /** Quiet sketchbook break: paper and pencil stay tucked into Rem's lap and hand. */
     fun drawSketching(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
-        drawPose(canvas, context, x, y, 7, false)
+        drawPose(canvas, context, x, y, 2, false)
         val ink = Color.rgb(67, 63, 91)
         val paper = Color.rgb(239, 226, 205)
         val pageLight = Color.rgb(255, 242, 219)
@@ -831,7 +831,7 @@ internal object RemSprite {
         val poseBlend = ((blend - 0.28f) / 0.38f).coerceIn(0f, 1f)
         val restAlpha = (255f * (1f - poseBlend)).toInt()
         val sipAlpha = (255f * poseBlend).toInt()
-        if (restAlpha > 0) drawPose(canvas, context, x, y, 7, false, restAlpha)
+        if (restAlpha > 0) drawPose(canvas, context, x, y, 2, false, restAlpha)
         if (sipAlpha > 0) drawMotion(canvas, context, x, y, 6, false, sipAlpha)
 
         // The small cup travels from the clear right edge of the desktop to
