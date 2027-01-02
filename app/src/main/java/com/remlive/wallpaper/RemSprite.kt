@@ -143,8 +143,8 @@ internal object RemSprite {
     private fun characterDestination(src: Rect, x: Float, y: Float): RectF {
         // The source is a high-resolution anime cutout. Fill the character's
         // screen footprint more confidently, but keep the exact source aspect ratio.
-        val maxW = 52f
-        val maxH = 108f
+        val maxW = 58f
+        val maxH = 120f
         val scale = minOf(maxW / src.width().toFloat(), maxH / src.height().toFloat())
         val drawW = src.width() * scale
         val drawH = src.height() * scale
