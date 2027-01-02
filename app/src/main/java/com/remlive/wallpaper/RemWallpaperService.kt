@@ -83,9 +83,9 @@ class RemWallpaperService : WallpaperService() {
         // Each destination has its own final silhouette: gaming chair, curled-up bed,
         // and dangling-leg window-sill poses are deliberately not interchangeable.
         private fun seatedPose(activity: Int): Int = when (activity) {
-            0 -> 4 // desk chair / controller
+            0 -> 7 // full seated chair pose with legs visible
             9, 11 -> 7 // window: smoke break or quiet rain watching
-            12, 14, 15 -> 2 // seated snack / handheld game / sketchbook
+            12, 14, 15 -> 7 // full seated chair pose with legs visible
             4 -> 5 // lying-down sleep
             1, 10 -> 2 // tea chair / phone-listening seat
             3 -> 6 // reading with the book already integrated into the pose
@@ -737,7 +737,7 @@ class RemWallpaperService : WallpaperService() {
         // the old overlay was detached from the actual furniture artwork.
         
         private fun render(c: Canvas) {
-            val scale = kotlin.math.min(c.width / 160f, c.height / 320f)
+            val scale = kotlin.math.max(c.width / 160f, c.height / 320f)
             c.drawColor(Color.rgb(13, 19, 34))
             // The room artwork is a high-resolution independent layer. Draw it
             // against the physical surface first; character sprites and their
@@ -801,15 +801,15 @@ class RemWallpaperService : WallpaperService() {
                 else -> -1
             }
             val pose = if (walking) -1 else when (activity) {
-                0 -> 4 // grounded high-detail desk-chair pose
-                1 -> 2 // relaxed seated tea pose
+                0 -> 7 // full seated desk-chair pose with legs visible
+                1 -> 7 // full seated tea pose
                 2 -> 0
                 3 -> 6 // reading pose with book and hands
                 7 -> 3 // curled-up rest on the bed
-                10 -> 2 // seated phone-listening pose
+                10 -> 7 // seated phone-listening pose with legs visible
                 4 -> 5 // horizontal sleep pose
                 9, 11 -> 7 // window sill, legs dangling
-                12, 14, 15 -> 2 // snack / handheld game / sketching in the chair
+                12, 14, 15 -> 7 // snack / handheld game / sketching in the chair
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
