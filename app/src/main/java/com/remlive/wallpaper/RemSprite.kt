@@ -461,7 +461,7 @@ internal object RemSprite {
         val row = index / COLUMNS
         val src = Rect(column * sourceFrameW, row * sourceFrameH,
             (column + 1) * sourceFrameW, (row + 1) * sourceFrameH)
-        val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
+        val dst = RectF(x + 8f, y - 32f, x + 40f, y + FRAME_H.toFloat())
         val paint = motionPaint
         val highResolution = sourceFrameW != FRAME_W || sourceFrameH != FRAME_H
         paint.isFilterBitmap = highResolution
@@ -583,6 +583,8 @@ internal object RemSprite {
         val blue = Color.rgb(76, 151, 194)
         val glint = Color.rgb(163, 221, 239)
         // Headband follows the crown; ear pads sit outside the hair silhouette.
+        canvas.save()
+        canvas.translate(0f, 16f)
         pixel(canvas, x + 17f, y + 4f, 14f, 2f, outline)
         pixel(canvas, x + 19f, y + 4f, 10f, 1f, blue)
         pixel(canvas, x + 14f, y + 7f, 3f, 8f, outline)
@@ -593,6 +595,7 @@ internal object RemSprite {
         pixel(canvas, x + 33f, y + 14f, 2f, 4f, blue)
         pixel(canvas, x + 14f, y + 14f, 1f, 1f, glint)
         pixel(canvas, x + 33f, y + 14f, 1f, 1f, glint)
+        canvas.restore()
 
         // A small rounded phone with a layered metal rim and a readable music screen.
         val caseSide = Color.rgb(36, 43, 76)
@@ -626,25 +629,9 @@ internal object RemSprite {
         canvas.restore()
     }
 
-    /** Open book is exclusive to reading; no phone or headphones are drawn in this pose. */
+    /** The new high-resolution seated pose already contains its book and hands. */
     fun drawReading(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int) {
         drawPose(canvas, context, x, y, pose, false)
-        val edge = Color.rgb(54, 42, 75)
-        val paper = Color.rgb(244, 225, 194)
-        val shade = Color.rgb(193, 157, 145)
-        pixel(canvas, x + 16f, y + 38f, 16f, 10f, edge)
-        pixel(canvas, x + 17f, y + 38f, 7f, 8f, paper)
-        pixel(canvas, x + 24f, y + 38f, 7f, 8f, Color.rgb(255, 239, 213))
-        pixel(canvas, x + 23f, y + 38f, 2f, 9f, shade)
-        pixel(canvas, x + 18f, y + 40f, 4f, 1f, shade)
-        pixel(canvas, x + 18f, y + 43f, 5f, 1f, shade)
-        pixel(canvas, x + 26f, y + 40f, 4f, 1f, shade)
-        pixel(canvas, x + 26f, y + 43f, 4f, 1f, shade)
-        // Fine page grain, a visible center crease, and a tiny fabric bookmark.
-        pixel(canvas, x + 18f, y + 45f, 4f, 1f, Color.rgb(218, 198, 174))
-        pixel(canvas, x + 26f, y + 45f, 4f, 1f, Color.rgb(224, 204, 181))
-        pixel(canvas, x + 24f, y + 39f, 1f, 7f, Color.rgb(175, 141, 139))
-        pixel(canvas, x + 29f, y + 46f, 1f, 3f, Color.rgb(179, 87, 116))
     }
 
     /** Handheld game break, separate from the phone/music activity and reading props. */
@@ -725,7 +712,7 @@ internal object RemSprite {
 
     /** Quiet sketchbook break: paper and pencil stay tucked into Rem's lap and hand. */
     fun drawSketching(canvas: Canvas, context: Context, x: Float, y: Float, now: Long) {
-        drawPose(canvas, context, x, y, 4, false)
+        drawPose(canvas, context, x, y, 2, false)
         val ink = Color.rgb(67, 63, 91)
         val paper = Color.rgb(239, 226, 205)
         val pageLight = Color.rgb(255, 242, 219)
@@ -766,8 +753,8 @@ internal object RemSprite {
         val poseBlend = ((blend - 0.36f) / 0.28f).coerceIn(0f, 1f)
         val restAlpha = (255f * (1f - poseBlend)).toInt()
         val sipAlpha = (255f * poseBlend).toInt()
-        if (restAlpha > 0) drawPose(canvas, context, x, y, 4, false, restAlpha)
-        if (sipAlpha > 0) drawMotion(canvas, context, x, y, 7, false, sipAlpha)
+        if (restAlpha > 0) drawPose(canvas, context, x, y, 2, false, restAlpha)
+        if (sipAlpha > 0) drawPose(canvas, context, x, y, 2, false, sipAlpha)
 
         // The desk is at y=143 in the 160x320 room. The cup rests at the far
         // right of the desktop (clear of Rem and the monitor), then travels up
@@ -935,9 +922,9 @@ internal object RemSprite {
     /** A tiny blue-white catchlight gives the visible iris a little life in settled poses. */
     fun drawEyeCatchlight(canvas: Canvas, x: Float, y: Float, pose: Int, now: Long) {
         val eye = when (pose) {
-            0 -> 29f to 18f
-            4 -> 29f to 26f
-            7 -> 28f to 18f // window-sill pose uses a slightly lower side-facing eye
+            0, 1, 6, 7 -> 27f to -20f
+            2, 3 -> 27f to 28f
+            4 -> 27f to 16f
             else -> return
         }
         val pulse = ((kotlin.math.sin(now / 900.0) + 1.0) * 0.5).toFloat()
@@ -948,16 +935,16 @@ internal object RemSprite {
 
     /** Briefly hides only the dark eye pixels, sampled against the sprite's blue face fringe. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float, pose: Int) {
-        // Coordinates and fill are sampled from the original atlas at native 48x64 scale.
-        // Do not paint a pale eyelid stripe across the face.
+        // One short eyelid stroke follows the visible eye in the new full-height poses.
+        // It is placed over the iris, not across the fringe or hair.
         val eye = when (pose) {
-            0 -> intArrayOf(27, 16, 4, 3)
-            4 -> intArrayOf(27, 25, 4, 3)
-            7 -> intArrayOf(27, 17, 4, 3)
+            0, 1, 6, 7 -> 27f to -20f
+            2, 3 -> 27f to 28f
+            4 -> 27f to 16f
             else -> return
         }
-        pixel(canvas, x + eye[0], y + eye[1], eye[2].toFloat(), eye[3].toFloat(),
-            Color.rgb(146, 180, 235))
+        pixel(canvas, x + eye.first, y + eye.second, 3f, 1f,
+            Color.rgb(65, 91, 145))
     }
 
     /** Barely perceptible breathing keeps settled poses alive without changing the model. */
