@@ -127,12 +127,6 @@ class RemWallpaperService : WallpaperService() {
             moveFromY = oldPos.second
             moveToX = target.first
             moveToY = target.second
-            val horizontalDelta = moveToX - moveFromX
-            if (kotlin.math.abs(horizontalDelta) > 1.5f) {
-                walkFacingLeft = horizontalDelta < 0f
-            } else {
-                walkFacingLeft = facingLeft
-            }
             // Leaving the bed is a separate route: get off the mattress, lower
             // both feet to the floor, then walk across the room to the next seat.
             val oldOnBed = oldActivity == 3 || oldActivity == 4 || oldActivity == 7 || oldActivity == 10 || oldActivity == 14
@@ -208,6 +202,17 @@ class RemWallpaperService : WallpaperService() {
                 )
             } else {
                 emptyList()
+            }
+            // Initialize facing from the first horizontal segment; subsequent
+            // corners update it only when the route actually enters a new segment.
+            walkFacingLeft = facingLeft
+            val initialRoute = movementRoute()
+            for (i in 0 until initialRoute.lastIndex) {
+                val dx = initialRoute[i + 1].first - initialRoute[i].first
+                if (kotlin.math.abs(dx) > 1.5f) {
+                    walkFacingLeft = dx < 0f
+                    break
+                }
             }
             // A same-chair activity change is instantaneous and must not trigger
             // another stand/sit cycle. Mark the previous transition window as elapsed.
@@ -314,6 +319,10 @@ class RemWallpaperService : WallpaperService() {
                     val q = if (segmentLength <= 0.001f) 1f else (remaining / segmentLength).coerceIn(0f, 1f)
                     val from = points[i]
                     val to = points[i + 1]
+                    val segmentDx = to.first - from.first
+                    if (kotlin.math.abs(segmentDx) > 1.5f) {
+                        walkFacingLeft = segmentDx < 0f
+                    }
                     return (from.first + (to.first - from.first) * q) to
                         (from.second + (to.second - from.second) * q)
                 }
