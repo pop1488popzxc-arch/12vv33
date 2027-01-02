@@ -452,7 +452,7 @@ class RemWallpaperService : WallpaperService() {
             val alpha = (118f * (1f - progress)).toInt().coerceIn(0, 118)
             val color = Color.argb(alpha, 193, 197, 237)
             val baseX = rx - 7 + (progress * 3f).toInt()
-            val baseY = ry - 27 - (progress * 6f).toInt()
+            val baseY = ry - 11 - (progress * 6f).toInt()
             // Three short rows and one stepped diagonal form a tiny pixel Z.
             rect(c, baseX, baseY, 3, 1, color)
             rect(c, baseX + 2, baseY + 1, 1, 1, color)
@@ -473,8 +473,8 @@ class RemWallpaperService : WallpaperService() {
             // A small page edge lifts and settles over the book during a reading pause.
             val elapsed = (now - (pageTurnUntil - 520L)).coerceIn(0L, 520L)
             val lift = if (elapsed < 260L) elapsed / 65L else (520L - elapsed) / 65L
-            val x = rx - 24 + 18
-            val y = ry - 2 + 24 - lift.toInt().coerceIn(0, 4)
+            val x = rx - 24 + 24
+            val y = ry - 2 + 18 - lift.toInt().coerceIn(0, 4)
             rect(c, x, y, 4, 1, Color.rgb(246, 224, 202))
             rect(c, x + 3, y - 1, 1, 2, Color.rgb(255, 239, 218))
         }
