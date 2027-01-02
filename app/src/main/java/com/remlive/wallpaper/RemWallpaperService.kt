@@ -85,9 +85,9 @@ class RemWallpaperService : WallpaperService() {
         private fun seatedPose(activity: Int): Int = when (activity) {
             0 -> 7 // full seated chair pose with legs visible
             9, 11 -> 7 // window: smoke break or quiet rain watching
-            12, 14, 15 -> 7 // full seated chair pose with legs visible
+            12, 14, 15 -> 2 // seated snack / handheld game / sketchbook
             4 -> 5 // lying-down sleep
-            1, 10 -> 7 // full seated tea / phone-listening pose
+            1, 10 -> 2 // tea chair / phone-listening seat
             3 -> 6 // reading with the book already integrated into the pose
             7 -> 3 // curled-up rest on the bed
             else -> 0
@@ -802,14 +802,14 @@ class RemWallpaperService : WallpaperService() {
             }
             val pose = if (walking) -1 else when (activity) {
                 0 -> 7 // full seated desk-chair pose with legs visible
-                1 -> 7 // full seated tea pose
+                1 -> 2 // relaxed seated tea pose
                 2 -> 0
                 3 -> 6 // reading pose with book and hands
                 7 -> 3 // curled-up rest on the bed
-                10 -> 7 // seated phone-listening pose with legs visible
+                10 -> 2 // seated phone-listening pose
                 4 -> 5 // horizontal sleep pose
                 9, 11 -> 7 // window sill, legs dangling
-                12, 14, 15 -> 7 // snack / handheld game / sketching in the chair
+                12, 14, 15 -> 2 // snack / handheld game / sketching in the chair
                 else -> 0
             }
             renderStage = "Rem sprite decode/draw motion=$motionFrame pose=$pose transition=$transitionKind"
