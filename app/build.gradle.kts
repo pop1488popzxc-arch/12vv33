@@ -9,8 +9,8 @@ android {
         applicationId = "com.remlive.wallpaper"
         minSdk = 23
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.4.4"
+        versionCode = 11
+        versionName = "1.4.5"
     }
     // Use the cached CI debug keystore explicitly. Without this explicit path,
     // CI was silently generating a fresh signing identity for every build.
