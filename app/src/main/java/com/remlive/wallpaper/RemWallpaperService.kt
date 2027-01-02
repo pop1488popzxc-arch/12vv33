@@ -38,6 +38,9 @@ class RemWallpaperService : WallpaperService() {
         private var moveStartedAt = 0L
         private var moveDuration = 1L
         private var facingLeft = false
+        // Lock the facing direction for the whole route. Waypoint turns must not
+        // flip the side-profile sprite every few frames while Rem is still walking.
+        private var walkFacingLeft = false
         // 1 = stand up before leaving; 2 = sit down after arriving.
         private var transitionKind = 0
         private var transitionStartedAt = 0L
@@ -124,6 +127,12 @@ class RemWallpaperService : WallpaperService() {
             moveFromY = oldPos.second
             moveToX = target.first
             moveToY = target.second
+            val horizontalDelta = moveToX - moveFromX
+            if (kotlin.math.abs(horizontalDelta) > 1.5f) {
+                walkFacingLeft = horizontalDelta < 0f
+            } else {
+                walkFacingLeft = facingLeft
+            }
             // Leaving the bed is a separate route: get off the mattress, lower
             // both feet to the floor, then walk across the room to the next seat.
             val oldOnBed = oldActivity == 3 || oldActivity == 4 || oldActivity == 7 || oldActivity == 10 || oldActivity == 14
@@ -771,14 +780,9 @@ class RemWallpaperService : WallpaperService() {
             // Four complete walk-cycle frames alternate only the legs; head, hair and
             // torso keep the same orientation throughout the movement.
             val walkPhase = ((now - moveStartedAt) / 220L % 2L).toInt()
-            // Follow the actual route direction. Mirror the complete walk frame
-            // when travelling left and reverse the four-frame cycle so the feet
-            // don't appear to pedal backwards after a turn.
-            val lookAhead = movementPosition(now + 120L)
-            val movingLeft = lookAhead.first < pos.first
-            if (walking && kotlin.math.abs(lookAhead.first - pos.first) > 0.2f) {
-                facingLeft = movingLeft
-            }
+            // Keep one facing direction throughout the route. Re-evaluating the
+            // local x slope at every waypoint made Rem snap left/right on curved paths.
+            if (walking) facingLeft = walkFacingLeft
             val walkFrame = walkPhase % 2
             val motionFrame = if (walking) -1 else when (activity) {
                 1 -> -1 // the tea renderer switches between table and sip pose
