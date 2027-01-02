@@ -842,7 +842,7 @@ class RemWallpaperService : WallpaperService() {
                 // two clean gait phases. Keep one stable profile to prevent the torso
                 // snapping toward the viewer every other step; add a subtle body bob.
                 val walkBob = kotlin.math.abs(kotlin.math.sin((now - moveStartedAt) / 170.0)).toFloat() * 1.25f
-                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f - walkBob, 0, facingLeft = facingLeft)
+                RemSprite.drawMotion(c, this@RemWallpaperService, rx - 24f, ry - 2f - walkBob, walkFrame, facingLeft = facingLeft)
             } else if (sitting) {
                 val sitStart = moveStartedAt + moveDuration
                 val destinationPose = seatedPose(activity)
