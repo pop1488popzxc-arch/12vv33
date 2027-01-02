@@ -101,9 +101,25 @@ internal object RemSprite {
     private fun calculateMotionFrameBounds(pixels: IntArray, width: Int, height: Int): Array<Rect> {
         val bounds = calculateFrameBounds(pixels, width, height)
         if (bounds.size < 4) return bounds
-        val union = Rect(bounds[0])
-        for (i in 1..3) union.union(bounds[i])
-        for (i in 0..3) bounds[i] = Rect(union)
+        val cellW = width / COLUMNS
+
+        // Compute a shared bounding box in CELL-LOCAL coordinates. Each Rect
+        // must still point into its own atlas cell. Using one absolute union here
+        // accidentally selected the entire four-character row and drew four Rems.
+        var minX = bounds[0].left
+        var minY = bounds[0].top
+        var maxX = bounds[0].right
+        var maxY = bounds[0].bottom
+        for (i in 1..3) {
+            minX = minOf(minX, bounds[i].left - i * cellW)
+            minY = minOf(minY, bounds[i].top)
+            maxX = maxOf(maxX, bounds[i].right - i * cellW)
+            maxY = maxOf(maxY, bounds[i].bottom)
+        }
+        for (i in 0..3) {
+            val left = i * cellW + minX
+            bounds[i] = Rect(left, minY, left + (maxX - minX), maxY)
+        }
         return bounds
     }
 
