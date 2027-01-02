@@ -20,6 +20,8 @@ internal object RemSprite {
 
     @Volatile private var cachedBitmap: Bitmap? = null
     @Volatile private var cachedMotionBitmap: Bitmap? = null
+    @Volatile private var cachedPoseBounds: Array<Rect>? = null
+    @Volatile private var cachedMotionBounds: Array<Rect>? = null
     @Volatile private var cachedSnackCookieBitmap: Bitmap? = null
     @Volatile private var cachedSnackBowlBitmap: Bitmap? = null
 
@@ -59,6 +61,7 @@ internal object RemSprite {
                 }
             }
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
+            cachedPoseBounds = calculateFrameBounds(pixels, mutable.width, mutable.height)
             mutable.also { cachedBitmap = it }
         }
     }
@@ -86,8 +89,58 @@ internal object RemSprite {
                 }
             }
             mutable.setPixels(pixels, 0, mutable.width, 0, 0, mutable.width, mutable.height)
+            cachedMotionBounds = calculateFrameBounds(pixels, mutable.width, mutable.height)
             mutable
         }.also { cachedMotionBitmap = it }
+    }
+
+    /** Find the authored non-transparent silhouette independently in every atlas cell. */
+    private fun calculateFrameBounds(pixels: IntArray, width: Int, height: Int): Array<Rect> {
+        val cellW = width / COLUMNS
+        val cellH = height / 2
+        return Array(8) { index ->
+            val left = (index % COLUMNS) * cellW
+            val top = (index / COLUMNS) * cellH
+            var minX = cellW
+            var minY = cellH
+            var maxX = -1
+            var maxY = -1
+            for (localY in 0 until cellH) {
+                val rowOffset = (top + localY) * width + left
+                for (localX in 0 until cellW) {
+                    if (Color.alpha(pixels[rowOffset + localX]) <= 8) continue
+                    if (localX < minX) minX = localX
+                    if (localY < minY) minY = localY
+                    if (localX > maxX) maxX = localX
+                    if (localY > maxY) maxY = localY
+                }
+            }
+            if (maxX < minX || maxY < minY) {
+                Rect(left, top, left + cellW, top + cellH)
+            } else {
+                Rect(left + minX, top + minY, left + maxX + 1, top + maxY + 1)
+            }
+        }
+    }
+
+    /**
+     * Fit a character silhouette into a 48x96 logical viewport without stretching.
+     * Its bottom edge stays anchored at y + 64, so the existing room coordinates remain valid.
+     */
+    private fun characterDestination(src: Rect, x: Float, y: Float): RectF {
+        val maxW = 44f
+        val maxH = 96f
+        val scale = minOf(maxW / src.width().toFloat(), maxH / src.height().toFloat())
+        val drawW = src.width() * scale
+        val drawH = src.height() * scale
+        val left = x + (FRAME_W - drawW) * 0.5f
+        val bottom = y + FRAME_H.toFloat()
+        return RectF(left, bottom - drawH, left + drawW, bottom)
+    }
+
+    private fun frameBounds(index: Int, motion: Boolean): Rect {
+        val bounds = if (motion) cachedMotionBounds else cachedPoseBounds
+        return bounds?.get(index.coerceIn(0, 7)) ?: Rect(0, 0, FRAME_W, FRAME_H)
     }
 
     /**
@@ -451,30 +504,19 @@ internal object RemSprite {
         }
     }
 
-    /** Frames 0-3: walk cycle; 4: stretch; 5: yawn; 6: reading; 7: tea. */
+    /** Frames 0-3 keep one side profile; the remaining frames are activity poses. */
     fun drawMotion(canvas: Canvas, context: Context, x: Float, y: Float, frame: Int, facingLeft: Boolean = false, alpha: Int = 255) {
         val index = frame.coerceIn(0, 7)
         val image = motionBitmap(context)
-        val sourceFrameW = image.width / COLUMNS
-        val sourceFrameH = image.height / 2
-        val column = index % COLUMNS
-        val row = index / COLUMNS
-        val src = Rect(column * sourceFrameW, row * sourceFrameH,
-            (column + 1) * sourceFrameW, (row + 1) * sourceFrameH)
-        val dst = RectF(x + 8f, y - 32f, x + 40f, y + FRAME_H.toFloat())
+        val src = frameBounds(index, motion = true)
+        val dst = characterDestination(src, x, y)
         val paint = motionPaint
-        val highResolution = sourceFrameW != FRAME_W || sourceFrameH != FRAME_H
-        paint.isFilterBitmap = highResolution
-        paint.isAntiAlias = highResolution
+        paint.isFilterBitmap = true
+        paint.isAntiAlias = true
         paint.alpha = alpha.coerceIn(0, 255)
-        if (facingLeft) {
-            canvas.save()
-            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
-            canvas.drawBitmap(image, src, dst, paint)
-            canvas.restore()
-        } else {
-            canvas.drawBitmap(motionBitmap(context), src, dst, paint)
-        }
+        // Do not mirror the artwork when a route changes direction: Rem's hair,
+        // ribbon and face stay on the same side, so she never flips back and forth.
+        canvas.drawBitmap(image, src, dst, paint)
         paint.alpha = 255
         paint.isFilterBitmap = false
         paint.isAntiAlias = false
@@ -483,29 +525,20 @@ internal object RemSprite {
     private fun drawPose(canvas: Canvas, context: Context, x: Float, y: Float, pose: Int,
                          facingLeft: Boolean, alpha: Int = 255, scaleY: Float = 1f) {
         val frame = pose.coerceIn(0, 7)
-        val column = frame % COLUMNS
-        val row = frame / COLUMNS
         val image = bitmap(context)
-        val sourceFrameW = image.width / COLUMNS
-        val sourceFrameH = image.height / 2
-        val src = Rect(column * sourceFrameW, row * sourceFrameH,
-            (column + 1) * sourceFrameW, (row + 1) * sourceFrameH)
-        val dst = RectF(x, y, x + FRAME_W.toFloat(), y + FRAME_H.toFloat())
-        val highResolution = sourceFrameW != FRAME_W || sourceFrameH != FRAME_H
-        posePaint.isFilterBitmap = highResolution
-        posePaint.isAntiAlias = highResolution
+        val src = frameBounds(frame, motion = false)
+        val dst = characterDestination(src, x, y)
+        posePaint.isFilterBitmap = true
+        posePaint.isAntiAlias = true
         posePaint.alpha = alpha.coerceIn(0, 255)
-        val paint = posePaint
         canvas.save()
         if (scaleY != 1f) {
             canvas.translate(0f, y + FRAME_H)
             canvas.scale(1f, scaleY)
             canvas.translate(0f, -(y + FRAME_H))
         }
-        if (facingLeft) {
-            canvas.scale(-1f, 1f, dst.centerX(), dst.centerY())
-        }
-        canvas.drawBitmap(image, src, dst, paint)
+        // Keep the new character's handedness and hair ornament orientation fixed.
+        canvas.drawBitmap(image, src, dst, posePaint)
         canvas.restore()
         posePaint.alpha = 255
         posePaint.isFilterBitmap = false
@@ -912,34 +945,24 @@ internal object RemSprite {
         return t * t * (3f - 2f * t)
     }
 
-    /** A tiny blue-white catchlight gives the visible iris a little life in settled poses. */
+    /** Subtle eye sparkle positioned relative to the fitted high-resolution silhouette. */
     fun drawEyeCatchlight(canvas: Canvas, x: Float, y: Float, pose: Int, now: Long) {
-        val eye = when (pose) {
-            0, 1, 6 -> 27f to -15f
-            2 -> 32f to 20f
-            4 -> 32f to 23f
-            7 -> 30f to -10f
-            else -> return
-        }
+        val src = cachedPoseBounds?.get(pose.coerceIn(0, 7)) ?: return
+        val dst = characterDestination(src, x, y)
+        val eyeX = dst.left + dst.width() * 0.63f
+        val eyeY = dst.top + dst.height() * 0.19f
         val pulse = ((kotlin.math.sin(now / 900.0) + 1.0) * 0.5).toFloat()
-        val alpha = (92f + pulse * 48f).toInt()
-        pixel(canvas, x + eye.first, y + eye.second, 1f, 1f,
-            Color.argb(alpha, 218, 237, 255))
+        val alpha = (30f + pulse * 45f).toInt()
+        pixel(canvas, eyeX, eyeY, 1.2f, 1.2f, Color.argb(alpha, 218, 237, 255))
     }
 
-    /** Briefly hides only the dark eye pixels, sampled against the sprite's blue face fringe. */
+    /** A brief eyelid line follows the same eye anchor without painting across the fringe. */
     fun drawBlink(canvas: Canvas, x: Float, y: Float, pose: Int) {
-        // One short eyelid stroke follows the visible eye in the new full-height poses.
-        // It is placed over the iris, not across the fringe or hair.
-        val eye = when (pose) {
-            0, 1, 6 -> 27f to -15f
-            2 -> 32f to 20f
-            4 -> 32f to 23f
-            7 -> 30f to -10f
-            else -> return
-        }
-        pixel(canvas, x + eye.first, y + eye.second, 3f, 1f,
-            Color.rgb(65, 91, 145))
+        val src = cachedPoseBounds?.get(pose.coerceIn(0, 7)) ?: return
+        val dst = characterDestination(src, x, y)
+        val eyeX = dst.left + dst.width() * 0.63f
+        val eyeY = dst.top + dst.height() * 0.19f
+        pixel(canvas, eyeX - 1f, eyeY, 3f, 1.2f, Color.rgb(80, 105, 154))
     }
 
     /** Barely perceptible breathing keeps settled poses alive without changing the model. */
